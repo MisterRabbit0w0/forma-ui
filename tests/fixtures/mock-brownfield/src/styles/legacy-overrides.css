@@ -1,0 +1,16 @@
+:root {
+  --color-primary: #e11d48;
+  --radius-card: 2px;
+  --font-display: "Space Grotesk", sans-serif;
+}
+
+.legacy-banner {
+  background-color: #6366f1;
+  color: rgb(255, 255, 255);
+  border: 1px solid rgba(15, 23, 42, 0.25);
+}
+
+.legacy-chip {
+  background: #f59e0b;
+  color: #111827;
+}

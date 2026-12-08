@@ -1,0 +1,13 @@
+:root {
+  --color-primary: #1d4ed8;
+  --color-surface: #f8fafc;
+  --color-ink: #0f172a;
+  --radius-card: 8px;
+  --font-display: "Newsreader", Georgia, serif;
+}
+
+.panel {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-radius: var(--radius-card);
+}

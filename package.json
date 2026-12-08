@@ -1,0 +1,48 @@
+{
+  "name": "forma-ui",
+  "version": "3.1.0",
+  "description": "Surface-gated 4-layer UI/UX engineering suite combining bundled OFL editorial typography, pixel-sampled Dual-Plane photography, functional workspace craft, brownfield governance, zero-accident runtime motion QA, and real-browser blind review.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "antigravity-plugin",
+    "agent-skills",
+    "ui-design",
+    "ux-audit",
+    "design-system",
+    "motion-design",
+    "webgl2",
+    "gsap",
+    "cdp",
+    "blind-review"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MisterRabbit0w0/forma-ui.git"
+  },
+  "files": [
+    "plugin.json",
+    "assets/",
+    "rules/",
+    "skills/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
+    "test:integrity": "python3 -m unittest tests/test_suite_integrity.py -v",
+    "test:scripts": "python3 -m unittest tests/test_tooling.py tests/test_motion_and_templates.py -v",
+    "init-stack": "node skills/forma-ui/scripts/init_editorial_stack.mjs",
+    "inspect": "node skills/forma-ui/scripts/inspect_page.mjs",
+    "compare": "python3 skills/forma-ui/scripts/build_compare.py",
+    "scan-tokens": "python3 skills/forma-ui/scripts/scan_tokens.py",
+    "curate-assets": "python3 skills/forma-ui/scripts/curate_assets.py",
+    "prep-occlusion": "node skills/forma-art-landing/scripts/prep_occlusion.mjs",
+    "motion-check": "node skills/forma-motion/scripts/motion_check.mjs"
+  }
+}

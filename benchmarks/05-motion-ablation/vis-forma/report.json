@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-12-08T10:34:40.553Z",
+  "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "outDir": "benchmarks/05-motion-ablation/vis-forma",
+  "sheetPath": null,
+  "totals": {
+    "captures": 2,
+    "criticalIssues": 0,
+    "lintWarnings": 0,
+    "passed": true
+  },
+  "results": [
+    {
+      "target": "forma-motion",
+      "url": "http://127.0.0.1:59846/benchmarks/05-motion-ablation/raw/forma-motion.html",
+      "state": null,
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "dpr": 2,
+        "isMobile": false
+      },
+      "screenshot": "benchmarks/05-motion-ablation/vis-forma/forma-motion--desktop.png",
+      "screenshots": [
+        {
+          "label": "forma-motion (desktop)",
+          "path": "benchmarks/05-motion-ablation/vis-forma/forma-motion--desktop.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": {
+        "horizontalOverflow": {
+          "hasOverflow": false,
+          "overflowPx": 0,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "offenders": []
+        },
+        "clippedControls": [],
+        "overlappingPairs": [],
+        "occludedTargets": [],
+        "smallTouchTargets": []
+      },
+      "contrast": {
+        "failures": [],
+        "microFonts": [],
+        "tightLineHeights": [],
+        "overlongParagraphs": []
+      },
+      "lint": {
+        "findings": [],
+        "bodyBoldRatio": 0
+      },
+      "stressFindings": {
+        "mutatedElements": 21,
+        "horizontalOverflow": true,
+        "overflowPx": 378,
+        "clippedText": [
+          {
+            "tag": "h1",
+            "id": "",
+            "clientWidth": 520,
+            "scrollWidth": 1554
+          },
+          {
+            "tag": "h2",
+            "id": "",
+            "clientWidth": 489,
+            "scrollWidth": 925
+          },
+          {
+            "tag": "button",
+            "id": "tab-acoustic",
+            "clientWidth": 197,
+            "scrollWidth": 266
+          },
+          {
+            "tag": "button",
+            "id": "tab-dsp",
+            "clientWidth": 197,
+            "scrollWidth": 257
+          },
+          {
+            "tag": "button",
+            "id": "tab-enclosure",
+            "clientWidth": 197,
+            "scrollWidth": 257
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 555,
+            "scrollWidth": 562
+          },
+          {
+            "tag": "h2",
+            "id": "",
+            "clientWidth": 489,
+            "scrollWidth": 925
+          },
+          {
+            "tag": "button",
+            "id": "feature-card-waveguide",
+            "clientWidth": 374,
+            "scrollWidth": 501
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 318,
+            "scrollWidth": 473
+          },
+          {
+            "tag": "button",
+            "id": "feature-card-dsp",
+            "clientWidth": 374,
+            "scrollWidth": 501
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 318,
+            "scrollWidth": 473
+          },
+          {
+            "tag": "button",
+            "id": "feature-card-chassis",
+            "clientWidth": 374,
+            "scrollWidth": 501
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 318,
+            "scrollWidth": 473
+          },
+          {
+            "tag": "h2",
+            "id": "",
+            "clientWidth": 470,
+            "scrollWidth": 925
+          }
+        ],
+        "overlaps": [],
+        "screenshot": "benchmarks/05-motion-ablation/vis-forma/forma-motion--desktop--stress.png"
+      },
+      "summary": {
+        "passed": true,
+        "criticalCount": 0,
+        "lintCount": 0
+      }
+    },
+    {
+      "target": "forma-motion",
+      "url": "http://127.0.0.1:59846/benchmarks/05-motion-ablation/raw/forma-motion.html",
+      "state": null,
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "isMobile": true
+      },
+      "screenshot": "benchmarks/05-motion-ablation/vis-forma/forma-motion--mobile.png",
+      "screenshots": [
+        {
+          "label": "forma-motion (mobile)",
+          "path": "benchmarks/05-motion-ablation/vis-forma/forma-motion--mobile.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": {
+        "horizontalOverflow": {
+          "hasOverflow": false,
+          "overflowPx": 0,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "offenders": []
+        },
+        "clippedControls": [],
+        "overlappingPairs": [],
+        "occludedTargets": [],
+        "smallTouchTargets": []
+      },
+      "contrast": {
+        "failures": [],
+        "microFonts": [],
+        "tightLineHeights": [],
+        "overlongParagraphs": []
+      },
+      "lint": {
+        "findings": [],
+        "bodyBoldRatio": 0
+      },
+      "stressFindings": {
+        "mutatedElements": 21,
+        "horizontalOverflow": false,
+        "overflowPx": 0,
+        "clippedText": [
+          {
+            "tag": "h1",
+            "id": "",
+            "clientWidth": 358,
+            "scrollWidth": 869
+          },
+          {
+            "tag": "h2",
+            "id": "",
+            "clientWidth": 342,
+            "scrollWidth": 648
+          },
+          {
+            "tag": "button",
+            "id": "tab-acoustic",
+            "clientWidth": 115,
+            "scrollWidth": 222
+          },
+          {
+            "tag": "button",
+            "id": "tab-dsp",
+            "clientWidth": 115,
+            "scrollWidth": 214
+          },
+          {
+            "tag": "button",
+            "id": "tab-enclosure",
+            "clientWidth": 115,
+            "scrollWidth": 214
+          },
+          {
+            "tag": "h2",
+            "id": "",
+            "clientWidth": 342,
+            "scrollWidth": 648
+          },
+          {
+            "tag": "h2",
+            "id": "",
+            "clientWidth": 342,
+            "scrollWidth": 648
+          }
+        ],
+        "overlaps": [],
+        "screenshot": "benchmarks/05-motion-ablation/vis-forma/forma-motion--mobile--stress.png"
+      },
+      "summary": {
+        "passed": true,
+        "criticalCount": 0,
+        "lintCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clean Motion Fixture — Forma Motion</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px;
+      background: #f8f7f4;
+      color: #18181b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .clean-btn {
+      padding: 12px 20px;
+      border-radius: 6px;
+      border: 1px solid #18181b;
+      background: #18181b;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease-out;
+    }
+
+    .clean-btn:active {
+      transform: scale(0.97);
+    }
+
+    .drawer {
+      margin-top: 20px;
+      width: 280px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      opacity: 0.35;
+      transform: translateY(12px);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out;
+    }
+
+    .drawer.open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .clean-btn,
+      .drawer {
+        transition: opacity 80ms linear;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Clean Compositor Motion Fixture</h1>
+  <button id="toggle-clean" class="clean-btn" type="button">Toggle Panel</button>
+  <div id="clean-drawer" class="drawer">Compositor-only transform and opacity transition.</div>
+  <script>
+    document.getElementById('toggle-clean').addEventListener('click', () => {
+      document.getElementById('clean-drawer').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

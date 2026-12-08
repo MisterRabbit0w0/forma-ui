@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kestrel Acoustics M-01 — Cotton Letterpress Monograph</title>
+  <style>
+    :root {
+      --bg-ground: #F6F2EA;
+      --bg-surface: #FBF9F4;
+      --bg-elevated: #ECE6DA;
+      --ink-primary: #181615;
+      --ink-muted: #5C564E;
+      --accent: #A93221;
+      --hairline: rgba(24, 22, 21, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: "Iowan Old Style", "Book Antiqua", Georgia, "Songti SC", serif;
+      font-size: 17px;
+      line-height: 1.62;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle cotton paper tooth overlay via inline SVG data URI */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 1;
+    }
+
+    .mono {
+      font-family: "SFMono-Regular", Menlo, ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.07em;
+    }
+
+    .sans {
+      font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .monograph {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 32px 64px;
+    }
+
+    /* Debossed press hairline */
+    .press-rule {
+      border: 0;
+      border-top: 1px solid var(--hairline);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      margin: 0;
+    }
+
+    header.masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--hairline);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .masthead-brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .masthead-edition {
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .masthead-nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .masthead-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .masthead-nav a:hover,
+    .masthead-nav a:focus-visible {
+      color: var(--accent);
+      outline: 2px solid var(--accent);
+      outline-offset: -4px;
+    }
+
+    /* Classic Marginalia + Primary Column Spread */
+    .spread {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .marginalia {
+      padding: 40px 24px 40px 0;
+      border-right: 1px solid var(--hairline);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .folio-num {
+      display: block;
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .marginalia p {
+      margin: 0 0 18px;
+      line-height: 1.55;
+    }
+
+    .primary-folio {
+      padding: 48px 0 48px 48px;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(2.5rem, 4.8vw, 4.35rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+      max-width: 16ch;
+      overflow-wrap: anywhere;
+    }
+
+    .drop-prose {
+      margin: 0 0 32px;
+      font-size: 19px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 54ch;
+    }
+
+    .folio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+
+    .press-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 24px;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--ink-primary);
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .press-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .press-btn-ghost {
+      background: transparent;
+      color: var(--ink-primary);
+      border-color: var(--hairline);
+    }
+
+    .press-btn-ghost:hover {
+      border-color: var(--ink-primary);
+      background: var(--bg-surface);
+    }
+
+    .press-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Tipped-in archival technical engraving plate */
+    .archival-plate {
+      margin: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      padding: 24px;
+    }
+
+    .archival-plate svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .archival-plate figcaption {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Listening Monograph Notes */
+    .essay-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px;
+      margin-top: 24px;
+    }
+
+    .essay-columns h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    .essay-columns p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 48ch;
+    }
+
+    .plate-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px;
+    }
+
+    .plate-tab {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .plate-tab[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .plate-detail {
+      padding: 20px 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .plate-detail-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .plate-detail-body {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 58ch;
+    }
+
+    /* Colophon Index */
+    .colophon-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .colophon-list li {
+      display: grid;
+      grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .colophon-key {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .colophon-val {
+      font-size: 16px;
+      color: var(--ink-primary);
+    }
+
+    footer.imprint {
+      padding: 28px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 900px) {
+      .spread {
+        grid-template-columns: 1fr;
+      }
+
+      .marginalia {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+        padding: 24px 0 18px;
+      }
+
+      .primary-folio {
+        padding: 28px 0 32px;
+      }
+
+      .essay-columns {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .monograph {
+        padding: 0 18px 48px;
+      }
+
+      .masthead-nav {
+        display: none;
+      }
+
+      .colophon-list li {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .press-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="monograph">
+    <header class="masthead">
+      <a class="masthead-brand sans" href="#top">Kestrel Acoustics</a>
+      <span class="masthead-edition mono">MONOGRAPH NO. IV · REFERENCE M-01</span>
+      <nav class="masthead-nav sans" aria-label="Sections">
+        <a href="#plate">I. Acoustic Plate</a>
+        <a href="#studies">II. Field Notes</a>
+        <a href="#colophon">III. Colophon</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section id="plate" class="spread">
+        <aside class="marginalia">
+          <span class="folio-num mono">FOLIO I · PREMISE</span>
+          <p>Calibrated in Zurich at 20.5 °C relative humidity 44%. Every stereo pair ships with a signed analog impulse trace.</p>
+          <span class="folio-num mono">TOLERANCE</span>
+          <p class="mono">±0.25 dB PAIR MATCH<br/>32 Hz – 28 kHz</p>
+        </aside>
+
+        <div class="primary-folio">
+          <h1>An acoustic instrument built to disappear between rooms.</h1>
+          <p class="drop-prose">
+            Most studio monitors announce themselves through cabinet resonance and crossover glare. The Kestrel M-01 treats loudspeaker design as quiet typography: neutral tonal weight, unhurried decay, and zero editorial coloration.
+          </p>
+
+          <div class="folio-actions">
+            <a class="press-btn sans" href="#colophon">Request Studio Loan</a>
+            <a class="press-btn press-btn-ghost sans" href="#studies">Read Engineering Monograph</a>
+          </div>
+
+          <figure class="archival-plate">
+            <svg viewBox="0 0 820 360" role="img" aria-label="Technical letterpress engraving of Kestrel M-01 acoustic waveguide cross-section and flat frequency response trace">
+              <rect width="820" height="360" fill="#FBF9F4" />
+              <rect x="16" y="16" width="788" height="328" fill="none" stroke="#181615" stroke-opacity="0.24" />
+              <!-- Left waveguide section engraving -->
+              <line x1="340" y1="16" x2="340" y2="344" stroke="#181615" stroke-opacity="0.2" />
+              <rect x="74" y="54" width="192" height="252" fill="#ECE6DA" stroke="#181615" stroke-width="1.5" />
+              <circle cx="170" cy="126" r="38" fill="#FBF9F4" stroke="#181615" stroke-width="1.5" />
+              <circle cx="170" cy="126" r="14" fill="#A93221" />
+              <circle cx="170" cy="232" r="56" fill="#FBF9F4" stroke="#181615" stroke-width="1.5" />
+              <circle cx="170" cy="232" r="22" fill="#181615" />
+              <line x1="170" y1="42" x2="170" y2="318" stroke="#A93221" stroke-opacity="0.55" stroke-dasharray="4 4" />
+              <text x="80" y="330" font-family="Menlo, monospace" font-size="12" fill="#5C564E">FIG. 1A · BAFFLE ELEVATION (1:5)</text>
+
+              <!-- Right anechoic frequency response graph -->
+              <g stroke="#181615" stroke-opacity="0.14" stroke-width="1">
+                <line x1="382" y1="74" x2="774" y2="74" />
+                <line x1="382" y1="126" x2="774" y2="126" />
+                <line x1="382" y1="178" x2="774" y2="178" />
+                <line x1="382" y1="230" x2="774" y2="230" />
+                <line x1="382" y1="282" x2="774" y2="282" />
+                <line x1="450" y1="54" x2="450" y2="296" />
+                <line x1="556" y1="54" x2="556" y2="296" />
+                <line x1="664" y1="54" x2="664" y2="296" />
+              </g>
+              <!-- 0 dB reference trace -->
+              <path d="M 382 268 C 402 220, 418 180, 444 178 L 728 176 C 748 177, 760 185, 774 202" fill="none" stroke="#A93221" stroke-width="2.5" />
+              <!-- 30 deg off-axis trace -->
+              <path d="M 382 272 C 404 226, 422 184, 448 184 L 714 188 C 740 194, 756 208, 774 232" fill="none" stroke="#181615" stroke-width="1.3" stroke-dasharray="6 4" />
+              <text x="382" y="316" font-family="Menlo, monospace" font-size="12" fill="#5C564E">32 Hz</text>
+              <text x="542" y="316" font-family="Menlo, monospace" font-size="12" fill="#5C564E">1 kHz</text>
+              <text x="728" y="316" font-family="Menlo, monospace" font-size="12" fill="#5C564E">28 kHz</text>
+              <text x="382" y="44" font-family="Menlo, monospace" font-size="12" fill="#A93221">FIG. 1B · ON-AXIS (SOLID) &amp; 30° OFF-AXIS (DASHED)</text>
+            </svg>
+            <figcaption>
+              <span class="mono">PLATE 01 · ANECHOIC MEASUREMENTS</span>
+              <span>Solid vermilion curve indicates on-axis response at 1.0 m, 85 dB SPL.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="studies" class="spread">
+        <aside class="marginalia">
+          <span class="folio-num mono">FOLIO II · MATERIALS</span>
+          <p>Inspect three acoustic assemblies documented during our 2025–2026 listening trials.</p>
+        </aside>
+
+        <div class="primary-folio">
+          <div class="essay-columns">
+            <div>
+              <h2>Mineral Baffle Silence</h2>
+              <p>
+                A 16 mm cast mineral front plate eliminates baffle diffraction peaks before sound ever leaves the ribbon throat, preserving transient micro-dynamics during quiet solo acoustic passages.
+              </p>
+            </div>
+            <div>
+              <h2>All-Analog Signal Path</h2>
+              <p>
+                Discrete Class-AB amplification operates with zero analog-to-digital conversion latency, keeping vocal tracking and mastering chain phase alignment immediately tactile.
+              </p>
+            </div>
+          </div>
+
+          <div class="plate-switcher" role="group" aria-label="Engineering note selector">
+            <button class="plate-tab sans" type="button" data-study="waveguide" aria-pressed="true">I. Ribbon Waveguide</button>
+            <button class="plate-tab sans" type="button" data-study="labyrinth" aria-pressed="false">II. Birch Labyrinth</button>
+            <button class="plate-tab sans" type="button" data-study="matching" aria-pressed="false">III. Pair Calibration</button>
+          </div>
+
+          <div class="plate-detail" aria-live="polite">
+            <h3 id="study-title" class="plate-detail-title">I. Constant-Directivity Planar Waveguide</h3>
+            <p id="study-body" class="plate-detail-body">
+              Machined directly into the front mineral casting, the 100° × 50° waveguide holds off-axis timbre consistent across a wide mastering desk so engineers hear identical upper-midrange balance when leaning between consoles.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="colophon" class="spread">
+        <aside class="marginalia">
+          <span class="folio-num mono">FOLIO III · COLOPHON</span>
+          <p>Each stereo pair is numbered, calibrated, and archived with its room-measurement folio.</p>
+        </aside>
+
+        <div class="primary-folio">
+          <ul class="colophon-list">
+            <li>
+              <span class="colophon-key mono">Model Designation</span>
+              <span class="colophon-val">Kestrel Reference Monitor M-01 (Numbered Stereo Pair)</span>
+            </li>
+            <li>
+              <span class="colophon-key mono">Acoustic Band</span>
+              <span class="colophon-val mono">32 Hz – 28,000 Hz (±0.8 dB linear window)</span>
+            </li>
+            <li>
+              <span class="colophon-key mono">Amplifier Stage</span>
+              <span class="colophon-val">180 W LF + 90 W HF Discrete Class-AB · Balanced XLR Input</span>
+            </li>
+            <li>
+              <span class="colophon-key mono">Enclosure Weight</span>
+              <span class="colophon-val mono">19.4 kg per cabinet · 392 × 238 × 314 mm</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="imprint">
+      <span>Printed in digital folio · Kestrel Acoustics, Zurich</span>
+      <span class="mono">DIRECTION 02 · COTTON-LETTERPRESS BENCHMARK</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const notes = {
+        waveguide: {
+          title: 'I. Constant-Directivity Planar Waveguide',
+          body: 'Machined directly into the front mineral casting, the 100° × 50° waveguide holds off-axis timbre consistent across a wide mastering desk so engineers hear identical upper-midrange balance when leaning between consoles.'
+        },
+        labyrinth: {
+          title: 'II. Damped Birch-Ply Acoustic Labyrinth',
+          body: 'Internal quarter-wave transmission baffling absorbs rear woofer energy smoothly rather than relying on a resonant bass-reflex port, eliminating chuffing and group-delay overhang at 45 Hz.'
+        },
+        matching: {
+          title: 'III. Individual Numbered Pair Matching',
+          body: 'Transducers are seasoned for 48 hours and hand-paired within ±0.25 dB across 100 Hz to 16 kHz. The signed calibration trace accompanies each wooden flight case.'
+        }
+      };
+
+      const tabs = document.querySelectorAll('.plate-tab');
+      const titleEl = document.getElementById('study-title');
+      const bodyEl = document.getElementById('study-body');
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-study');
+          const entry = notes[key];
+          if (!entry) return;
+          tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          titleEl.textContent = entry.title;
+          bodyEl.textContent = entry.body;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

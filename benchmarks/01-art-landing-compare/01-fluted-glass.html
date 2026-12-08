@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kestrel Acoustics M-01 — Fluted Architectural Glass</title>
+  <style>
+    :root {
+      --bg-ground: #F2F4F3;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #E6ECEA;
+      --ink-primary: #141A19;
+      --ink-muted: #4C5B58;
+      --accent: #1B5E5A;
+      --accent-ink: #FFFFFF;
+      --hairline: rgba(20, 26, 25, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: "Helvetica Neue", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "SFMono-Regular", Menlo, ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+
+    /* Architectural outer drafting frame */
+    .frame {
+      max-width: 1360px;
+      margin: 0 auto;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      min-height: 100vh;
+    }
+
+    header.nav-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 24px;
+      padding: 0 32px;
+      min-height: 64px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg-ground);
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .wordmark-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink-primary);
+      outline: 2px solid var(--accent);
+      outline-offset: -4px;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+    }
+
+    .nav-cta:active {
+      transform: translateY(1px);
+    }
+
+    /* 7/5 Asymmetric Drafting Split Hero */
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero-copy {
+      padding: 56px 40px 44px 32px;
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 36px;
+    }
+
+    .datum-line {
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin: 0 0 20px;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+      max-width: 13ch;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-summary {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 48ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn-primary,
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 22px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--hairline);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary:active,
+    .btn-outline:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:focus-visible,
+    .btn-outline:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Bottom-anchored hairline spec strip */
+    .hero-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--hairline);
+      padding-top: 20px;
+      gap: 16px;
+    }
+
+    .telemetry-cell {
+      border-left: 1px solid var(--hairline);
+      padding-left: 14px;
+    }
+
+    .telemetry-cell:first-child {
+      border-left: none;
+      padding-left: 0;
+    }
+
+    .telemetry-label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .telemetry-val {
+      display: block;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    /* Right Fluted Architectural Glass Aperture */
+    .hero-aperture {
+      position: relative;
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    .glass-window {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #DCE4E2;
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    .glass-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .flute-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.44) 0 1px,
+        rgba(20, 26, 25, 0.05) 1px 15px,
+        transparent 15px 18px
+      );
+    }
+
+    .aperture-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Acoustic Placement Calibration Section */
+    .calibration-band {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .cal-intro {
+      padding: 40px 32px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .cal-intro h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .cal-intro p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 38ch;
+    }
+
+    .cal-controls {
+      padding: 40px 32px;
+      background: var(--bg-surface);
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .mode-tab {
+      min-height: 44px;
+      padding: 0 16px;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .mode-tab[aria-pressed="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .mode-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .curve-readout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding: 20px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .curve-note {
+      margin: 16px 0 0;
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 60ch;
+    }
+
+    /* Engineering Specification Ledger (No fragmented cards!) */
+    .spec-section {
+      padding: 48px 32px 56px;
+    }
+
+    .spec-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ink-primary);
+    }
+
+    .spec-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .spec-table tr {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .spec-table th {
+      text-align: left;
+      padding: 16px 16px 16px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      width: 28%;
+      vertical-align: top;
+    }
+
+    .spec-table td {
+      padding: 16px 0;
+      font-size: 15px;
+      color: var(--ink-primary);
+      vertical-align: top;
+    }
+
+    footer.colophon {
+      padding: 24px 32px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .hero-split,
+      .calibration-band {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy,
+      .cal-intro {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .glass-window {
+        aspect-ratio: 16 / 11;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header.nav-bar {
+        grid-template-columns: 1fr auto;
+        padding: 8px 16px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero-copy,
+      .hero-aperture,
+      .cal-intro,
+      .cal-controls,
+      .spec-section,
+      footer.colophon {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .hero-copy {
+        padding-top: 28px;
+        padding-bottom: 28px;
+      }
+
+      .hero-telemetry,
+      .curve-readout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .telemetry-cell {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--hairline);
+        padding-top: 12px;
+      }
+
+      .telemetry-cell:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .flute-overlay {
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.42) 0 1px,
+          rgba(20, 26, 25, 0.05) 1px 17px,
+          transparent 17px 20px
+        );
+      }
+
+      .spec-table th,
+      .spec-table td {
+        display: block;
+        width: 100%;
+        padding: 8px 0;
+      }
+
+      .spec-table th {
+        padding-bottom: 2px;
+      }
+
+      .spec-table td {
+        padding-bottom: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-links a,
+      .nav-cta,
+      .btn-primary,
+      .btn-outline,
+      .mode-tab {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="nav-bar">
+      <a class="wordmark" href="#top"><span class="wordmark-mark" aria-hidden="true"></span>Kestrel Acoustics</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#calibration">Boundary Calibration</a>
+        <a href="#specifications">Acoustic Ledger</a>
+      </nav>
+      <a class="nav-cta" href="#specifications">Audition M-01</a>
+    </header>
+
+    <main id="top">
+      <section class="hero-split">
+        <div class="hero-copy">
+          <div>
+            <p class="datum-line mono">CHAMBER SERIES · REFERENCE MONITOR M-01 · 32 HZ – 28 KHZ</p>
+            <h1>Phase-coherent reference sound, framed like architectural daylight.</h1>
+            <p class="hero-summary">
+              Kestrel M-01 replaces heavy enclosure coloration with a cast mineral baffle and constant-directivity planar waveguide, engineered for mastering rooms that require unvarnished spatial geometry.
+            </p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#calibration">Calibrate room placement</a>
+              <a class="btn-outline" href="#specifications">Read full specification</a>
+            </div>
+          </div>
+
+          <div class="hero-telemetry">
+            <div class="telemetry-cell">
+              <span class="telemetry-label mono">Linearity</span>
+              <span class="telemetry-val mono">±0.8 dB</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label mono">Harmonic THD</span>
+              <span class="telemetry-val mono">0.018 %</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label mono">Cabinet Mass</span>
+              <span class="telemetry-val mono">19.4 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-aperture">
+          <div class="glass-window">
+            <svg class="glass-svg" viewBox="0 0 560 700" role="img" aria-label="Fluted architectural glass refraction over Kestrel M-01 acoustic waveguide silhouette">
+              <defs>
+                <filter id="reed-refract" x="-5%" y="-5%" width="110%" height="110%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.16 0.002" numOctaves="1" result="fluteNoise" />
+                  <feDisplacementMap in="SourceGraphic" in2="fluteNoise" scale="13" xChannelSelector="R" yChannelSelector="G" />
+                </filter>
+                <linearGradient id="pane-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#EBF0EE" />
+                  <stop offset="55%" stop-color="#D4DFDC" />
+                  <stop offset="100%" stop-color="#BCCBC7" />
+                </linearGradient>
+                <linearGradient id="monolith-shade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1E3331" />
+                  <stop offset="100%" stop-color="#111918" />
+                </linearGradient>
+              </defs>
+
+              <rect width="560" height="700" fill="url(#pane-bg)" />
+
+              <!-- Refracted geometric acoustic architecture behind fluted glass -->
+              <g filter="url(#reed-refract)">
+                <circle cx="385" cy="185" r="118" fill="#1B5E5A" fill-opacity="0.28" />
+                <rect x="135" y="135" width="290" height="445" fill="url(#monolith-shade)" />
+                <circle cx="280" cy="255" r="68" fill="#E6ECEA" fill-opacity="0.92" />
+                <circle cx="280" cy="255" r="26" fill="#1B5E5A" />
+                <circle cx="280" cy="445" r="92" fill="#2A403E" stroke="#DDE6E3" stroke-width="4" />
+                <circle cx="280" cy="445" r="34" fill="#111918" />
+                <rect x="0" y="578" width="560" height="122" fill="#141A19" fill-opacity="0.14" />
+              </g>
+
+              <!-- Crisp unblurred architectural drafting registration overlay -->
+              <line x1="280" y1="24" x2="280" y2="676" stroke="#141A19" stroke-opacity="0.16" stroke-dasharray="4 6" />
+              <line x1="24" y1="255" x2="536" y2="255" stroke="#141A19" stroke-opacity="0.16" stroke-dasharray="4 6" />
+              <rect x="24" y="24" width="512" height="652" fill="none" stroke="#141A19" stroke-opacity="0.2" />
+            </svg>
+            <div class="flute-overlay" aria-hidden="true"></div>
+          </div>
+          <div class="aperture-caption mono">
+            <span>PLATE 01 · REEDED SODA-LIME APERTURE</span>
+            <span>AXIS 0° / 60° H</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="calibration" class="calibration-band">
+        <div class="cal-intro">
+          <p class="datum-line mono">01 · BOUNDARY COMPENSATION</p>
+          <h2>Tune low-frequency loading to your room geometry.</h2>
+          <p>
+            Select a placement profile to inspect the passive analog shelf settings machined into the rear aluminum plate of every M-01 unit.
+          </p>
+        </div>
+
+        <div class="cal-controls">
+          <div class="mode-tabs" role="group" aria-label="Room boundary profile">
+            <button class="mode-tab" type="button" data-mode="free" aria-pressed="true">Free-Field Stand (&gt; 1.2m)</button>
+            <button class="mode-tab" type="button" data-mode="wall" aria-pressed="false">Near Rear Wall (&lt; 0.5m)</button>
+            <button class="mode-tab" type="button" data-mode="console" aria-pressed="false">Meter Bridge / Console</button>
+          </div>
+
+          <div class="curve-readout">
+            <div>
+              <span class="telemetry-label mono">LF Shelf (120 Hz)</span>
+              <span id="cal-lf" class="telemetry-val mono">0.0 dB</span>
+            </div>
+            <div>
+              <span class="telemetry-label mono">Desk Dip (240 Hz)</span>
+              <span id="cal-desk" class="telemetry-val mono">Bypass</span>
+            </div>
+            <div>
+              <span class="telemetry-label mono">HF Tilt (8 kHz)</span>
+              <span id="cal-hf" class="telemetry-val mono">0.0 dB</span>
+            </div>
+          </div>
+
+          <p id="cal-note" class="curve-note">
+            Free-field stand alignment preserves flat anechoic reference extension down to 32 Hz (-3 dB) with full phase coherence across the 1.9 kHz crossover.
+          </p>
+        </div>
+      </section>
+
+      <section id="specifications" class="spec-section">
+        <div class="spec-header">
+          <h2>Technical Acoustic Ledger</h2>
+          <span class="mono" style="font-size:12px; color:var(--ink-muted);">MEASURED AT 1M ANECHOIC · SERIAL BATCH 2026-A</span>
+        </div>
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th scope="row">Frequency Response</th>
+              <td class="mono">32 Hz – 28,000 Hz (±0.8 dB from 48 Hz – 22 kHz)</td>
+            </tr>
+            <tr>
+              <th scope="row">Transducer Complement</th>
+              <td>180 mm long-throw mineral-fiber woofer + 34 mm constant-directivity ribbon planar waveguide</td>
+            </tr>
+            <tr>
+              <th scope="row">Amplification</th>
+              <td>Dual discrete Class-AB analog channels — 180 W LF + 90 W HF per cabinet, zero DSP latency</td>
+            </tr>
+            <tr>
+              <th scope="row">Enclosure Architecture</th>
+              <td>16 mm cast mineral-composite baffle bolted to internal damped birch-ply acoustic labyrinth</td>
+            </tr>
+            <tr>
+              <th scope="row">Dimensions &amp; Pair Match</th>
+              <td class="mono">392 × 238 × 314 mm · Matched within ±0.25 dB per numbered stereo pair</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <span>Kestrel Acoustics GmbH · Zurich &amp; Kyoto Calibration Studios</span>
+      <span class="mono">DIRECTION 01 · FLUTED-GLASS BENCHMARK</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const profiles = {
+        free: {
+          lf: '0.0 dB',
+          desk: 'Bypass',
+          hf: '0.0 dB',
+          note: 'Free-field stand alignment preserves flat anechoic reference extension down to 32 Hz (-3 dB) with full phase coherence across the 1.9 kHz crossover.'
+        },
+        wall: {
+          lf: '-3.0 dB',
+          desk: 'Bypass',
+          hf: '+0.5 dB',
+          note: 'Compensates half-space bass reinforcement when monitors sit within 50 cm of a rigid architectural boundary without introducing sub-bass ringing.'
+        },
+        console: {
+          lf: '-1.5 dB',
+          desk: '-2.5 dB',
+          hf: '0.0 dB',
+          note: 'Attenuates lower-midrange console bounce around 240 Hz while maintaining crisp vocal intelligibility and stereo phantom-center depth.'
+        }
+      };
+
+      const buttons = document.querySelectorAll('.mode-tab');
+      const lfEl = document.getElementById('cal-lf');
+      const deskEl = document.getElementById('cal-desk');
+      const hfEl = document.getElementById('cal-hf');
+      const noteEl = document.getElementById('cal-note');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-mode');
+          const p = profiles[key];
+          if (!p) return;
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          lfEl.textContent = p.lf;
+          deskEl.textContent = p.desk;
+          hfEl.textContent = p.hf;
+          noteEl.textContent = p.note;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

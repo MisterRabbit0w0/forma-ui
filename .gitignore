@@ -1,0 +1,12 @@
+# Forma UI transient artifacts & caches
+.forma-ui/
+.curate-cache.json
+
+# Node & Python artifacts
+node_modules/
+__pycache__/
+*.pyc
+
+# OS & test temporaries
+.DS_Store
+tests/.tmp/

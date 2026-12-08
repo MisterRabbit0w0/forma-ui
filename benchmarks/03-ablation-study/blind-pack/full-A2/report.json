@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-08T08:43:02.342Z",
+  "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "outDir": "benchmarks/03-ablation-study/blind-pack/full-A2",
+  "sheetPath": null,
+  "totals": {
+    "captures": 1,
+    "criticalIssues": 0,
+    "lintWarnings": 0,
+    "passed": true
+  },
+  "results": [
+    {
+      "target": "A2",
+      "url": "http://127.0.0.1:53158/benchmarks/03-ablation-study/blind-pack/A2.html",
+      "state": null,
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "isMobile": false
+      },
+      "screenshot": "benchmarks/03-ablation-study/blind-pack/full-A2/a2--desktop.png",
+      "screenshots": [
+        {
+          "label": "A2 (desktop)",
+          "path": "benchmarks/03-ablation-study/blind-pack/full-A2/a2--desktop.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": null,
+      "contrast": null,
+      "lint": null,
+      "stressFindings": null,
+      "summary": {
+        "passed": true,
+        "criticalCount": 0,
+        "lintCount": 0
+      }
+    }
+  ]
+}

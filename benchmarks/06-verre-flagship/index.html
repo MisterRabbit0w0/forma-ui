@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verre — Daylight &amp; Thermal Simulation OS for Living Architecture</title>
+  <meta name="description" content="Verre models real-time glazing optics, thermal mass capacitance, and passive night purge for glass conservatories and timber-glass living architecture.">
+  <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <!-- Minimal Museum Header -->
+  <header class="topbar" role="banner">
+    <a href="#top" class="brand" aria-label="Verre home">
+      <span class="brand-prism" aria-hidden="true"></span>
+      <span class="brand-name">Verre</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary sections">
+      <a href="#hero-workbench">Simulation</a>
+      <a href="#one-take-stage">Envelope</a>
+      <a href="#monograph">Monograph</a>
+    </nav>
+
+    <button
+      type="button"
+      id="open-site-study"
+      class="nav-cta"
+      data-open-study
+      aria-haspopup="dialog"
+      aria-controls="site-study-drawer"
+      aria-expanded="false"
+    >Site Study</button>
+  </header>
+
+  <!-- Minimal Mobile Section Jump Bar (hidden on desktop where topbar links live) -->
+  <nav class="mobile-subnav mono" aria-label="Mobile section navigation">
+    <a href="#hero-workbench">Simulation</a>
+    <a href="#one-take-stage">Envelope</a>
+    <a href="#monograph">Monograph</a>
+  </nav>
+
+  <main id="main-content">
+    <!-- =========================================================
+         CHAPTER 01 · HERO ATMOSPHERIC STAGE
+         ========================================================= -->
+    <section class="hero-stage" aria-labelledby="hero-title">
+      <!-- L1: Studio Sunlit European Glass Conservatory Photograph -->
+      <img
+        class="hero-bg"
+        src="assets/solstice-bg.jpg"
+        alt="Sunlit European glass conservatory with ornate white ironwork arches, pale travertine floor, and lush interior botanicals"
+        width="1376"
+        height="768"
+        decoding="async"
+        fetchpriority="high"
+      >
+
+      <!-- L1.5: Directional Left-Side Warm Plaster Mist Veil (leaves right glass arches crystal-clear) -->
+      <div class="hero-mist-veil" aria-hidden="true"></div>
+
+      <!-- L1.8: Live WebGL2 GLSL Sunlit Glass Caustic & Daylight Refraction Shader -->
+      <canvas id="atmosphere-gl" class="hero-caustic-gl" aria-hidden="true"></canvas>
+
+      <!-- L2: Left 43% Editorial Air Zone + Right 57% Live Simulation Workbench -->
+      <div class="hero-grid">
+        <div class="hero-editorial">
+          <p class="mono hero-eyebrow">01 · HELIODON THERMAL OS</p>
+          <h1 id="hero-title">Buildings that breathe in <em>rhythm</em> with the sun.</h1>
+          <p class="hero-lead">
+            Real-time glazing optics, limestone thermal capacitance, and passive night purge — calibrated to physical site daylight.
+          </p>
+          <div class="hero-actions">
+            <button
+              type="button"
+              id="hero-open-study"
+              class="btn-primary"
+              data-open-study
+              aria-haspopup="dialog"
+              aria-controls="site-study-drawer"
+              aria-expanded="false"
+            >Commission Study</button>
+            <a href="#one-take-stage" class="btn-secondary">Inspect Envelope</a>
+          </div>
+        </div>
+
+        <!-- Live Interactive Daylight & Thermal Simulation Workbench -->
+        <aside id="hero-workbench" class="workbench" aria-label="Live Daylight and Thermal Simulation Workbench">
+          <div class="wb-head">
+            <div class="wb-title-wrap">
+              <p class="mono wb-eyebrow">LIVE TELEMETRY · 51.48° N</p>
+              <h2 class="wb-title">Kew Conservatory · South Vault</h2>
+            </div>
+
+            <div class="regime-switch" role="group" aria-label="Seasonal solar regime">
+              <button type="button" class="regime-btn" data-regime="summer" aria-pressed="true" aria-label="Summer Solstice">
+                <span class="label-full">Summer Solstice</span><span class="label-short" aria-hidden="true">Solstice</span>
+              </button>
+              <button type="button" class="regime-btn" data-regime="equinox" aria-pressed="false" aria-label="Equinox">
+                <span class="label-full">Equinox</span><span class="label-short" aria-hidden="true">Equinox</span>
+              </button>
+              <button type="button" class="regime-btn" data-regime="winter" aria-pressed="false" aria-label="Winter Peak">
+                <span class="label-full">Winter Peak</span><span class="label-short" aria-hidden="true">Winter</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wb-metrics" aria-live="polite">
+            <div class="wb-metric">
+              <span class="mono wb-metric-label">TRANSMITTED GAIN</span>
+              <strong id="metric-gain" class="wb-metric-value tabular">445 W/m²</strong>
+            </div>
+            <div class="wb-metric">
+              <span class="mono wb-metric-label">PEAK SHAVE</span>
+              <strong id="metric-shave" class="wb-metric-value wb-metric-accent tabular">−39.6%</strong>
+            </div>
+            <div class="wb-metric">
+              <span class="mono wb-metric-label">CANOPY DRIFT</span>
+              <strong id="metric-drift" class="wb-metric-value tabular">+1.1 °C</strong>
+            </div>
+          </div>
+
+          <div class="wb-chart-section">
+            <div class="wb-legend mono">
+              <span class="legend-item">
+                <span class="legend-line legend-solar" aria-hidden="true"></span>Incident W/m²
+              </span>
+              <span class="legend-item">
+                <span class="legend-line legend-envelope" aria-hidden="true"></span>Envelope °C
+              </span>
+              <span class="legend-item">
+                <span class="legend-line legend-baseline" aria-hidden="true"></span>Unshaded
+              </span>
+            </div>
+            <div class="wb-canvas-frame">
+              <canvas
+                id="hero-sim-canvas"
+                class="sim-canvas"
+                role="img"
+                aria-label="Dual-axis diurnal solar irradiance and interior envelope temperature curve from 06:00 to 20:00"
+              ></canvas>
+            </div>
+          </div>
+
+          <div class="wb-scrubber">
+            <div class="wb-scrubber-meta">
+              <label for="solar-hour-slider" class="mono wb-scrubber-label">SOLAR HOUR SCRUBBER</label>
+              <span id="solar-telemetry-readout" class="mono wb-scrubber-readout tabular">13:30 · ALT 58° · AZ 194°</span>
+            </div>
+            <input
+              type="range"
+              id="solar-hour-slider"
+              class="solar-slider"
+              min="6"
+              max="20"
+              step="0.25"
+              value="13.5"
+              aria-label="Solar hour from 06:00 to 20:00"
+            >
+            <div class="wb-scale mono tabular" aria-hidden="true">
+              <span>06:00</span>
+              <span>09:30</span>
+              <span>13:00</span>
+              <span>16:30</span>
+              <span>20:00</span>
+            </div>
+          </div>
+
+          <div class="wb-rim-meta mono">
+            <span id="wb-shader-status">DAYLIGHT OPTICS · LIVE MODEL</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- L3: True Feathered-Alpha Foreground Botanical Occlusion (overlaps ONLY lower bottom-right frame rim) -->
+      <img
+        class="hero-fg-occlusion"
+        src="assets/solstice-fg-alpha.png"
+        alt=""
+        aria-hidden="true"
+        width="1376"
+        height="768"
+        decoding="async"
+      >
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 02 · PINNED ONE-TAKE ARCHITECTURAL TRANSITION
+         ========================================================= -->
+    <section id="one-take-stage" class="one-take-stage" aria-labelledby="one-take-heading">
+      <div class="one-take-sticky">
+        <div class="container one-take-inner">
+          <div class="one-take-header">
+            <div>
+              <p class="mono section-index">02 · DIURNAL ENVELOPE SEQUENCE</p>
+              <h2 id="one-take-heading" class="one-take-title">One continuous thermal breath across twenty-four hours.</h2>
+            </div>
+            <div class="one-take-phase-meta">
+              <span id="ot-clock" class="mono ot-clock tabular">07:00 · PHASE 01 / 03</span>
+              <div class="ot-progress-track" aria-hidden="true">
+                <div id="ot-progress-fill" class="ot-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="one-take-body">
+            <!-- Calm Editorial Chapter Rail (each chapter rests quietly while readable) -->
+            <div class="chapter-rail" role="tablist" aria-label="Diurnal envelope chapters">
+              <button
+                type="button"
+                class="chapter-item is-active"
+                data-phase-index="0"
+                data-phase-target="0.14"
+                role="tab"
+                aria-selected="true"
+              >
+                <span class="mono chapter-num">01 · SOLAR GAIN</span>
+                <span class="chapter-name">Morning Glazing Aperture</span>
+                <span class="chapter-copy">Low-angle east sun passes unobstructed through ribbed low-iron vaults, warming travertine floor mass before peak outdoor heat arrives.</span>
+              </button>
+
+              <button
+                type="button"
+                class="chapter-item"
+                data-phase-index="1"
+                data-phase-target="0.50"
+                role="tab"
+                aria-selected="false"
+              >
+                <span class="mono chapter-num">02 · THERMAL MASS STORAGE</span>
+                <span class="chapter-name">Zenith Louver Modulation</span>
+                <span class="chapter-copy">Overhead cedar-and-glass louvers track solar altitude automatically, rejecting direct glare while the limestone slab buffers peak afternoon Btu load.</span>
+              </button>
+
+              <button
+                type="button"
+                class="chapter-item"
+                data-phase-index="2"
+                data-phase-target="0.88"
+                role="tab"
+                aria-selected="false"
+              >
+                <span class="mono chapter-num">03 · PASSIVE NIGHT PURGE</span>
+                <span class="chapter-name">Buoyancy Ridge Flush</span>
+                <span class="chapter-copy">At dusk, automated ridge clerestories hinge open to draw cool evening air across the canopy, discharging stored slab warmth with zero chiller draw.</span>
+              </button>
+            </div>
+
+            <!-- Single Continuous Architectural Cross-Section Stage -->
+            <div class="one-take-canvas-col">
+              <div id="one-take-frame" class="one-take-frame">
+                <canvas
+                  id="envelope-canvas"
+                  class="envelope-canvas"
+                  role="img"
+                  aria-label="Continuous architectural cross-section showing sun ray geometry, motorized glass louvers, limestone floor thermal storage, and night purge convection"
+                ></canvas>
+              </div>
+
+              <dl class="ot-telemetry-strip">
+                <div class="ot-stat">
+                  <dt class="mono">SOLAR ALTITUDE</dt>
+                  <dd id="ot-stat-alt" class="tabular">18.4°</dd>
+                </div>
+                <div class="ot-stat">
+                  <dt class="mono">LOUVER TILT</dt>
+                  <dd id="ot-stat-louver" class="tabular">10° OPEN</dd>
+                </div>
+                <div class="ot-stat">
+                  <dt class="mono">SLAB CORE TEMP</dt>
+                  <dd id="ot-stat-slab" class="tabular">19.6 °C</dd>
+                </div>
+                <div class="ot-stat">
+                  <dt class="mono">NET CHILLER LOAD</dt>
+                  <dd id="ot-stat-hvac" class="ot-stat-accent tabular">0.0 kW</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 03 · ARCHITECTURAL MONOGRAPH & LIVING PORTFOLIO LEDGER
+         ========================================================= -->
+    <section id="monograph" class="monograph-section" aria-labelledby="monograph-heading">
+      <div class="container">
+        <div class="monograph-intro">
+          <div class="monograph-meta">
+            <p class="mono section-index">03 · LIVING ARCHIVE</p>
+            <p class="mono monograph-coords">MEASURED FOUR-SEASON COMMISSION LEDGER</p>
+          </div>
+          <div class="monograph-editorial">
+            <h2 id="monograph-heading">Three glass enclosures, measured across four seasons.</h2>
+            <div class="monograph-prose">
+              <p>
+                Every conservatory behaves differently under marine mist, alpine winter sun, or humid monsoon skies. Verre couples local TMY3 radiation files with radiant surface geometry before a single mullion is milled.
+              </p>
+              <p>
+                Select any architectural commission below to inspect its measured twelve-month irradiance profile, canopy drift envelope, and passive HVAC displacement.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ledger-wrap" aria-label="Measured architectural portfolio ledger">
+          <div class="ledger-header mono" aria-hidden="true">
+            <span>COMMISSION</span>
+            <span>ENVELOPE SYSTEM</span>
+            <span class="ledger-right">LATITUDE</span>
+            <span class="ledger-right">PEAK SHAVE</span>
+            <span class="ledger-right">CANOPY MEAN</span>
+          </div>
+
+          <div class="ledger-rows">
+            <button
+              type="button"
+              class="ledger-row-btn"
+              data-study="kew"
+              aria-haspopup="dialog"
+              aria-controls="study-sheet"
+              aria-expanded="false"
+            >
+              <span class="ledger-primary">
+                <span class="ledger-name">Kew Temperate Wing</span>
+                <span class="ledger-city mono">London, United Kingdom</span>
+              </span>
+              <span class="ledger-system">Double-skin cast-iron &amp; low-iron vaulted glass</span>
+              <span class="ledger-num mono tabular">51.48° N</span>
+              <span class="ledger-num ledger-accent mono tabular">−38.4%</span>
+              <span class="ledger-num mono tabular">21.4 °C <span class="ledger-arrow" aria-hidden="true">↗</span></span>
+            </button>
+
+            <button
+              type="button"
+              class="ledger-row-btn"
+              data-study="zurich"
+              aria-haspopup="dialog"
+              aria-controls="study-sheet"
+              aria-expanded="false"
+            >
+              <span class="ledger-primary">
+                <span class="ledger-name">Zurich Botanical Vault</span>
+                <span class="ledger-city mono">Zürich, Switzerland</span>
+              </span>
+              <span class="ledger-system">Laminated larch ribs &amp; triple argon low-E glazing</span>
+              <span class="ledger-num mono tabular">47.37° N</span>
+              <span class="ledger-num ledger-accent mono tabular">−44.1%</span>
+              <span class="ledger-num mono tabular">19.8 °C <span class="ledger-arrow" aria-hidden="true">↗</span></span>
+            </button>
+
+            <button
+              type="button"
+              class="ledger-row-btn"
+              data-study="kyoto"
+              aria-haspopup="dialog"
+              aria-controls="study-sheet"
+              aria-expanded="false"
+            >
+              <span class="ledger-primary">
+                <span class="ledger-name">Kyoto Cedar Atrium</span>
+                <span class="ledger-city mono">Kyoto, Japan</span>
+              </span>
+              <span class="ledger-system">Operable hinoki louver screen &amp; monolithic slate slab</span>
+              <span class="ledger-num mono tabular">35.01° N</span>
+              <span class="ledger-num ledger-accent mono tabular">−41.2%</span>
+              <span class="ledger-num mono tabular">22.1 °C <span class="ledger-arrow" aria-hidden="true">↗</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       CHAPTER 04 · QUIET EDITORIAL COLOPHON
+       ========================================================= -->
+  <footer class="colophon" role="contentinfo">
+    <div class="container colophon-inner">
+      <div class="colophon-copy">
+        <p class="mono section-index">04 · COMMISSION &amp; SPECIFICATION</p>
+        <h2>Model your building envelope against physical site light.</h2>
+        <p class="colophon-sub">
+          Architectural practices receive a full annual heliodon report, radiant glazing specification, and live browser twin within five days.
+        </p>
+      </div>
+
+      <div class="colophon-actions">
+        <button
+          type="button"
+          id="footer-open-study"
+          class="btn-primary"
+          data-open-study
+          aria-haspopup="dialog"
+          aria-controls="site-study-drawer"
+          aria-expanded="false"
+        >Request Site Study</button>
+        <p class="mono colophon-meta">VERRE MONOGRAPH 06 · ZÜRICH · LONDON · KYOTO</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       OVERLAY A · TELEMETRY DETAIL SHEET (clip-path + uniform scale)
+       ========================================================= -->
+  <div
+    id="study-sheet"
+    class="overlay-root sheet-root"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-title"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <div class="dialog-surface sheet-surface" tabindex="-1">
+      <div class="sheet-top">
+        <div>
+          <p id="sheet-eyebrow" class="mono sheet-eyebrow">MEASURED STUDY · LONDON · 51.48° N</p>
+          <h2 id="sheet-title" class="sheet-title">Kew Temperate Wing</h2>
+        </div>
+        <button
+          type="button"
+          class="overlay-close-btn"
+          data-close-overlay
+          aria-label="Close telemetry study sheet"
+        >Close ×</button>
+      </div>
+
+      <p id="sheet-summary" class="sheet-summary">
+        Double-skin cast-iron vault with spectrally selective low-iron outer panes and high-mass limestone promenade.
+      </p>
+
+      <div class="sheet-controls">
+        <span class="mono sheet-control-label">SEASONAL PROFILE</span>
+        <div class="regime-switch" role="group" aria-label="Study season curve">
+          <button type="button" class="regime-btn sheet-season-btn" data-sheet-season="summer" aria-pressed="true">Summer Peak</button>
+          <button type="button" class="regime-btn sheet-season-btn" data-sheet-season="winter" aria-pressed="false">Winter Solstice</button>
+        </div>
+      </div>
+
+      <div class="wb-legend sheet-legend mono">
+        <span class="legend-item">
+          <span class="legend-line legend-solar" aria-hidden="true"></span>Incident W/m²
+        </span>
+        <span class="legend-item">
+          <span class="legend-line legend-envelope" aria-hidden="true"></span>Envelope °C
+        </span>
+        <span class="legend-item">
+          <span class="legend-line legend-baseline" aria-hidden="true"></span>Unshaded Ref
+        </span>
+      </div>
+
+      <div class="sheet-canvas-wrap">
+        <canvas
+          id="sheet-curve-canvas"
+          class="sheet-canvas"
+          role="img"
+          aria-label="Measured seasonal thermal and daylight transmittance curves for the selected building"
+        ></canvas>
+      </div>
+
+      <dl class="sheet-metrics">
+        <div class="sheet-metric">
+          <dt class="mono">SHGC / U-VALUE</dt>
+          <dd id="sheet-spec-glazing" class="tabular">0.34 / 1.1 W/m²K</dd>
+        </div>
+        <div class="sheet-metric">
+          <dt class="mono">ANNUAL LOAD REDUCTION</dt>
+          <dd id="sheet-spec-shave" class="sheet-metric-accent tabular">−38.4%</dd>
+        </div>
+        <div class="sheet-metric">
+          <dt class="mono">THERMAL MASS DEPTH</dt>
+          <dd id="sheet-spec-mass" class="tabular">240 mm Travertine</dd>
+        </div>
+      </dl>
+
+      <div class="sheet-footer">
+        <span id="sheet-footnote" class="mono sheet-footnote">INSTRUMENTED 2024–2025 · 15-MIN INTERVAL</span>
+        <button
+          type="button"
+          id="sheet-to-study-btn"
+          class="btn-primary"
+        >Request Similar Envelope Study</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       OVERLAY B · REQUEST SITE STUDY SLIDE-OVER DRAWER
+       ========================================================= -->
+  <div
+    id="site-study-drawer"
+    class="overlay-root drawer-root"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="overlay-backdrop" data-close-overlay></div>
+    <aside class="drawer-panel drawer-surface" tabindex="-1">
+      <div class="drawer-head">
+        <div>
+          <p class="mono sheet-eyebrow">SITE HELIODON BRIEF</p>
+          <h2 id="drawer-title" class="drawer-title">Request Site Study</h2>
+        </div>
+        <button
+          type="button"
+          class="overlay-close-btn"
+          data-close-overlay
+          aria-label="Close site study drawer"
+        >Close ×</button>
+      </div>
+
+      <p class="drawer-intro">
+        Share your project coordinates and glazing typology. Our architectural physics team returns an interactive daylight &amp; thermal twin within five business days.
+      </p>
+
+      <div id="drawer-dirty-status" class="drawer-status mono" aria-live="polite" hidden></div>
+
+      <form id="site-study-form" class="study-form" novalidate>
+        <div class="field-group">
+          <label for="field-practice" class="field-label">Architectural Practice or Studio</label>
+          <input
+            type="text"
+            id="field-practice"
+            name="practice"
+            class="field-input"
+            autocomplete="organization"
+            placeholder="e.g. Atelier Nord Architects"
+            required
+            aria-describedby="err-practice"
+          >
+          <span id="err-practice" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="field-email" class="field-label">Studio Email</label>
+          <input
+            type="email"
+            id="field-email"
+            name="email"
+            class="field-input"
+            autocomplete="email"
+            placeholder="studio@practice.arch"
+            required
+            aria-describedby="err-email"
+          >
+          <span id="err-email" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="field-location" class="field-label">Site City or Latitude</label>
+          <input
+            type="text"
+            id="field-location"
+            name="location"
+            class="field-input"
+            placeholder="e.g. Basel, 47.56° N"
+            required
+            aria-describedby="err-location"
+          >
+          <span id="err-location" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="field-typology" class="field-label">Primary Envelope Typology</label>
+          <select id="field-typology" name="typology" class="field-input field-select">
+            <option value="conservatory">Botanical Glass Conservatory</option>
+            <option value="timber-atrium">Timber-Glass Living Atrium</option>
+            <option value="double-skin">Double-Skin Facade &amp; Vault</option>
+            <option value="pavilion">Cultural Daylight Pavilion</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="field-notes" class="field-label">Glazing &amp; Thermal Mass Notes (Optional)</label>
+          <textarea
+            id="field-notes"
+            name="notes"
+            class="field-input field-textarea"
+            rows="3"
+            placeholder="Target canopy temperature band, floor slab material, or heritage frame constraints."
+          ></textarea>
+        </div>
+
+        <div id="form-confirmation" class="form-confirmation" hidden aria-live="polite">
+          <p class="mono form-conf-tag">BRIEF LOGGED · OPTICAL QUEUE</p>
+          <p id="form-confirmation-text" class="form-conf-copy"></p>
+        </div>
+
+        <div class="drawer-actions">
+          <button type="submit" id="submit-study-btn" class="btn-primary drawer-submit">Submit Site Brief</button>
+          <button type="button" id="reset-study-btn" class="btn-secondary">Clear Fields</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Local Bundled Vendor Libraries (GSAP 3 + ScrollTrigger + Lenis) -->
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="shader.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

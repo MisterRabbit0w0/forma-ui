@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether Audio — Studio Monitor A-7</title>
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion-ready');
+    }
+  </script>
+  <style>
+    :root {
+      /* Anechoic stage surface palette */
+      --stage-bg: #101214;
+      --stage-surface: #171a1e;
+      --stage-elevated: #1e2228;
+      --stage-border: rgba(243, 241, 236, 0.12);
+      --stage-ink: #f3f1ec;
+      --stage-muted: #a6aab2;
+      --stage-brass: #d98d4e;
+      --stage-brass-hover: #e59b5e;
+
+      /* Editorial plaster surface palette */
+      --bg-ground: #f4f2ed;
+      --bg-surface: #ffffff;
+      --bg-well: #e9e6de;
+      --ink-primary: #141619;
+      --ink-muted: #50555e;
+      --border-hairline: rgba(20, 22, 25, 0.12);
+      --border-strong: rgba(20, 22, 25, 0.22);
+      --accent-copper: #9b4816;
+      --accent-copper-hover: #7f390f;
+      --accent-copper-ink: #ffffff;
+
+      /* Typography */
+      --font-display: "SF Pro Display", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "SF Pro Text", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+      /* Unified two-curve motion budget */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+      --dur-press: 55ms;
+
+      /* Cohesive radius grammar */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: clip;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+    }
+
+    h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+      margin: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--stage-brass);
+      outline-offset: 2px;
+    }
+
+    .light-surface :focus-visible,
+    .drawer-panel :focus-visible,
+    .detail-modal-surface :focus-visible {
+      outline-color: var(--accent-copper);
+    }
+
+    /* Tactile Buttons (<= 60ms press acknowledgment) */
+    .btn-tactile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      transition:
+        transform 160ms var(--ease-out),
+        background-color 140ms ease-out,
+        border-color 140ms ease-out,
+        color 140ms ease-out;
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: scale(0.975) translateY(0.5px);
+      transition-duration: var(--dur-press);
+    }
+
+    .btn-primary-dark {
+      background: var(--stage-brass);
+      color: #101214;
+      border-color: var(--stage-brass);
+    }
+
+    .btn-primary-dark:hover {
+      background: var(--stage-brass-hover);
+      border-color: var(--stage-brass-hover);
+    }
+
+    .btn-ghost-dark {
+      background: rgba(243, 241, 236, 0.05);
+      color: var(--stage-ink);
+      border-color: rgba(243, 241, 236, 0.24);
+    }
+
+    .btn-ghost-dark:hover {
+      background: rgba(243, 241, 236, 0.11);
+      border-color: rgba(243, 241, 236, 0.38);
+    }
+
+    .btn-primary-light {
+      background: var(--accent-copper);
+      color: var(--accent-copper-ink);
+      border-color: var(--accent-copper);
+    }
+
+    .btn-primary-light:hover {
+      background: var(--accent-copper-hover);
+      border-color: var(--accent-copper-hover);
+    }
+
+    .btn-ghost-light {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost-light:hover {
+      background: var(--bg-well);
+      border-color: var(--ink-primary);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition:
+        transform 150ms var(--ease-out),
+        background-color 140ms ease-out,
+        border-color 140ms ease-out;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-well);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+      transition-duration: var(--dur-press);
+    }
+
+    /* Site Header (sits cleanly over top of anechoic stage opening) */
+    .site-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 68px;
+      border-bottom: 1px solid var(--stage-border);
+      background: var(--stage-bg);
+      color: var(--stage-ink);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-emblem {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand-model {
+      color: var(--stage-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      padding-left: 12px;
+      border-left: 1px solid var(--stage-border);
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .header-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--stage-muted);
+      transition: color 140ms ease-out;
+    }
+
+    .header-link:hover {
+      color: var(--stage-ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Anchored Quick Spec Popover */
+    .popover-anchor {
+      position: relative;
+    }
+
+    .spec-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(372px, calc(100vw - 32px));
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--stage-elevated);
+      border: 1px solid rgba(243, 241, 236, 0.18);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+      color: var(--stage-ink);
+      z-index: 65;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      --pop-origin: top right;
+      --pop-offset-y: -6px;
+      transform-origin: var(--pop-origin);
+      transform: translate3d(0, var(--pop-offset-y), 0) scale(0.96);
+      transition:
+        transform 130ms var(--ease-exit),
+        opacity 130ms ease-out,
+        visibility 0ms linear 130ms;
+    }
+
+    .spec-popover[data-state="open"] {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 190ms var(--ease-out),
+        opacity 165ms ease-out,
+        visibility 0ms linear 0ms;
+    }
+
+    .popover-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--stage-border);
+      margin-bottom: 12px;
+    }
+
+    .popover-title {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .popover-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--stage-brass);
+    }
+
+    .popover-specs {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .popover-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .popover-row dt {
+      color: var(--stage-muted);
+      font-weight: 400;
+    }
+
+    .popover-row dd {
+      color: var(--stage-ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 400;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .popover-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--stage-border);
+    }
+
+    .popover-action {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(243, 241, 236, 0.16);
+      background: rgba(243, 241, 236, 0.04);
+      color: var(--stage-ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition:
+        background-color 140ms ease-out,
+        border-color 140ms ease-out,
+        transform 150ms var(--ease-out);
+    }
+
+    .popover-action:hover {
+      background: rgba(243, 241, 236, 0.1);
+      border-color: rgba(243, 241, 236, 0.3);
+    }
+
+    .popover-action:active {
+      transform: scale(0.975);
+      transition-duration: var(--dur-press);
+    }
+
+    /* ===================================================================== */
+    /* ONE-TAKE SCROLL STAGE (#one-take-stage)                               */
+    /* ===================================================================== */
+    .one-take-runway {
+      position: relative;
+      height: 300vh;
+      background: var(--stage-bg);
+      color: var(--stage-ink);
+    }
+
+    .one-take-viewport {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--stage-bg);
+      isolation: isolate;
+    }
+
+    /* Subtle architectural acoustic grid lines inside chamber */
+    .stage-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image:
+        linear-gradient(to right, rgba(243, 241, 236, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(243, 241, 236, 0.045) 1px, transparent 1px);
+      background-size: 88px 88px;
+      mask-image: radial-gradient(ellipse 76% 74% at 58% 50%, #000 30%, transparent 100%);
+    }
+
+    /* Desk & Stereo Environment Layer (revealed purely by scroll progress in Ch 3) */
+    .desk-scene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .desk-scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Persistent DOM Protagonist (mounted once, uniform scale only) */
+    .protagonist-rig {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    .a7-unit-frame {
+      position: relative;
+      width: min(440px, 44vw);
+      max-height: 70vh;
+      aspect-ratio: 440 / 560;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .a7-unit-frame::before {
+      content: "";
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse 66% 62% at 50% 48%,
+        rgba(217, 141, 78, 0.085) 0%,
+        rgba(243, 241, 236, 0.03) 46%,
+        transparent 74%
+      );
+      pointer-events: none;
+    }
+
+    .a7-unit-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.56));
+    }
+
+    /* Internal SVG dynamic layers driven purely by render(p) */
+    .svg-xray-layer {
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .svg-desk-shadow {
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    /* Directional background-matched scrims — keep copy sharp without dimming the protagonist */
+    .stage-scrim-left,
+    .stage-scrim-right {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .stage-scrim-left {
+      background:
+        linear-gradient(
+          to right,
+          var(--stage-bg) 0%,
+          rgba(16, 18, 20, 0.88) 32%,
+          rgba(16, 18, 20, 0.22) 54%,
+          transparent 72%
+        ),
+        linear-gradient(
+          to top,
+          var(--stage-bg) 0%,
+          rgba(16, 18, 20, 0.78) 10%,
+          transparent 24%
+        );
+    }
+
+    .stage-scrim-right {
+      opacity: 0;
+      background:
+        linear-gradient(
+          to left,
+          var(--stage-bg) 0%,
+          rgba(16, 18, 20, 0.84) 30%,
+          rgba(16, 18, 20, 0.16) 52%,
+          transparent 70%
+        ),
+        linear-gradient(
+          to top,
+          var(--stage-bg) 0%,
+          rgba(16, 18, 20, 0.78) 10%,
+          transparent 24%
+        );
+    }
+
+    /* Stage Narrative Copy Layers */
+    .stage-content {
+      position: relative;
+      z-index: 20;
+      max-width: 1320px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 88px 32px 84px;
+      pointer-events: none;
+    }
+
+    .chapter-layer {
+      position: absolute;
+      top: 96px;
+      bottom: 86px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .chapter-layer[data-active="true"] {
+      pointer-events: auto;
+    }
+
+    .chapter-panel {
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chapter-layer--right {
+      justify-content: flex-end;
+    }
+
+    .chapter-layer--right .chapter-panel {
+      max-width: 470px;
+      background: rgba(16, 18, 20, 0.86);
+      border: 1px solid var(--stage-border);
+      border-radius: var(--radius-md);
+      padding: 26px 28px;
+    }
+
+    .chapter-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--stage-brass);
+      font-weight: 400;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5vw, 68px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      font-weight: 500;
+      color: var(--stage-ink);
+    }
+
+    .chapter-heading {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 3.3vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      color: var(--stage-ink);
+    }
+
+    .stage-lead {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--stage-muted);
+      font-weight: 400;
+      max-width: 48ch;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .hero-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 20px;
+      margin-top: 6px;
+      border-top: 1px solid var(--stage-border);
+    }
+
+    .telemetry-item dt {
+      font-size: 12px;
+      color: var(--stage-muted);
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .telemetry-item dd {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--stage-ink);
+    }
+
+    /* Chapter 2 Transducer Callouts */
+    .callout-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+      border-top: 1px solid var(--stage-border);
+      padding-top: 18px;
+    }
+
+    .callout-row {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .callout-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--stage-brass);
+      padding-top: 2px;
+    }
+
+    .callout-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--stage-ink);
+      margin-bottom: 3px;
+    }
+
+    .callout-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--stage-muted);
+      font-weight: 400;
+    }
+
+    /* Chapter 3 Desk Calibration Specs */
+    .desk-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--stage-border);
+    }
+
+    .desk-metric-label {
+      font-size: 12px;
+      color: var(--stage-muted);
+      margin-bottom: 2px;
+    }
+
+    .desk-metric-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--stage-ink);
+    }
+
+    /* Bottom Reversible Chapter Rail */
+    .stage-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      border-top: 1px solid var(--stage-border);
+      background: rgba(16, 18, 20, 0.88);
+    }
+
+    .stage-rail-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chapter-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--stage-muted);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
+
+    .chapter-jump:hover {
+      color: var(--stage-ink);
+      background: rgba(243, 241, 236, 0.06);
+    }
+
+    .chapter-jump[aria-current="step"] {
+      color: var(--stage-ink);
+      border-color: rgba(217, 141, 78, 0.45);
+      background: rgba(217, 141, 78, 0.1);
+    }
+
+    .chapter-jump-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--stage-brass);
+    }
+
+    .stage-progress-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 210px;
+    }
+
+    .stage-progress-track {
+      position: relative;
+      flex: 1;
+      height: 2px;
+      background: rgba(243, 241, 236, 0.14);
+      overflow: hidden;
+    }
+
+    .stage-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--stage-brass);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .stage-progress-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--stage-muted);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* ===================================================================== */
+    /* EDITORIAL SECTIONS (LIGHT STUDIO PLASTER)                             */
+    /* ===================================================================== */
+    .light-surface {
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .editorial-section {
+      padding: 96px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-bottom: 44px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-copper);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      color: var(--ink-primary);
+      max-width: 22ch;
+    }
+
+    .section-sub {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 46ch;
+      font-weight: 400;
+    }
+
+    /* Zero-Flash Scroll Reveal (Recipe #6) */
+    .motion-ready [data-reveal]:not([data-revealed="true"]) {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+
+    [data-reveal] {
+      transition:
+        opacity 280ms ease-out,
+        transform 320ms var(--ease-out);
+    }
+
+    [data-reveal][data-revealed="true"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ===================================================================== */
+    /* SEGMENTED TABS & SPECIFICATION EXPLORER                               */
+    /* ===================================================================== */
+    .segmented-wrap {
+      margin-bottom: 32px;
+    }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      width: min(600px, 100%);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-well);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .segmented-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      box-shadow: 0 1px 3px rgba(20, 22, 25, 0.1), 0 0 0 1px rgba(20, 22, 25, 0.06);
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: transform 220ms var(--ease-out);
+    }
+
+    .segmented-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 400;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: color 150ms ease-out;
+    }
+
+    .segmented-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .segmented-tab[aria-selected="true"] {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .tab-panels {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 36px;
+    }
+
+    .tab-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: start;
+      animation: panel-enter 220ms var(--ease-out) both;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    @keyframes panel-enter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .spec-panel-copy h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .spec-panel-copy p {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 54ch;
+      margin-bottom: 24px;
+    }
+
+    .spec-ledger {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .spec-ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 14px;
+    }
+
+    .spec-ledger-row dt {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .spec-ledger-row dd {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .spec-plate {
+      background: var(--bg-ground);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+    }
+
+    .spec-plate-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .spec-plate svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ===================================================================== */
+    /* FEATURE CARDS -> CLIP-PATH MORPH DETAIL MODAL                         */
+    /* ===================================================================== */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      appearance: none;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 28px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition:
+        transform 180ms var(--ease-out),
+        border-color 160ms ease-out,
+        box-shadow 180ms var(--ease-out);
+    }
+
+    .feature-card:hover {
+      transform: translate3d(0, -3px, 0);
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 28px rgba(20, 22, 25, 0.07);
+    }
+
+    .feature-card:active {
+      transform: scale(0.985);
+      transition-duration: var(--dur-press);
+    }
+
+    .feature-card-visual {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-sm);
+      background: #14171b;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-card-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .feature-card-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-copper);
+      margin-bottom: 8px;
+    }
+
+    .feature-card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+    }
+
+    .feature-card-desc {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .feature-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    /* ===================================================================== */
+    /* TECHNICAL FAQ ACCORDIONS (grid-template-rows 0fr -> 1fr)              */
+    /* ===================================================================== */
+    .faq-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .accordion-item {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 60px;
+      padding: 18px 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink-primary);
+      transition: color 140ms ease-out;
+    }
+
+    .accordion-trigger:hover {
+      color: var(--accent-copper);
+    }
+
+    .accordion-question {
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .accordion-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      transition: transform 200ms var(--ease-out), color 150ms ease-out;
+    }
+
+    .accordion-item[data-open="true"] .accordion-icon {
+      transform: rotate(45deg);
+      color: var(--accent-copper);
+    }
+
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 155ms var(--ease-exit),
+        opacity 130ms var(--ease-exit);
+    }
+
+    .accordion-item[data-open="true"] .accordion-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition:
+        grid-template-rows 235ms var(--ease-out),
+        opacity 180ms ease-out;
+    }
+
+    .accordion-body-inner {
+      overflow: hidden;
+    }
+
+    .accordion-answer {
+      padding-bottom: 22px;
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 60ch;
+      font-weight: 400;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #141619;
+      color: var(--stage-ink);
+      padding: 56px 0;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .footer-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .footer-note {
+      font-size: 14px;
+      color: var(--stage-muted);
+      font-weight: 400;
+    }
+
+    /* ===================================================================== */
+    /* OVERLAY 1: CONFIGURE STUDIO PAIR SLIDE-OVER DRAWER                    */
+    /* ===================================================================== */
+    .overlay-root {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .overlay-root[data-state="open"],
+    .overlay-root[data-state="closing"] {
+      visibility: visible;
+    }
+
+    .overlay-root[data-state="open"] {
+      pointer-events: auto;
+    }
+
+    .overlay-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 14, 0.56);
+      opacity: 0;
+      transition: opacity 185ms ease-out;
+    }
+
+    .overlay-root[data-state="open"] .overlay-scrim {
+      opacity: 1;
+      transition: opacity 210ms ease-out;
+    }
+
+    .drawer-panel {
+      position: relative;
+      z-index: 1;
+      width: min(460px, 100vw);
+      height: 100%;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border-hairline);
+      box-shadow: -24px 0 60px rgba(10, 12, 14, 0.24);
+      transform: translate3d(100%, 0, 0);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        transform 195ms var(--ease-exit),
+        opacity 190ms ease-out;
+    }
+
+    .overlay-root[data-state="open"] .drawer-panel {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      transition:
+        transform 280ms var(--ease-out),
+        opacity 210ms ease-out;
+    }
+
+    .drawer-head {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .drawer-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .config-group-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .config-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .config-option {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-ground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition:
+        border-color 140ms ease-out,
+        background-color 140ms ease-out,
+        transform 150ms var(--ease-out);
+    }
+
+    .config-option:hover {
+      border-color: var(--border-strong);
+    }
+
+    .config-option:active {
+      transform: scale(0.985);
+      transition-duration: var(--dur-press);
+    }
+
+    .config-option[aria-pressed="true"] {
+      background: var(--bg-surface);
+      border-color: var(--accent-copper);
+      box-shadow: inset 0 0 0 1px var(--accent-copper);
+    }
+
+    .config-opt-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: block;
+    }
+
+    .config-opt-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 400;
+      display: block;
+    }
+
+    .config-opt-price {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .drawer-foot {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-ground);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .drawer-total-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .drawer-total-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .drawer-status {
+      font-size: 13px;
+      color: var(--accent-copper);
+      min-height: 20px;
+      font-weight: 500;
+    }
+
+    /* ===================================================================== */
+    /* OVERLAY 2: FEATURE CARD -> DETAIL MORPH MODAL (clip-path + uniform)   */
+    /* ===================================================================== */
+    .detail-modal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .detail-modal-root[data-state="open"],
+    .detail-modal-root[data-state="closing"] {
+      visibility: visible;
+    }
+
+    .detail-modal-root[data-state="open"] {
+      pointer-events: auto;
+    }
+
+    .detail-modal-root .overlay-scrim {
+      transition: opacity 185ms ease-out;
+    }
+
+    .detail-modal-root[data-state="open"] .overlay-scrim {
+      opacity: 1;
+      transition: opacity 210ms ease-out;
+    }
+
+    .detail-modal-surface {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 100%);
+      max-height: min(86vh, 760px);
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 28px 68px rgba(10, 12, 14, 0.3);
+      will-change: transform, opacity, clip-path;
+
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.975);
+      transition:
+        transform 195ms var(--ease-exit),
+        opacity 190ms ease-out;
+    }
+
+    .detail-modal-root[data-state="open"] .detail-modal-surface {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 280ms var(--ease-out),
+        opacity 210ms ease-out;
+    }
+
+    .detail-modal-head {
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .detail-modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-copper);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .detail-modal-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .detail-modal-body {
+      padding: 28px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .detail-modal-diagram {
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      border-radius: var(--radius-md);
+      background: #14171b;
+      overflow: hidden;
+    }
+
+    .detail-modal-diagram svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .detail-modal-summary {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: 62ch;
+    }
+
+    .detail-modal-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .detail-modal-metric dt {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-modal-metric dd {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .detail-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    /* ===================================================================== */
+    /* RESPONSIVE MOBILE (390px) & TABLET                                    */
+    /* ===================================================================== */
+    @media (max-width: 960px) {
+      .header-nav {
+        display: none;
+      }
+
+      .tab-panel {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner {
+        padding: 0 14px;
+        gap: 8px;
+      }
+
+      .brand-mark {
+        font-size: 12.5px;
+        gap: 7px;
+        white-space: nowrap;
+      }
+
+      .brand-emblem {
+        width: 18px;
+        height: 18px;
+      }
+
+      .brand-model {
+        display: none;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .header-actions .btn-tactile {
+        padding: 0 10px;
+        font-size: 12.5px;
+      }
+
+      .btn-tactile {
+        padding: 0 14px;
+        font-size: 13px;
+      }
+
+      .one-take-runway {
+        height: 270vh;
+      }
+
+      .a7-unit-frame {
+        width: min(260px, 68vw);
+        max-height: 44vh;
+      }
+
+      .stage-scrim-left {
+        background: linear-gradient(
+          to bottom,
+          var(--stage-bg) 0%,
+          rgba(16, 18, 20, 0.92) 34%,
+          transparent 54%
+        );
+      }
+
+      .stage-scrim-right {
+        background: linear-gradient(
+          to top,
+          var(--stage-bg) 0%,
+          rgba(16, 18, 20, 0.9) 38%,
+          transparent 60%
+        );
+      }
+
+      .stage-content {
+        padding: 74px 16px 76px;
+      }
+
+      .chapter-layer {
+        top: 76px;
+        bottom: 72px;
+        left: 16px;
+        right: 16px;
+        align-items: flex-start;
+      }
+
+      .chapter-layer--right {
+        justify-content: flex-start;
+        align-items: flex-end;
+      }
+
+      .chapter-layer--right .chapter-panel {
+        padding: 18px;
+        max-width: 100%;
+      }
+
+      .chapter-panel {
+        gap: 12px;
+        max-width: 100%;
+      }
+
+      .hero-title {
+        font-size: 38px;
+      }
+
+      .chapter-heading {
+        font-size: 26px;
+      }
+
+      .stage-lead {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .hero-telemetry {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding-top: 12px;
+        margin-top: 2px;
+      }
+
+      .telemetry-item dd {
+        font-size: 12.5px;
+      }
+
+      .stage-rail-inner {
+        padding: 8px 12px;
+        gap: 10px;
+      }
+
+      .chapter-nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .chapter-jump {
+        justify-content: center;
+        padding: 0 6px;
+        font-size: 12px;
+        gap: 4px;
+      }
+
+      .stage-progress-meta {
+        display: none;
+      }
+
+      .container {
+        padding: 0 18px;
+      }
+
+      .editorial-section {
+        padding: 64px 0;
+      }
+
+      .section-header {
+        margin-bottom: 28px;
+        gap: 16px;
+      }
+
+      .segmented {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .segmented-tab {
+        padding: 8px 6px;
+        font-size: 12px;
+        line-height: 1.25;
+        text-align: center;
+      }
+
+      .tab-panels {
+        padding: 20px;
+      }
+
+      .feature-card {
+        padding: 20px;
+      }
+
+      .detail-modal-root {
+        padding: 12px;
+      }
+
+      .detail-modal-head,
+      .detail-modal-body {
+        padding: 18px;
+      }
+
+      .detail-modal-metrics {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .footer-inner {
+        padding: 0 18px;
+      }
+    }
+
+    /* ===================================================================== */
+    /* TRUE REDUCED-MOTION PARITY (gentle 120-160ms opacity crossfades only) */
+    /* ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .site-header {
+        position: relative;
+        background: var(--stage-bg);
+      }
+
+      .one-take-runway {
+        height: auto;
+      }
+
+      .one-take-viewport {
+        position: static;
+        height: auto;
+        overflow: visible;
+        padding-bottom: 36px;
+      }
+
+      .protagonist-rig {
+        position: relative;
+        inset: auto;
+        padding: 36px 24px 12px;
+        transform: none !important;
+      }
+
+      .desk-scene,
+      .svg-xray-layer,
+      .svg-desk-shadow {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .stage-scrim-left,
+      .stage-scrim-right {
+        display: none;
+      }
+
+      .stage-content {
+        height: auto;
+        padding: 16px 32px 32px;
+        display: grid;
+        gap: 28px;
+        pointer-events: auto;
+      }
+
+      .chapter-layer {
+        position: static;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto;
+        transform: none !important;
+      }
+
+      .chapter-layer--right {
+        justify-content: flex-start;
+      }
+
+      .stage-rail {
+        display: none;
+      }
+
+      .btn-tactile:active:not(:disabled),
+      .icon-btn:active,
+      .feature-card:hover,
+      .feature-card:active,
+      .config-option:active,
+      .popover-action:active {
+        transform: none;
+      }
+
+      .segmented-pill {
+        transition: opacity 140ms ease-out;
+      }
+
+      .tab-panel {
+        animation: panel-fade-reduced 150ms ease-out both;
+      }
+
+      @keyframes panel-fade-reduced {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .accordion-icon {
+        transition: color 140ms ease-out;
+      }
+
+      .accordion-item[data-open="true"] .accordion-icon {
+        transform: none;
+      }
+
+      .accordion-body,
+      .accordion-item[data-open="true"] .accordion-body {
+        transition: opacity 140ms ease-out;
+      }
+
+      .motion-ready [data-reveal]:not([data-revealed="true"]) {
+        opacity: 1;
+        transform: none;
+      }
+
+      [data-reveal] {
+        transition: opacity 150ms ease-out;
+      }
+
+      /* Overlays: zero transform/clip travel, calm 150ms enter / 125ms exit opacity crossfade */
+      .spec-popover {
+        transform: none !important;
+        transition:
+          opacity 120ms ease-out,
+          visibility 0ms linear 120ms;
+      }
+
+      .spec-popover[data-state="open"] {
+        transform: none !important;
+        transition:
+          opacity 150ms ease-out,
+          visibility 0ms linear 0ms;
+      }
+
+      .drawer-panel {
+        transform: none !important;
+        opacity: 0;
+        transition: opacity 130ms ease-out;
+      }
+
+      .overlay-root[data-state="open"] .drawer-panel {
+        transform: none !important;
+        opacity: 1;
+        transition: opacity 150ms ease-out;
+      }
+
+      .detail-modal-surface {
+        transform: none !important;
+        clip-path: none !important;
+        opacity: 0;
+        transition: opacity 130ms ease-out;
+      }
+
+      .detail-modal-root[data-state="open"] .detail-modal-surface {
+        transform: none !important;
+        clip-path: none !important;
+        opacity: 1;
+        transition: opacity 150ms ease-out;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#one-take-stage" class="brand-mark">
+        <svg class="brand-emblem" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="5.5" stroke="#d98d4e" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="1.6" fill="#d98d4e"/>
+        </svg>
+        <span>Aether Audio</span>
+        <span class="brand-model">A-7 REFERENCE</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary">
+        <a class="header-link" href="#one-take-stage">Acoustic Reveal</a>
+        <a class="header-link" href="#spec-explorer">Architecture</a>
+        <a class="header-link" href="#engineering-plates">Engineering</a>
+        <a class="header-link" href="#technical-faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="popover-anchor">
+          <button
+            type="button"
+            id="quick-spec-trigger"
+            class="btn-tactile btn-ghost-dark"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="quick-spec-popover"
+            data-popover="quick-spec-popover"
+          >
+            <span>Quick Spec</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div
+            id="quick-spec-popover"
+            class="spec-popover"
+            role="menu"
+            aria-label="Studio Monitor A-7 Quick Specifications"
+            aria-hidden="true"
+            data-state="closed"
+          >
+            <div class="popover-head">
+              <span class="popover-title">Studio Monitor A-7</span>
+              <span class="popover-code">REV 2.4</span>
+            </div>
+            <dl class="popover-specs">
+              <div class="popover-row">
+                <dt>Response</dt>
+                <dd>34 Hz – 38 kHz (±0.8 dB)</dd>
+              </div>
+              <div class="popover-row">
+                <dt>Max SPL</dt>
+                <dd>114 dB @ 1 m (pair)</dd>
+              </div>
+              <div class="popover-row">
+                <dt>Bi-Amping</dt>
+                <dd>160 W LF + 80 W HF</dd>
+              </div>
+              <div class="popover-row">
+                <dt>FIR Latency</dt>
+                <dd>0.9 ms @ 96 kHz / 32-bit</dd>
+              </div>
+              <div class="popover-row">
+                <dt>Enclosure</dt>
+                <dd>312 × 214 × 248 mm · 11.4 kg</dd>
+              </div>
+            </dl>
+            <div class="popover-footer">
+              <button type="button" class="popover-action" id="popover-jump-specs" role="menuitem">Full Specs</button>
+              <button type="button" class="popover-action" id="popover-open-config" role="menuitem">Configure Pair</button>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="open-drawer-nav"
+          class="btn-tactile btn-primary-dark"
+          aria-controls="configure-drawer"
+          aria-expanded="false"
+          data-drawer="configure-drawer"
+        >
+          Configure Pair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- ONE-TAKE PINNED SCROLL PRODUCT REVEAL STAGE                         -->
+    <!-- =================================================================== -->
+    <section id="one-take-stage" class="one-take-runway" aria-label="Studio Monitor A-7 Acoustic Reveal">
+      <div class="one-take-viewport">
+        <div class="stage-grid" aria-hidden="true"></div>
+
+        <!-- Chapter 3 Studio Desk Environment (purely scroll-driven) -->
+        <div class="desk-scene" id="desk-scene" aria-hidden="true">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Acoustic timber wall slats -->
+            <g opacity="0.22" stroke="#c8b093" stroke-width="1">
+              <line x1="120" y1="90" x2="120" y2="540"/>
+              <line x1="168" y1="90" x2="168" y2="540"/>
+              <line x1="216" y1="90" x2="216" y2="540"/>
+              <line x1="264" y1="90" x2="264" y2="540"/>
+              <line x1="312" y1="90" x2="312" y2="540"/>
+              <line x1="360" y1="90" x2="360" y2="540"/>
+              <line x1="1080" y1="90" x2="1080" y2="540"/>
+              <line x1="1128" y1="90" x2="1128" y2="540"/>
+              <line x1="1176" y1="90" x2="1176" y2="540"/>
+              <line x1="1224" y1="90" x2="1224" y2="540"/>
+              <line x1="1272" y1="90" x2="1272" y2="540"/>
+              <line x1="1320" y1="90" x2="1320" y2="540"/>
+            </g>
+
+            <!-- Mastering console desk horizon -->
+            <path d="M 80 618 L 1360 618 L 1440 830 L 0 830 Z" fill="#1a1e24" stroke="rgba(243,241,236,0.18)" stroke-width="1.2"/>
+            <line x1="80" y1="618" x2="1360" y2="618" stroke="rgba(217,141,78,0.52)" stroke-width="1.4"/>
+
+            <!-- Symmetrical Left-Channel Partner Monitor silhouette -->
+            <g transform="translate(556, 304) scale(0.56)" opacity="0.78">
+              <rect x="0" y="0" width="248" height="330" rx="18" fill="#1e232a" stroke="rgba(243,241,236,0.3)" stroke-width="2"/>
+              <circle cx="124" cy="142" r="78" fill="#14181d" stroke="rgba(243,241,236,0.24)" stroke-width="2"/>
+              <circle cx="124" cy="142" r="46" fill="#0d0f12" stroke="rgba(217,141,78,0.56)" stroke-width="2.2"/>
+              <circle cx="124" cy="142" r="14" fill="#d98d4e" fill-opacity="0.48"/>
+              <rect x="26" y="330" width="196" height="14" rx="4" fill="#0d0f12"/>
+            </g>
+
+            <!-- Mastering audio interface on desk center -->
+            <g transform="translate(724, 586)">
+              <rect x="0" y="0" width="176" height="30" rx="4" fill="#20252c" stroke="rgba(243,241,236,0.24)"/>
+              <circle cx="146" cy="15" r="8" fill="#121519" stroke="#d98d4e" stroke-width="1.5"/>
+              <line x1="22" y1="15" x2="112" y2="15" stroke="rgba(243,241,236,0.34)" stroke-width="1.5"/>
+            </g>
+
+            <!-- Calibrated 1.2 m equilateral acoustic sweet-spot triangle -->
+            <path d="M 626 520 L 814 756 L 992 520" stroke="#d98d4e" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <circle cx="814" cy="756" r="6" fill="#d98d4e"/>
+            <text x="814" y="784" fill="#c8cbd0" font-family="SF Mono, ui-monospace, monospace" font-size="12" text-anchor="middle" letter-spacing="1.2">1.20 M EQUILATERAL AXIS · ±0.4° PHASE LOCK</text>
+          </svg>
+        </div>
+
+        <!-- Single Persistent DOM Protagonist (mounted once across K0 -> K1 -> K2) -->
+        <div class="protagonist-rig" id="protagonist-rig" aria-hidden="true">
+          <div class="a7-unit-frame">
+            <svg class="a7-unit-svg" viewBox="0 0 440 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="cabinetGrad" x1="60" y1="24" x2="380" y2="510" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2a2f37"/>
+                  <stop offset="32%" stop-color="#1c2026"/>
+                  <stop offset="100%" stop-color="#13161b"/>
+                </linearGradient>
+                <linearGradient id="bezelEdge" x1="56" y1="24" x2="384" y2="510" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5a616d" stop-opacity="0.72"/>
+                  <stop offset="45%" stop-color="#2e333c" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#0b0d10" stop-opacity="0.9"/>
+                </linearGradient>
+                <radialGradient id="waveguideGrad" cx="50%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#0a0c0f"/>
+                  <stop offset="48%" stop-color="#181c22"/>
+                  <stop offset="78%" stop-color="#262b33"/>
+                  <stop offset="100%" stop-color="#15181d"/>
+                </radialGradient>
+                <radialGradient id="coneGrad" cx="50%" cy="44%" r="52%">
+                  <stop offset="0%" stop-color="#242930"/>
+                  <stop offset="68%" stop-color="#14171c"/>
+                  <stop offset="100%" stop-color="#0a0c0e"/>
+                </radialGradient>
+                <linearGradient id="copperRing" x1="170" y1="168" x2="270" y2="268" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e5a269"/>
+                  <stop offset="50%" stop-color="#b86b32"/>
+                  <stop offset="100%" stop-color="#6b3814"/>
+                </linearGradient>
+                <pattern id="carbonWeave" width="8" height="8" patternUnits="userSpaceOnUse">
+                  <path d="M0 0H4V4H0ZM4 4H8V8H4Z" fill="#ffffff" fill-opacity="0.032"/>
+                </pattern>
+              </defs>
+
+              <!-- Desk contact shadow (strengthens in Ch 3) -->
+              <ellipse class="svg-desk-shadow" id="svg-desk-shadow" cx="220" cy="534" rx="164" ry="16" fill="#000000" fill-opacity="0.62"/>
+
+              <!-- Isolation Plinth Base -->
+              <rect x="92" y="502" width="256" height="22" rx="4" fill="#0d0f12" stroke="#2c313a" stroke-width="1"/>
+              <rect x="108" y="524" width="38" height="8" rx="2" fill="#181c21"/>
+              <rect x="294" y="524" width="38" height="8" rx="2" fill="#181c21"/>
+
+              <!-- Die-Cast Bead-Blasted Aluminum Monocoque Cabinet -->
+              <rect x="56" y="24" width="328" height="478" rx="26" fill="url(#cabinetGrad)" stroke="url(#bezelEdge)" stroke-width="2"/>
+              <rect x="70" y="38" width="300" height="450" rx="18" fill="none" stroke="rgba(243,241,236,0.06)" stroke-width="1"/>
+
+              <!-- Precision Corner Fasteners -->
+              <g stroke="rgba(243,241,236,0.22)" stroke-width="1" fill="#121519">
+                <circle cx="88" cy="56" r="4.5"/>
+                <circle cx="352" cy="56" r="4.5"/>
+                <circle cx="88" cy="470" r="4.5"/>
+                <circle cx="352" cy="470" r="4.5"/>
+              </g>
+
+              <!-- CNC Acoustic Waveguide Dish -->
+              <circle cx="220" cy="218" r="134" fill="url(#waveguideGrad)" stroke="rgba(243,241,236,0.14)" stroke-width="1.5"/>
+              <circle cx="220" cy="218" r="122" fill="none" stroke="rgba(243,241,236,0.06)" stroke-width="1"/>
+
+              <!-- 7-inch Woven Carbon-Aramid Mid-Woofer Surround & Cone -->
+              <circle cx="220" cy="218" r="108" fill="#121418" stroke="#2a2f38" stroke-width="8"/>
+              <circle cx="220" cy="218" r="98" fill="url(#coneGrad)"/>
+              <circle cx="220" cy="218" r="98" fill="url(#carbonWeave)"/>
+
+              <!-- Radial acoustic stiffness ribs -->
+              <g stroke="rgba(243,241,236,0.075)" stroke-width="1">
+                <line x1="220" y1="122" x2="220" y2="162"/>
+                <line x1="220" y1="274" x2="220" y2="314"/>
+                <line x1="124" y1="218" x2="164" y2="218"/>
+                <line x1="276" y1="218" x2="316" y2="218"/>
+                <line x1="152" y1="150" x2="180" y2="178"/>
+                <line x1="260" y1="258" x2="288" y2="286"/>
+                <line x1="288" y1="150" x2="260" y2="178"/>
+                <line x1="180" y1="258" x2="152" y2="286"/>
+              </g>
+
+              <!-- Anodized Copper Coaxial Collar -->
+              <circle cx="220" cy="218" r="48" fill="#12151a" stroke="url(#copperRing)" stroke-width="3.5"/>
+              <circle cx="220" cy="218" r="37" fill="#0c0e11" stroke="rgba(217,141,78,0.4)" stroke-width="1"/>
+
+              <!-- AMT Pleated Ribbon Tweeter Diaphragm -->
+              <rect x="200" y="196" width="40" height="44" rx="4" fill="#19130f" stroke="#d98d4e" stroke-width="1.2"/>
+              <g stroke="#d98d4e" stroke-opacity="0.72" stroke-width="1.2">
+                <line x1="206" y1="200" x2="206" y2="236"/>
+                <line x1="211.5" y1="200" x2="211.5" y2="236"/>
+                <line x1="217" y1="200" x2="217" y2="236"/>
+                <line x1="222.5" y1="200" x2="222.5" y2="236"/>
+                <line x1="228" y1="200" x2="228" y2="236"/>
+                <line x1="233.5" y1="200" x2="233.5" y2="236"/>
+              </g>
+
+              <!-- Chapter 2 Internal Transducer X-Ray Telemetry Overlay -->
+              <g class="svg-xray-layer" id="svg-xray-layer">
+                <circle cx="220" cy="218" r="64" stroke="#d98d4e" stroke-opacity="0.78" stroke-width="1" stroke-dasharray="3 4"/>
+                <circle cx="220" cy="218" r="115" stroke="#f3f1ec" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="2 6"/>
+                <line x1="220" y1="90" x2="220" y2="346" stroke="#d98d4e" stroke-opacity="0.32" stroke-width="1"/>
+                <line x1="92" y1="218" x2="348" y2="218" stroke="#d98d4e" stroke-opacity="0.32" stroke-width="1"/>
+                <!-- Calibration tick marks -->
+                <path d="M 220 150 L 220 158 M 220 278 L 220 286 M 152 218 L 160 218 M 280 218 L 288 218" stroke="#d98d4e" stroke-width="1.5"/>
+                <!-- Precision radial vector markers -->
+                <circle cx="220" cy="218" r="3" fill="#f3f1ec"/>
+                <line x1="258" y1="184" x2="314" y2="132" stroke="#d98d4e" stroke-width="1.2"/>
+                <circle cx="258" cy="184" r="3" fill="#d98d4e"/>
+                <text x="318" y="135" fill="#f3f1ec" font-family="SF Mono, ui-monospace, monospace" font-size="12" letter-spacing="0.6">AMT · 1.8 kHz</text>
+
+                <line x1="138" y1="266" x2="90" y2="306" stroke="#f3f1ec" stroke-opacity="0.6" stroke-width="1.2"/>
+                <circle cx="138" cy="266" r="3" fill="#f3f1ec"/>
+                <text x="72" y="324" fill="#c8cbd0" font-family="SF Mono, ui-monospace, monospace" font-size="12" letter-spacing="0.6">178 MM ARAMID</text>
+              </g>
+
+              <!-- Lower Laminar Bass-Reflex Slot -->
+              <rect x="116" y="394" width="208" height="26" rx="13" fill="#090b0d" stroke="rgba(243,241,236,0.12)" stroke-width="1"/>
+              <line x1="132" y1="407" x2="308" y2="407" stroke="rgba(243,241,236,0.06)" stroke-width="1"/>
+
+              <!-- Recessed Engraved Model Nomenclature & Flat Power Indicator -->
+              <circle cx="118" cy="456" r="2.6" fill="#d98d4e"/>
+              <text x="132" y="460" fill="#b4b8c0" font-family="SF Mono, ui-monospace, monospace" font-size="12" letter-spacing="2">AETHER · A-7</text>
+              <text x="326" y="460" fill="#b4b8c0" font-family="SF Mono, ui-monospace, monospace" font-size="12" text-anchor="end" letter-spacing="1.2">ZURICH</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="stage-scrim-left" id="stage-scrim-left" aria-hidden="true"></div>
+        <div class="stage-scrim-right" id="stage-scrim-right" aria-hidden="true"></div>
+
+        <!-- Disjoint Chapter Copy Layers (zero overlap between chapters) -->
+        <div class="stage-content">
+          <!-- Chapter 1: Full Acoustic Silhouette -->
+          <div class="chapter-layer" data-chapter="0" data-active="true">
+            <div class="chapter-panel">
+              <p class="chapter-kicker">01 / Full Acoustic Silhouette</p>
+              <h1 class="hero-title">Studio Monitor A-7</h1>
+              <p class="stage-lead">
+                A point-source coaxial nearfield reference cast from solid bead-blasted aluminum. Engineered for phase-coherent mastering down to 34 Hz without subwoofers.
+              </p>
+              <div class="hero-cta-row">
+                <button
+                  type="button"
+                  id="open-drawer-hero"
+                  class="btn-tactile btn-primary-dark"
+                  aria-controls="configure-drawer"
+                  data-drawer="configure-drawer"
+                >
+                  Configure Studio Pair
+                </button>
+                <a href="#spec-explorer" class="btn-tactile btn-ghost-dark">
+                  Explore Architecture
+                </a>
+              </div>
+              <dl class="hero-telemetry">
+                <div class="telemetry-item">
+                  <dt>Linearity</dt>
+                  <dd>±0.8 dB</dd>
+                </div>
+                <div class="telemetry-item">
+                  <dt>Bandwidth</dt>
+                  <dd>34 Hz – 38 kHz</dd>
+                </div>
+                <div class="telemetry-item">
+                  <dt>Pair Price</dt>
+                  <dd>$3,800</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Chapter 2: Magnified Transducer Core + Spec Callouts -->
+          <div class="chapter-layer chapter-layer--right" data-chapter="1" data-active="false">
+            <div class="chapter-panel">
+              <p class="chapter-kicker">02 / Magnified Transducer Core</p>
+              <h2 class="chapter-heading">Coaxial time alignment on a single acoustic axis.</h2>
+              <p class="stage-lead">
+                By nesting the pleated Kapton ribbon inside the mechanical throat of the 178 mm carbon-aramid cone, high and mid frequencies arrive at the engineer’s ear in exact phase.
+              </p>
+              <ol class="callout-list">
+                <li class="callout-row">
+                  <span class="callout-idx">01</span>
+                  <div>
+                    <div class="callout-title">Pleated AMT Coaxial Ribbon</div>
+                    <p class="callout-desc">Folded 14 μm aluminum-Kapton diaphragm accelerates air at 4:1 velocity ratio up to 38 kHz.</p>
+                  </div>
+                </li>
+                <li class="callout-row">
+                  <span class="callout-idx">02</span>
+                  <div>
+                    <div class="callout-title">178 mm Carbon-Aramid Woofer</div>
+                    <p class="callout-desc">Long-throw neodymium motor with copper Faraday shorting rings holds THD below 0.22% at 95 dB SPL.</p>
+                  </div>
+                </li>
+                <li class="callout-row">
+                  <span class="callout-idx">03</span>
+                  <div>
+                    <div class="callout-title">CNC Constant-Directivity Waveguide</div>
+                    <p class="callout-desc">Machined aluminum baffle controls 100° × 90° dispersion so console reflections stay neutral off-axis.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Chapter 3: Studio Desk Placement -->
+          <div class="chapter-layer" data-chapter="2" data-active="false">
+            <div class="chapter-panel">
+              <p class="chapter-kicker">03 / Studio Desk Placement</p>
+              <h2 class="chapter-heading">Calibrated for real desks and compact control rooms.</h2>
+              <p class="stage-lead">
+                Integrated 96 kHz FIR DSP compensates for console-bridge comb filtering and rear-wall loading within a 1.2 m equilateral nearfield triangle.
+              </p>
+              <dl class="desk-metrics">
+                <div>
+                  <dt class="desk-metric-label">Listening Window</dt>
+                  <dd class="desk-metric-val">0.8 m – 2.4 m</dd>
+                </div>
+                <div>
+                  <dt class="desk-metric-label">Desk-Bounce Notch</dt>
+                  <dd class="desk-metric-val">-4.0 dB @ 160 Hz</dd>
+                </div>
+                <div>
+                  <dt class="desk-metric-label">Group Delay (100 Hz)</dt>
+                  <dd class="desk-metric-val">&lt; 1.4 ms</dd>
+                </div>
+                <div>
+                  <dt class="desk-metric-label">Pair Matching</dt>
+                  <dd class="desk-metric-val">±0.15 dB Serial</dd>
+                </div>
+              </dl>
+              <div class="hero-cta-row">
+                <button
+                  type="button"
+                  id="open-drawer-stage"
+                  class="btn-tactile btn-primary-dark"
+                  aria-controls="configure-drawer"
+                  data-drawer="configure-drawer"
+                >
+                  Configure Studio Pair
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Reversible Chapter Control Rail -->
+        <div class="stage-rail">
+          <div class="stage-rail-inner">
+            <div class="chapter-nav" role="navigation" aria-label="Reveal chapters">
+              <button type="button" class="chapter-jump" data-jump="0" aria-current="step">
+                <span class="chapter-jump-num">01</span>
+                <span>Silhouette</span>
+              </button>
+              <button type="button" class="chapter-jump" data-jump="0.50">
+                <span class="chapter-jump-num">02</span>
+                <span>Transducer</span>
+              </button>
+              <button type="button" class="chapter-jump" data-jump="0.92">
+                <span class="chapter-jump-num">03</span>
+                <span>Desk Setup</span>
+              </button>
+            </div>
+            <div class="stage-progress-meta" aria-hidden="true">
+              <div class="stage-progress-track">
+                <div class="stage-progress-fill" id="stage-progress-fill"></div>
+              </div>
+              <span class="stage-progress-pct" id="stage-progress-pct">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- INTERACTIVE SPECIFICATION & FEATURE EXPLORER                        -->
+    <!-- =================================================================== -->
+    <div class="light-surface">
+      <section id="spec-explorer" class="editorial-section">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <div>
+              <p class="section-kicker">Specification Explorer</p>
+              <h2 class="section-title">Measured acoustic telemetry, zero marketing varnish.</h2>
+            </div>
+            <p class="section-sub">
+              Inspect the transducer topology, linear-phase room calibration engine, and die-cast enclosure metallurgy verified in our anechoic chamber.
+            </p>
+          </div>
+
+          <!-- Animated Segmented Control -->
+          <div class="segmented-wrap" data-reveal>
+            <div class="segmented" role="tablist" aria-label="A-7 Technical Architecture" id="spec-tablist">
+              <div class="segmented-pill" id="segmented-pill" aria-hidden="true"></div>
+              <button
+                type="button"
+                role="tab"
+                id="tab-acoustic"
+                class="segmented-tab"
+                aria-selected="true"
+                aria-controls="panel-acoustic"
+                tabindex="0"
+              >
+                Acoustic Architecture
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-dsp"
+                class="segmented-tab"
+                aria-selected="false"
+                aria-controls="panel-dsp"
+                tabindex="-1"
+              >
+                DSP Calibration
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-enclosure"
+                class="segmented-tab"
+                aria-selected="false"
+                aria-controls="panel-enclosure"
+                tabindex="-1"
+              >
+                Enclosure Craft
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab Panels -->
+          <div class="tab-panels" data-reveal>
+            <!-- Panel 1: Acoustic Architecture -->
+            <div id="panel-acoustic" class="tab-panel" role="tabpanel" aria-labelledby="tab-acoustic">
+              <div class="spec-panel-copy">
+                <h3>True coaxial dispersion without vertical lobing</h3>
+                <p>
+                  Conventional two-way monitors separate tweeter and woofer centers by 140 mm, shifting timbre every time an engineer leans over a console. The A-7 aligns both acoustic centers coaxially behind a continuous exponential waveguide.
+                </p>
+                <dl class="spec-ledger">
+                  <div class="spec-ledger-row">
+                    <dt>LF Transducer</dt>
+                    <dd>178 mm Woven Carbon-Aramid</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>HF Transducer</dt>
+                    <dd>Coaxial Pleated AMT Ribbon</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Crossover Slope</dt>
+                    <dd>1.8 kHz · 48 dB/oct Linkwitz-Riley</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Horizontal / Vertical Dispersion</dt>
+                    <dd>100° × 90° (-6 dB @ 10 kHz)</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Total Harmonic Distortion</dt>
+                    <dd>&lt; 0.22% (95 dB SPL, 100 Hz – 10 kHz)</dd>
+                  </div>
+                </dl>
+              </div>
+              <figure class="spec-plate">
+                <figcaption class="spec-plate-caption">
+                  <span>ON-AXIS &amp; 30° OFF-AXIS RESPONSE</span>
+                  <span>±0.8 dB TOLERANCE</span>
+                </figcaption>
+                <svg viewBox="0 0 460 240" fill="none" role="img" aria-label="Frequency response curve from 20 Hz to 40 kHz showing flat response within plus or minus 0.8 dB">
+                  <rect x="0" y="0" width="460" height="240" rx="4" fill="#ffffff" stroke="rgba(20,22,25,0.09)"/>
+                  <g stroke="rgba(20,22,25,0.08)" stroke-width="1">
+                    <line x1="44" y1="40" x2="438" y2="40"/>
+                    <line x1="44" y1="88" x2="438" y2="88"/>
+                    <line x1="44" y1="136" x2="438" y2="136"/>
+                    <line x1="44" y1="184" x2="438" y2="184"/>
+                    <line x1="110" y1="24" x2="110" y2="200"/>
+                    <line x1="196" y1="24" x2="196" y2="200"/>
+                    <line x1="286" y1="24" x2="286" y2="200"/>
+                    <line x1="376" y1="24" x2="376" y2="200"/>
+                  </g>
+                  <!-- Tolerance band -->
+                  <rect x="78" y="81" width="332" height="14" fill="#9b4816" fill-opacity="0.09"/>
+                  <!-- 30 deg off-axis -->
+                  <path d="M 44 166 C 64 114, 78 92, 108 91 L 290 92 C 338 94, 378 106, 434 134" stroke="#50555e" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <!-- On-axis -->
+                  <path d="M 44 158 C 64 106, 76 88, 106 88 L 352 87 C 388 87, 412 91, 434 102" stroke="#9b4816" stroke-width="2.2"/>
+                  <g fill="#50555e" font-family="SF Mono, ui-monospace, monospace" font-size="12">
+                    <text x="8" y="44">+6</text>
+                    <text x="8" y="92">0 dB</text>
+                    <text x="8" y="140">-6</text>
+                    <text x="8" y="188">-12</text>
+                    <text x="44" y="222">20 Hz</text>
+                    <text x="100" y="222">100 Hz</text>
+                    <text x="184" y="222">1 kHz</text>
+                    <text x="272" y="222">10 kHz</text>
+                    <text x="364" y="222">38 kHz</text>
+                  </g>
+                </svg>
+              </figure>
+            </div>
+
+            <!-- Panel 2: DSP Calibration -->
+            <div id="panel-dsp" class="tab-panel" role="tabpanel" aria-labelledby="tab-dsp" hidden>
+              <div class="spec-panel-copy">
+                <h3>Sub-millisecond FIR phase correction &amp; room voicing</h3>
+                <p>
+                  Each monitor runs an isolated SHARC 32-bit floating-point engine with 24 parametric bands and hardware boundary shelving. Switch between zero-latency tracking mode and full linear-phase mastering mode directly over AES3 or USB-C.
+                </p>
+                <dl class="spec-ledger">
+                  <div class="spec-ledger-row">
+                    <dt>Internal Processing</dt>
+                    <dd>96 kHz / 32-bit Floating Point</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>A/D Dynamic Range</dt>
+                    <dd>126 dB (A-weighted)</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Tracking Mode Latency</dt>
+                    <dd>0.42 ms (Minimum Phase)</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Mastering Mode Latency</dt>
+                    <dd>0.90 ms (Linear Phase FIR)</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Digital &amp; Analog I/O</dt>
+                    <dd>Balanced XLR, AES/EBU, USB-C</dd>
+                  </div>
+                </dl>
+              </div>
+              <figure class="spec-plate">
+                <figcaption class="spec-plate-caption">
+                  <span>DESK &amp; BOUNDARY COMPENSATION</span>
+                  <span>24-BAND PARAMETRIC FIR</span>
+                </figcaption>
+                <svg viewBox="0 0 460 240" fill="none" role="img" aria-label="DSP room compensation curves showing desk notch and boundary shelving filters">
+                  <rect x="0" y="0" width="460" height="240" rx="4" fill="#ffffff" stroke="rgba(20,22,25,0.09)"/>
+                  <g stroke="rgba(20,22,25,0.08)" stroke-width="1">
+                    <line x1="44" y1="54" x2="438" y2="54"/>
+                    <line x1="44" y1="112" x2="438" y2="112"/>
+                    <line x1="44" y1="170" x2="438" y2="170"/>
+                    <line x1="138" y1="24" x2="138" y2="200"/>
+                    <line x1="240" y1="24" x2="240" y2="200"/>
+                    <line x1="342" y1="24" x2="342" y2="200"/>
+                  </g>
+                  <!-- Uncorrected room desk bump -->
+                  <path d="M 44 112 C 74 112, 92 78, 126 84 C 154 88, 174 148, 206 144 C 234 140, 260 112, 434 112" stroke="#50555e" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <!-- Applied inverse FIR -->
+                  <path d="M 44 112 C 76 112, 94 142, 126 136 C 154 132, 176 82, 206 86 C 234 90, 260 112, 434 112" stroke="#9b4816" stroke-width="2.2"/>
+                  <!-- Resulting flat line -->
+                  <line x1="44" y1="112" x2="434" y2="112" stroke="#141619" stroke-width="1.2"/>
+                  <g fill="#50555e" font-family="SF Mono, ui-monospace, monospace" font-size="12">
+                    <text x="8" y="58">+6</text>
+                    <text x="8" y="116">0 dB</text>
+                    <text x="8" y="174">-6</text>
+                    <text x="48" y="222">50 Hz</text>
+                    <text x="118" y="222">160 Hz DESK</text>
+                    <text x="226" y="222">500 Hz</text>
+                    <text x="330" y="222">4 kHz</text>
+                  </g>
+                </svg>
+              </figure>
+            </div>
+
+            <!-- Panel 3: Enclosure Craft -->
+            <div id="panel-enclosure" class="tab-panel" role="tabpanel" aria-labelledby="tab-enclosure" hidden>
+              <div class="spec-panel-copy">
+                <h3>8 mm die-cast aluminum shell with zero standing waves</h3>
+                <p>
+                  MDF cabinets flex and store midrange energy that smears snare transients. Every A-7 chassis is gravity-cast from recycled A356 aluminum alloy, CNC-milled internally with asymmetric bracing, and finished in low-glare glass-bead anodizing.
+                </p>
+                <dl class="spec-ledger">
+                  <div class="spec-ledger-row">
+                    <dt>Chassis Material</dt>
+                    <dd>Recycled A356 Cast Aluminum</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Wall Thickness</dt>
+                    <dd>8.0 mm – 14.5 mm Variable Ribbing</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>First Structural Resonance</dt>
+                    <dd>&gt; 1,420 Hz (Acoustic Dead Band)</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Isolation Plinth</dt>
+                    <dd>50-Durometer Sorbothane Decoupler</dd>
+                  </div>
+                  <div class="spec-ledger-row">
+                    <dt>Surface Finish</dt>
+                    <dd>Glass-Bead Type III Hard Anodize</dd>
+                  </div>
+                </dl>
+              </div>
+              <figure class="spec-plate">
+                <figcaption class="spec-plate-caption">
+                  <span>INTERNAL SECTION &amp; BRACING</span>
+                  <span>11.4 KG PER UNIT</span>
+                </figcaption>
+                <svg viewBox="0 0 460 240" fill="none" role="img" aria-label="Cross-section blueprint of the die-cast aluminum enclosure showing internal asymmetric ribs and rear laminar port">
+                  <rect x="0" y="0" width="460" height="240" rx="4" fill="#ffffff" stroke="rgba(20,22,25,0.09)"/>
+                  <!-- Outer cutaway -->
+                  <rect x="86" y="34" width="288" height="156" rx="14" fill="#f4f2ed" stroke="#141619" stroke-width="2.5"/>
+                  <rect x="98" y="46" width="264" height="132" rx="8" fill="#ffffff" stroke="rgba(20,22,25,0.28)" stroke-width="1"/>
+                  <!-- Asymmetric acoustic brace -->
+                  <path d="M 192 46 L 208 178 M 280 46 L 268 178" stroke="#141619" stroke-width="2" stroke-dasharray="6 4"/>
+                  <!-- Driver throat depth -->
+                  <path d="M 86 72 L 154 90 L 154 134 L 86 152" fill="#9b4816" fill-opacity="0.14" stroke="#9b4816" stroke-width="1.8"/>
+                  <!-- Isolated DSP & Amp chamber -->
+                  <rect x="292" y="58" width="58" height="108" rx="4" fill="#e9e6de" stroke="#50555e" stroke-width="1"/>
+                  <g fill="#50555e" font-family="SF Mono, ui-monospace, monospace" font-size="12">
+                    <text x="86" y="216">8 MM AL-A356 WALL</text>
+                    <text x="242" y="216">ISOLATED AMP CHAMBER</text>
+                  </g>
+                </svg>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ACOUSTIC FEATURE CARDS -> CLIP-PATH MORPHING DETAIL MODAL           -->
+      <!-- =================================================================== -->
+      <section id="engineering-plates" class="editorial-section">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <div>
+              <p class="section-kicker">Engineering Plates</p>
+              <h2 class="section-title">Inspect each acoustic subsystem up close.</h2>
+            </div>
+            <p class="section-sub">
+              Select any hardware plate below to expand its full bench report, thermal stress telemetry, and tolerance verification.
+            </p>
+          </div>
+
+          <div class="feature-grid" data-reveal>
+            <button
+              type="button"
+              class="feature-card"
+              id="feature-card-waveguide"
+              data-modal="feature-detail-modal"
+              data-feature="waveguide"
+              aria-haspopup="dialog"
+              aria-controls="feature-detail-modal"
+            >
+              <div>
+                <div class="feature-card-visual" aria-hidden="true">
+                  <svg viewBox="0 0 320 180" fill="none">
+                    <circle cx="160" cy="90" r="68" stroke="rgba(243,241,236,0.16)" stroke-width="1.2"/>
+                    <circle cx="160" cy="90" r="46" stroke="rgba(243,241,236,0.28)" stroke-width="1.2"/>
+                    <circle cx="160" cy="90" r="24" stroke="#d98d4e" stroke-width="2"/>
+                    <line x1="60" y1="90" x2="260" y2="90" stroke="rgba(217,141,78,0.3)" stroke-width="1"/>
+                    <line x1="160" y1="18" x2="160" y2="162" stroke="rgba(217,141,78,0.3)" stroke-width="1"/>
+                  </svg>
+                </div>
+                <p class="feature-card-meta">01 · ±0.8 dB · 100° × 90°</p>
+                <h3 class="feature-card-title">Point-Source Coaxial Waveguide</h3>
+                <p class="feature-card-desc">
+                  Zero acoustic offset between tweeter and woofer keeps phantom center imaging locked across the entire desk width.
+                </p>
+              </div>
+              <span class="feature-card-cta">
+                <span>Inspect Bench Report</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8H12.5M8.75 4.25L12.5 8L8.75 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="feature-card"
+              id="feature-card-dsp"
+              data-modal="feature-detail-modal"
+              data-feature="dsp"
+              aria-haspopup="dialog"
+              aria-controls="feature-detail-modal"
+            >
+              <div>
+                <div class="feature-card-visual" aria-hidden="true">
+                  <svg viewBox="0 0 320 180" fill="none">
+                    <line x1="28" y1="90" x2="292" y2="90" stroke="rgba(243,241,236,0.16)" stroke-width="1"/>
+                    <path d="M 28 90 Q 82 40, 128 90 T 224 90 T 292 90" stroke="rgba(243,241,236,0.32)" stroke-width="1.4" stroke-dasharray="4 4"/>
+                    <path d="M 28 90 C 86 90, 112 90, 160 90 C 208 90, 234 90, 292 90" stroke="#d98d4e" stroke-width="2.2"/>
+                    <circle cx="128" cy="90" r="3.5" fill="#d98d4e"/>
+                    <circle cx="224" cy="90" r="3.5" fill="#d98d4e"/>
+                  </svg>
+                </div>
+                <p class="feature-card-meta">02 · 0.9 MS · 96 KHZ FIR</p>
+                <h3 class="feature-card-title">FIR Linear-Phase DSP Engine</h3>
+                <p class="feature-card-desc">
+                  Hardware-accelerated phase linearization corrects crossover group delay and desk boundary nodes without audible pre-ringing.
+                </p>
+              </div>
+              <span class="feature-card-cta">
+                <span>Inspect Bench Report</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8H12.5M8.75 4.25L12.5 8L8.75 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="feature-card"
+              id="feature-card-chassis"
+              data-modal="feature-detail-modal"
+              data-feature="chassis"
+              aria-haspopup="dialog"
+              aria-controls="feature-detail-modal"
+            >
+              <div>
+                <div class="feature-card-visual" aria-hidden="true">
+                  <svg viewBox="0 0 320 180" fill="none">
+                    <rect x="66" y="28" width="188" height="124" rx="14" stroke="rgba(243,241,236,0.36)" stroke-width="2"/>
+                    <rect x="78" y="40" width="164" height="100" rx="8" stroke="rgba(243,241,236,0.14)" stroke-width="1"/>
+                    <line x1="142" y1="40" x2="152" y2="140" stroke="#d98d4e" stroke-width="1.6"/>
+                    <line x1="196" y1="40" x2="188" y2="140" stroke="#d98d4e" stroke-width="1.6"/>
+                  </svg>
+                </div>
+                <p class="feature-card-meta">03 · 11.4 KG · A356 ALLOY</p>
+                <h3 class="feature-card-title">Die-Cast Aluminum Monocoque</h3>
+                <p class="feature-card-desc">
+                  Asymmetric internal wall ribbing pushes structural panel resonance above 1.4 kHz for dry, uncolored low-frequency articulation.
+                </p>
+              </div>
+              <span class="feature-card-cta">
+                <span>Inspect Bench Report</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8H12.5M8.75 4.25L12.5 8L8.75 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- EXPANDABLE TECHNICAL FAQ ACCORDIONS                                 -->
+      <!-- =================================================================== -->
+      <section id="technical-faq" class="editorial-section">
+        <div class="container">
+          <div class="faq-layout">
+            <div data-reveal>
+              <p class="section-kicker">Technical FAQ</p>
+              <h2 class="section-title">Studio integration &amp; calibration notes.</h2>
+              <p class="section-sub" style="margin-top: 14px;">
+                Practical engineering answers for mastering suites, Atmos arrays, and compact nearfield rooms.
+              </p>
+            </div>
+
+            <div class="faq-list" data-reveal>
+              <div class="accordion-item" data-open="true">
+                <h3>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    id="faq-btn-1"
+                    aria-expanded="true"
+                    aria-controls="faq-panel-1"
+                  >
+                    <span class="accordion-question">How does the coaxial AMT ribbon prevent vertical crossover lobing?</span>
+                    <svg class="accordion-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </h3>
+                <div id="faq-panel-1" class="accordion-body" role="region" aria-labelledby="faq-btn-1">
+                  <div class="accordion-body-inner">
+                    <p class="accordion-answer">
+                      Because the AMT ribbon sits concentrically inside the 178 mm woofer throat, the path length from both transducers to the listener remains identical across horizontal and vertical angles. Even when standing or leaning over a mixing console, crossover summation stays flat within ±1.2 dB.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item" data-open="false">
+                <h3>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    id="faq-btn-2"
+                    aria-expanded="false"
+                    aria-controls="faq-panel-2"
+                  >
+                    <span class="accordion-question">Can the A-7 compensate for desktop boundary reflections without external software?</span>
+                    <svg class="accordion-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </h3>
+                <div id="faq-panel-2" class="accordion-body" role="region" aria-labelledby="faq-btn-2">
+                  <div class="accordion-body-inner">
+                    <p class="accordion-answer">
+                      Yes. Rear anodized detented rotary switches apply calibrated desk-notch attenuation (-2 dB / -4 dB at 160 Hz) and rear-wall bass shelving instantly with zero computer connected. For bespoke rooms, our calibration utility writes 24-band FIR presets directly into onboard flash memory.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item" data-open="false">
+                <h3>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    id="faq-btn-3"
+                    aria-expanded="false"
+                    aria-controls="faq-panel-3"
+                  >
+                    <span class="accordion-question">Which studio analog and digital connections are on the rear panel?</span>
+                    <svg class="accordion-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </h3>
+                <div id="faq-panel-3" class="accordion-body" role="region" aria-labelledby="faq-btn-3">
+                  <div class="accordion-body-inner">
+                    <p class="accordion-answer">
+                      Each monitor provides a Neutrik balanced XLR analog input (+4 dBu / +24 dBu max), AES3 / EBU XLR digital input with Thru link up to 192 kHz, word-clock sync, and a recessed USB-C service port for DSP room profile storage.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item" data-open="false">
+                <h3>
+                  <button
+                    type="button"
+                    class="accordion-trigger"
+                    id="faq-btn-4"
+                    aria-expanded="false"
+                    aria-controls="faq-panel-4"
+                  >
+                    <span class="accordion-question">How tightly are stereo pairs matched at the Zurich factory?</span>
+                    <svg class="accordion-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </h3>
+                <div id="faq-panel-4" class="accordion-body" role="region" aria-labelledby="faq-btn-4">
+                  <div class="accordion-body-inner">
+                    <p class="accordion-answer">
+                      Every unit undergoes individual anechoic sweep linearization before pair grouping. Consecutive serial pairs are certified to track within ±0.15 dB magnitude and ±2° phase from 60 Hz to 20 kHz, shipped with printed measurement certificates.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">Aether Audio · Studio Monitor A-7</p>
+        <p class="footer-note">Individually calibrated in Zurich · 5-year transducer &amp; electronics warranty.</p>
+      </div>
+      <button
+        type="button"
+        id="open-drawer-footer"
+        class="btn-tactile btn-primary-dark"
+        aria-controls="configure-drawer"
+        data-drawer="configure-drawer"
+      >
+        Configure Studio Pair
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- CONFIGURE STUDIO PAIR SLIDE-OVER DRAWER (Interruptible + Full A11y)   -->
+  <!-- ===================================================================== -->
+  <div
+    id="configure-drawer"
+    class="overlay-root"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title-text"
+    aria-hidden="true"
+    data-state="closed"
+  >
+    <div class="overlay-scrim" data-scrim></div>
+    <div class="drawer-panel" id="configure-drawer-panel" tabindex="-1">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="drawer-title-text">Configure Studio Pair</h2>
+          <p class="drawer-sub">Matched serial stereo pair · Direct studio dispatch</p>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="close-drawer-btn"
+          data-close-overlay
+          aria-label="Close studio pair configurator"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div>
+          <span class="config-group-label">01 · Anodized Chassis Finish</span>
+          <div class="config-options" data-config-group="finish">
+            <button type="button" class="config-option" data-price="0" data-label="Bead-Blasted Graphite" aria-pressed="true">
+              <span>
+                <span class="config-opt-name">Bead-Blasted Graphite</span>
+                <span class="config-opt-note">Low-glare studio slate · Copper waveguide</span>
+              </span>
+              <span class="config-opt-price">Included</span>
+            </button>
+            <button type="button" class="config-option" data-price="180" data-label="Raw Anodized Silver" aria-pressed="false">
+              <span>
+                <span class="config-opt-name">Raw Anodized Silver</span>
+                <span class="config-opt-note">Clear Type III hard coat · Machined chamfer</span>
+              </span>
+              <span class="config-opt-price">+$180</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="config-group-label">02 · Acoustic Decoupling &amp; Mount</span>
+          <div class="config-options" data-config-group="mount">
+            <button type="button" class="config-option" data-price="0" data-label="Sorbothane Iso-Plinths" aria-pressed="true">
+              <span>
+                <span class="config-opt-name">Sorbothane Iso-Plinths</span>
+                <span class="config-opt-note">Integrated 50-durometer desk isolation bases</span>
+              </span>
+              <span class="config-opt-price">Included</span>
+            </button>
+            <button type="button" class="config-option" data-price="240" data-label="Precision Tilt Stands" aria-pressed="false">
+              <span>
+                <span class="config-opt-name">Precision 7° Tilt Stands</span>
+                <span class="config-opt-note">CNC steel console risers · Ear-axis alignment</span>
+              </span>
+              <span class="config-opt-price">+$240</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="config-group-label">03 · Room Measurement Kit</span>
+          <div class="config-options" data-config-group="mic">
+            <button type="button" class="config-option" data-price="0" data-label="Factory Calibration Only" aria-pressed="true">
+              <span>
+                <span class="config-opt-name">Factory Calibration Only</span>
+                <span class="config-opt-note">Use existing 48 V measurement microphone</span>
+              </span>
+              <span class="config-opt-price">Included</span>
+            </button>
+            <button type="button" class="config-option" data-price="160" data-label="Aether Ref-1 USB Mic" aria-pressed="false">
+              <span>
+                <span class="config-opt-name">Aether Ref-1 Calibration Mic</span>
+                <span class="config-opt-note">Individually profiled ±0.3 dB omnidirectional capsule</span>
+              </span>
+              <span class="config-opt-price">+$160</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <div class="drawer-total-row">
+          <span class="drawer-total-label">Matched Stereo Pair Total</span>
+          <span class="drawer-total-value num" id="drawer-total-price">$3,800</span>
+        </div>
+        <button type="button" class="btn-tactile btn-primary-light" id="drawer-reserve-btn">
+          Reserve Studio Pair
+        </button>
+        <p class="drawer-status" id="drawer-status-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FEATURE DETAIL EXPANSION MODAL (clip-path inset + uniform micro-scale)-->
+  <!-- ===================================================================== -->
+  <div
+    id="feature-detail-modal"
+    class="detail-modal-root"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detail-modal-title"
+    aria-hidden="true"
+    data-state="closed"
+  >
+    <div class="overlay-scrim" data-scrim></div>
+    <div class="detail-modal-surface" id="detail-modal-surface" tabindex="-1">
+      <div class="detail-modal-head">
+        <div>
+          <p class="detail-modal-kicker" id="detail-modal-kicker">01 · Acoustic Bench Report</p>
+          <h2 class="detail-modal-title" id="detail-modal-title">Point-Source Coaxial Waveguide</h2>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="close-detail-modal"
+          data-close-overlay
+          aria-label="Close engineering report"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="detail-modal-body">
+        <div class="detail-modal-diagram" id="detail-modal-diagram" aria-hidden="true"></div>
+        <p class="detail-modal-summary" id="detail-modal-summary"></p>
+        <dl class="detail-modal-metrics" id="detail-modal-metrics"></dl>
+        <div class="detail-modal-actions">
+          <button type="button" class="btn-tactile btn-ghost-light" data-close-overlay>Close Report</button>
+          <button type="button" class="btn-tactile btn-primary-light" id="detail-open-config">Configure Studio Pair</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const smoothstep = (t) => {
+        const c = clamp(t);
+        return c * c * (3 - 2 * c);
+      };
+
+      function chapterOpacity(p, enterStart, enterEnd, exitStart, exitEnd) {
+        const fadeIn = enterStart === enterEnd ? 1 : clamp((p - enterStart) / (enterEnd - enterStart));
+        const fadeOut = exitStart === exitEnd ? 1 : 1 - clamp((p - exitStart) / (exitEnd - exitStart));
+        return fadeIn * fadeOut;
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 1. One-Take Reversible Scroll Stage (#one-take-stage)               */
+      /* ------------------------------------------------------------------- */
+      const runway = document.getElementById('one-take-stage');
+      const rig = document.getElementById('protagonist-rig');
+      const xrayLayer = document.getElementById('svg-xray-layer');
+      const deskShadow = document.getElementById('svg-desk-shadow');
+      const deskScene = document.getElementById('desk-scene');
+      const scrimLeft = document.getElementById('stage-scrim-left');
+      const scrimRight = document.getElementById('stage-scrim-right');
+      const progressFill = document.getElementById('stage-progress-fill');
+      const progressPct = document.getElementById('stage-progress-pct');
+      const chapterNodes = Array.from(document.querySelectorAll('.chapter-layer[data-chapter]'));
+      const jumpButtons = Array.from(document.querySelectorAll('.chapter-jump[data-jump]'));
+
+      // Disjoint windows with clean dead-bands (0.33-0.38 and 0.68-0.73)
+      const CHAPTER_WINDOWS = [
+        { enterStart: 0.00, enterEnd: 0.00, exitStart: 0.27, exitEnd: 0.33 },
+        { enterStart: 0.38, enterEnd: 0.44, exitStart: 0.62, exitEnd: 0.68 },
+        { enterStart: 0.73, enterEnd: 0.79, exitStart: 1.00, exitEnd: 1.00 },
+      ];
+
+      function getKeyframes() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        if (vw <= 680) {
+          return {
+            k0: { x: 0, y: vh * 0.21, scale: 0.88 },
+            k1: { x: 0, y: -vh * 0.12, scale: 1.24 },
+            k2: { x: vw * 0.14, y: vh * 0.14, scale: 0.72 },
+          };
+        }
+        return {
+          k0: { x: vw * 0.20, y: vh * 0.02, scale: 1.00 },
+          k1: { x: -vw * 0.16, y: vh * 0.16, scale: 1.52 },
+          k2: { x: vw * 0.19, y: -vh * 0.03, scale: 0.72 },
+        };
+      }
+
+      // Pure stateless function of p in [0, 1] — 1:1 reversible forward & backward
+      function renderOneTake(p) {
+        if (reducedQuery.matches) return;
+
+        const { k0, k1, k2 } = getKeyframes();
+        let x, y, scale;
+        if (p <= 0.5) {
+          const t = smoothstep(p / 0.5);
+          x = lerp(k0.x, k1.x, t);
+          y = lerp(k0.y, k1.y, t);
+          scale = lerp(k0.scale, k1.scale, t);
+        } else {
+          const t = smoothstep((p - 0.5) / 0.5);
+          x = lerp(k1.x, k2.x, t);
+          y = lerp(k1.y, k2.y, t);
+          scale = lerp(k1.scale, k2.scale, t);
+        }
+
+        // Uniform scale (scaleX === scaleY === scale)
+        rig.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+        // Transducer X-ray overlay rises cleanly during Ch 2 and fades out before Ch 3
+        const xrayOp = chapterOpacity(p, 0.34, 0.46, 0.60, 0.70);
+        xrayLayer.style.opacity = xrayOp.toFixed(3);
+
+        // Desk environment & shadow rise cleanly during Ch 3
+        const deskOp = clamp((p - 0.70) / 0.16);
+        deskScene.style.opacity = deskOp.toFixed(3);
+        const deskY = lerp(18, 0, easeOutCubic(deskOp));
+        deskScene.style.transform = `translate3d(0, ${deskY.toFixed(2)}px, 0)`;
+        deskShadow.style.opacity = deskOp.toFixed(3);
+
+        // Chapter copy layers with strict visibility gating
+        const chOps = [];
+        for (let i = 0; i < chapterNodes.length; i++) {
+          const w = CHAPTER_WINDOWS[i];
+          const op = chapterOpacity(p, w.enterStart, w.enterEnd, w.exitStart, w.exitEnd);
+          chOps.push(op);
+          const node = chapterNodes[i];
+          const visible = op > 0.01;
+          node.style.opacity = op.toFixed(3);
+          node.style.visibility = visible ? 'visible' : 'hidden';
+          node.dataset.active = op > 0.5 ? 'true' : 'false';
+          const shiftY = Math.round((1 - op) * 10);
+          node.style.transform = shiftY === 0 ? 'none' : `translate3d(0, ${shiftY}px, 0)`;
+        }
+
+        // Directional scrim follows active copy rail so magnified speaker stays crisp in Ch 2
+        if (scrimLeft && scrimRight) {
+          scrimLeft.style.opacity = clamp(chOps[0] + chOps[2]).toFixed(3);
+          scrimRight.style.opacity = clamp(chOps[1]).toFixed(3);
+        }
+
+        // Bottom chapter rail & progress fill
+        progressFill.style.transform = `scaleX(${clamp(p).toFixed(4)})`;
+        progressPct.textContent = `${Math.round(clamp(p) * 100)}%`;
+
+        const currentStep = p < 0.35 ? 0 : p < 0.70 ? 1 : 2;
+        jumpButtons.forEach((btn, idx) => {
+          if (idx === currentStep) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+        });
+      }
+
+      let scrollTarget = 0;
+      let scrollCurrent = 0;
+      let scrollRafId = null;
+      let lastTickTime = 0;
+
+      function computeStageProgress() {
+        const rect = runway.getBoundingClientRect();
+        const travel = Math.max(1, runway.offsetHeight - window.innerHeight);
+        return clamp(-rect.top / travel, 0, 1);
+      }
+
+      function tickStage(now) {
+        scrollRafId = null;
+        if (reducedQuery.matches) {
+          scrollCurrent = scrollTarget;
+          return;
+        }
+        const elapsed = lastTickTime ? Math.max(4, now - lastTickTime) : 16.667;
+        lastTickTime = now;
+
+        // Framerate-independent wall-clock exponential damping (tau = 52ms -> ~0.27/frame @ 60Hz)
+        const alpha = 1 - Math.exp(-elapsed / 52);
+        scrollCurrent += (scrollTarget - scrollCurrent) * alpha;
+
+        if (Math.abs(scrollTarget - scrollCurrent) < 0.0008) {
+          scrollCurrent = scrollTarget;
+          renderOneTake(scrollCurrent);
+          lastTickTime = 0;
+          return;
+        }
+
+        renderOneTake(scrollCurrent);
+        scrollRafId = requestAnimationFrame(tickStage);
+      }
+
+      function onStageScroll() {
+        scrollTarget = computeStageProgress();
+        if (reducedQuery.matches) return;
+        if (scrollRafId === null) {
+          lastTickTime = performance.now();
+          scrollRafId = requestAnimationFrame(tickStage);
+        }
+      }
+
+      // Synchronous initial frame render before first paint settles
+      scrollTarget = scrollCurrent = computeStageProgress();
+      renderOneTake(scrollCurrent);
+
+      window.addEventListener('scroll', onStageScroll, { passive: true });
+      window.addEventListener('resize', () => {
+        scrollTarget = scrollCurrent = computeStageProgress();
+        renderOneTake(scrollCurrent);
+      }, { passive: true });
+
+      jumpButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = parseFloat(btn.dataset.jump || '0');
+          const top = runway.getBoundingClientRect().top + window.scrollY;
+          const travel = Math.max(1, runway.offsetHeight - window.innerHeight);
+          const destY = Math.round(top + travel * p);
+          window.scrollTo({ top: destY, behavior: reducedQuery.matches ? 'auto' : 'smooth' });
+        });
+      });
+
+      /* ------------------------------------------------------------------- */
+      /* 2. Zero-Flash Scroll Reveals (Recipe #6)                            */
+      /* ------------------------------------------------------------------- */
+      const revealNodes = Array.from(document.querySelectorAll('[data-reveal]'));
+      if (reducedQuery.matches) {
+        revealNodes.forEach((el) => { el.dataset.revealed = 'true'; });
+      } else {
+        for (const el of revealNodes) {
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+            el.dataset.revealed = 'true';
+          }
+        }
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.dataset.revealed = 'true';
+                revealObserver.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.06 }
+        );
+        revealNodes
+          .filter((el) => el.dataset.revealed !== 'true')
+          .forEach((el) => revealObserver.observe(el));
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 3. Animated Segmented Tabs                                          */
+      /* ------------------------------------------------------------------- */
+      const tablist = document.getElementById('spec-tablist');
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const pill = document.getElementById('segmented-pill');
+
+      function positionPill(activeTab, instant = false) {
+        const idx = Math.max(0, tabs.indexOf(activeTab));
+        if (instant) pill.style.transition = 'none';
+        pill.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+        if (instant) {
+          pill.getBoundingClientRect();
+          pill.style.transition = '';
+        }
+      }
+
+      function activateTab(tab, focusTab = false) {
+        tabs.forEach((t) => {
+          const selected = t === tab;
+          t.setAttribute('aria-selected', selected ? 'true' : 'false');
+          t.setAttribute('tabindex', selected ? '0' : '-1');
+          const panel = document.getElementById(t.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !selected;
+        });
+        positionPill(tab, false);
+        if (focusTab) tab.focus();
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => activateTab(tab, false));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            activateTab(tabs[(idx + 1) % tabs.length], true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            activateTab(tabs[0], true);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            activateTab(tabs[tabs.length - 1], true);
+          }
+        });
+      });
+
+      positionPill(tabs[0], true);
+      window.addEventListener('resize', () => {
+        const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+        positionPill(cur, true);
+      }, { passive: true });
+
+      /* ------------------------------------------------------------------- */
+      /* 4. Technical FAQ Accordions                                         */
+      /* ------------------------------------------------------------------- */
+      const accordionTriggers = Array.from(document.querySelectorAll('.accordion-trigger'));
+      accordionTriggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.accordion-item');
+          const isOpen = item.dataset.open === 'true';
+          item.dataset.open = isOpen ? 'false' : 'true';
+          btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        });
+      });
+
+      /* ------------------------------------------------------------------- */
+      /* 5. Shared Interruptible Overlay Controller (Recipes #3 & #4)        */
+      /* ------------------------------------------------------------------- */
+      const FOCUSABLE_SEL = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      let activeScrollLocks = 0;
+
+      function lockBodyScroll() {
+        activeScrollLocks++;
+        document.documentElement.style.overflow = 'hidden';
+      }
+
+      function unlockBodyScroll() {
+        activeScrollLocks = Math.max(0, activeScrollLocks - 1);
+        if (activeScrollLocks === 0) {
+          document.documentElement.style.overflow = '';
+        }
+      }
+
+      function createModalOverlay(rootEl, panelEl, { onBeforeOpen, onBeforeClose } = {}) {
+        let state = 'closed'; // 'closed' | 'open' | 'closing'
+        let lastTrigger = null;
+        let fallbackTimer = null;
+        let scrollLockedByMe = false;
+
+        function clearWatchers() {
+          if (fallbackTimer !== null) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          panelEl.removeEventListener('transitionend', onTransitionEnd);
+        }
+
+        function finalizeClose() {
+          clearWatchers();
+          if (state !== 'closing') return;
+          state = 'closed';
+          rootEl.dataset.state = 'closed';
+          rootEl.setAttribute('aria-hidden', 'true');
+          if (scrollLockedByMe) {
+            scrollLockedByMe = false;
+            unlockBodyScroll();
+          }
+          if (lastTrigger && typeof lastTrigger.focus === 'function' && lastTrigger.isConnected) {
+            lastTrigger.focus({ preventScroll: true });
+          }
+        }
+
+        function onTransitionEnd(e) {
+          if (e.target !== panelEl) return;
+          const expectedProp = reducedQuery.matches ? 'opacity' : 'transform';
+          if (e.propertyName !== expectedProp) return;
+          finalizeClose();
+        }
+
+        function open(triggerEl, payload) {
+          clearWatchers();
+          if (state === 'closed') {
+            lastTrigger = triggerEl || document.activeElement;
+          }
+          state = 'open';
+          rootEl.setAttribute('aria-hidden', 'false');
+          rootEl.dataset.state = 'open';
+          if (!scrollLockedByMe) {
+            scrollLockedByMe = true;
+            lockBodyScroll();
+          }
+          if (onBeforeOpen) onBeforeOpen(triggerEl, payload);
+
+          requestAnimationFrame(() => {
+            if (state !== 'open') return;
+            const first = panelEl.querySelector(FOCUSABLE_SEL) || panelEl;
+            first.focus({ preventScroll: true });
+          });
+        }
+
+        function close() {
+          if (state !== 'open') return;
+          if (onBeforeClose) onBeforeClose();
+          state = 'closing';
+          rootEl.dataset.state = 'closing';
+          panelEl.addEventListener('transitionend', onTransitionEnd);
+          const rawDur = getComputedStyle(panelEl).transitionDuration || '0.18s';
+          const exitMs = Math.max(
+            ...rawDur.split(',').map((d) => {
+              const s = d.trim();
+              if (s.endsWith('ms')) return parseFloat(s) || 0;
+              if (s.endsWith('s')) return (parseFloat(s) || 0) * 1000;
+              return 0;
+            }),
+            150
+          );
+          fallbackTimer = setTimeout(finalizeClose, exitMs + 90);
+        }
+
+        rootEl.addEventListener('click', (e) => {
+          if (e.target.closest('[data-close-overlay]') || e.target.hasAttribute('data-scrim')) {
+            close();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state === 'open') {
+            e.preventDefault();
+            close();
+          }
+        });
+
+        return {
+          open,
+          close,
+          toggle: (triggerEl, payload) => (state === 'open' ? close() : open(triggerEl, payload)),
+          getState: () => state,
+        };
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 6. Configure Studio Pair Slide-Over Drawer                          */
+      /* ------------------------------------------------------------------- */
+      const drawerRoot = document.getElementById('configure-drawer');
+      const drawerPanel = document.getElementById('configure-drawer-panel');
+      const drawerTotalEl = document.getElementById('drawer-total-price');
+      const drawerStatusEl = document.getElementById('drawer-status-msg');
+      const drawerReserveBtn = document.getElementById('drawer-reserve-btn');
+      const drawerTriggers = Array.from(document.querySelectorAll('[data-drawer="configure-drawer"]'));
+
+      const drawerCtrl = createModalOverlay(drawerRoot, drawerPanel, {
+        onBeforeOpen: () => {
+          drawerTriggers.forEach((b) => b.setAttribute('aria-expanded', 'true'));
+        },
+        onBeforeClose: () => {
+          drawerTriggers.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        },
+      });
+
+      drawerTriggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closePopover();
+          drawerCtrl.toggle(btn);
+        });
+      });
+
+      const configState = { finish: 0, mount: 0, mic: 0 };
+      const BASE_PAIR_PRICE = 3800;
+
+      function updateDrawerTotal() {
+        const sum = BASE_PAIR_PRICE + configState.finish + configState.mount + configState.mic;
+        drawerTotalEl.textContent = `$${sum.toLocaleString('en-US')}`;
+      }
+
+      document.querySelectorAll('.config-options').forEach((group) => {
+        const key = group.dataset.configGroup;
+        const buttons = Array.from(group.querySelectorAll('.config-option'));
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+            configState[key] = parseInt(btn.dataset.price || '0', 10);
+            updateDrawerTotal();
+            drawerStatusEl.textContent = '';
+          });
+        });
+      });
+
+      drawerReserveBtn.addEventListener('click', () => {
+        const total = drawerTotalEl.textContent;
+        drawerStatusEl.textContent = `Studio pair reservation staged (${total}) · Dispatch estimate: 14 days.`;
+      });
+
+      /* ------------------------------------------------------------------- */
+      /* 7. Anchored Quick Spec Popover (CSS Visibility State Machine)       */
+      /* ------------------------------------------------------------------- */
+      const popoverTrigger = document.getElementById('quick-spec-trigger');
+      const popoverEl = document.getElementById('quick-spec-popover');
+
+      function openPopover() {
+        popoverEl.dataset.state = 'open';
+        popoverEl.setAttribute('aria-hidden', 'false');
+        popoverTrigger.setAttribute('aria-expanded', 'true');
+      }
+
+      function closePopover(restoreFocus = false) {
+        if (popoverEl.dataset.state !== 'open') return;
+        popoverEl.dataset.state = 'closed';
+        popoverEl.setAttribute('aria-hidden', 'true');
+        popoverTrigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus && popoverTrigger.isConnected) {
+          popoverTrigger.focus({ preventScroll: true });
+        }
+      }
+
+      popoverTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (popoverEl.dataset.state === 'open') {
+          closePopover(false);
+        } else {
+          openPopover();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (popoverEl.dataset.state === 'open' && !popoverEl.contains(e.target) && !popoverTrigger.contains(e.target)) {
+          closePopover(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && popoverEl.dataset.state === 'open') {
+          e.preventDefault();
+          closePopover(true);
+        }
+      });
+
+      document.getElementById('popover-jump-specs').addEventListener('click', () => {
+        closePopover(false);
+        document.getElementById('spec-explorer').scrollIntoView({
+          behavior: reducedQuery.matches ? 'auto' : 'smooth',
+        });
+      });
+
+      document.getElementById('popover-open-config').addEventListener('click', () => {
+        closePopover(false);
+        drawerCtrl.open(popoverTrigger);
+      });
+
+      /* ------------------------------------------------------------------- */
+      /* 8. Feature Card -> Detail Modal (clip-path: inset + uniform scale)  */
+      /* ------------------------------------------------------------------- */
+      const FEATURE_REPORTS = {
+        waveguide: {
+          kicker: '01 · Acoustic Bench Report',
+          title: 'Point-Source Coaxial Waveguide',
+          summary:
+            'Measured in a full free-field chamber at 2 meters, the continuous exponential aluminum throat aligns high-frequency dispersion seamlessly with the 178 mm woofer directivity index at 1.8 kHz. Off-axis energy rolls off smoothly with zero narrow-band peaks.',
+          metrics: [
+            ['On-Axis Linearity', '±0.8 dB (48–24k Hz)'],
+            ['Directivity Window', '100° H × 90° V (-6 dB)'],
+            ['Coaxial Alignment', '0.00 ms Acoustic Axis'],
+          ],
+          svg: `<svg viewBox="0 0 640 280" fill="none">
+            <rect width="640" height="280" fill="#14171b"/>
+            <g stroke="rgba(243,241,236,0.12)" stroke-width="1">
+              <circle cx="320" cy="140" r="108"/>
+              <circle cx="320" cy="140" r="76"/>
+              <circle cx="320" cy="140" r="46"/>
+              <line x1="90" y1="140" x2="550" y2="140"/>
+              <line x1="320" y1="24" x2="320" y2="256"/>
+            </g>
+            <path d="M 320 140 L 500 56 M 320 140 L 500 224" stroke="#d98d4e" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <circle cx="320" cy="140" r="22" fill="#1e1712" stroke="#d98d4e" stroke-width="2"/>
+            <text x="514" y="62" fill="#f3f1ec" font-family="SF Mono, ui-monospace, monospace" font-size="12">+50° H</text>
+            <text x="514" y="226" fill="#f3f1ec" font-family="SF Mono, ui-monospace, monospace" font-size="12">-50° H</text>
+            <text x="28" y="256" fill="#a6aab2" font-family="SF Mono, ui-monospace, monospace" font-size="12">CONCENTRIC ACOUSTIC AXIS · 1.8 KHZ CROSSOVER</text>
+          </svg>`,
+        },
+        dsp: {
+          kicker: '02 · Signal Processing Report',
+          title: 'FIR Linear-Phase DSP Engine',
+          summary:
+            'Dual-precision 32-bit floating-point filtering linearizes phase shift across the crossover and bass-reflex tuning region while keeping round-trip latency under one millisecond for live vocal and drum overdub monitoring.',
+          metrics: [
+            ['FIR Latency', '0.90 ms @ 96 kHz'],
+            ['Parametric Calibration', '24 Independent Biquads'],
+            ['Converter SNR', '126 dB A-Weighted'],
+          ],
+          svg: `<svg viewBox="0 0 640 280" fill="none">
+            <rect width="640" height="280" fill="#14171b"/>
+            <g stroke="rgba(243,241,236,0.1)" stroke-width="1">
+              <line x1="48" y1="70" x2="592" y2="70"/>
+              <line x1="48" y1="140" x2="592" y2="140"/>
+              <line x1="48" y1="210" x2="592" y2="210"/>
+            </g>
+            <path d="M 48 184 C 130 180, 180 96, 268 124 C 350 150, 440 140, 592 140" stroke="rgba(243,241,236,0.34)" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <line x1="48" y1="140" x2="592" y2="140" stroke="#d98d4e" stroke-width="2.4"/>
+            <text x="48" y="254" fill="#a6aab2" font-family="SF Mono, ui-monospace, monospace" font-size="12">PHASE ERROR &lt; ±4° (120 HZ – 18 KHZ) · ZERO AUDIBLE PRE-RING</text>
+          </svg>`,
+        },
+        chassis: {
+          kicker: '03 · Structural Metallurgy Report',
+          title: 'Die-Cast Aluminum Monocoque',
+          summary:
+            'Laser vibrometry across the outer enclosure shows -42 dB lower stored cabinet energy compared to 19 mm braced MDF at 220 Hz. Thermal coupling between the rear heat-sink fins and Class-D output stage eliminates cooling fan noise permanently.',
+          metrics: [
+            ['Wall Resonance Floor', '> 1,420 Hz'],
+            ['Acoustic Self-Noise', '< 14 dBA @ 10 cm'],
+            ['Thermal Drift (8 hr)', '< 0.12 dB SPL'],
+          ],
+          svg: `<svg viewBox="0 0 640 280" fill="none">
+            <rect width="640" height="280" fill="#14171b"/>
+            <rect x="130" y="34" width="380" height="196" rx="16" stroke="rgba(243,241,236,0.38)" stroke-width="2.2"/>
+            <rect x="148" y="52" width="344" height="160" rx="8" stroke="rgba(243,241,236,0.14)" stroke-width="1"/>
+            <line x1="256" y1="52" x2="274" y2="212" stroke="#d98d4e" stroke-width="1.8"/>
+            <line x1="378" y1="52" x2="364" y2="212" stroke="#d98d4e" stroke-width="1.8"/>
+            <rect x="424" y="66" width="54" height="132" rx="4" fill="rgba(217,141,78,0.12)" stroke="#d98d4e" stroke-width="1"/>
+            <text x="48" y="256" fill="#a6aab2" font-family="SF Mono, ui-monospace, monospace" font-size="12">A356 RECYCLED ALUMINUM · 8 MM VARIABLE WALLS · PASSIVE CONVECTION</text>
+          </svg>`,
+        },
+      };
+
+      const detailRoot = document.getElementById('feature-detail-modal');
+      const detailSurface = document.getElementById('detail-modal-surface');
+      const detailKicker = document.getElementById('detail-modal-kicker');
+      const detailTitle = document.getElementById('detail-modal-title');
+      const detailSummary = document.getElementById('detail-modal-summary');
+      const detailDiagram = document.getElementById('detail-modal-diagram');
+      const detailMetrics = document.getElementById('detail-modal-metrics');
+      let activeClipAnim = null;
+
+      function cancelClipAnim() {
+        if (activeClipAnim) {
+          activeClipAnim.cancel();
+          activeClipAnim = null;
+        }
+      }
+
+      const detailModalCtrl = createModalOverlay(detailRoot, detailSurface, {
+        onBeforeOpen: (triggerEl, featureKey) => {
+          cancelClipAnim();
+          const report = FEATURE_REPORTS[featureKey] || FEATURE_REPORTS.waveguide;
+          detailKicker.textContent = report.kicker;
+          detailTitle.textContent = report.title;
+          detailSummary.textContent = report.summary;
+          detailDiagram.innerHTML = report.svg;
+          detailMetrics.innerHTML = report.metrics
+            .map(([k, v]) => `<div class="detail-modal-metric"><dt>${k}</dt><dd>${v}</dd></div>`)
+            .join('');
+
+          if (reducedQuery.matches || !triggerEl) return;
+
+          // Recipe #1: Cross-aspect card -> detail morph via clip-path: inset() + uniform micro-scale
+          const fromRect = triggerEl.getBoundingClientRect();
+          const toRect = detailSurface.getBoundingClientRect();
+          const top = Math.max(0, fromRect.top - toRect.top);
+          const right = Math.max(0, toRect.right - fromRect.right);
+          const bottom = Math.max(0, toRect.bottom - fromRect.bottom);
+          const left = Math.max(0, fromRect.left - toRect.left);
+
+          activeClipAnim = detailSurface.animate(
+            [
+              {
+                clipPath: `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round 8px)`,
+                transform: 'scale(0.985)',
+                opacity: 0.72,
+              },
+              {
+                clipPath: 'inset(0px 0px 0px 0px round 12px)',
+                transform: 'scale(1)',
+                opacity: 1,
+              },
+            ],
+            {
+              duration: 280,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'none',
+            }
+          );
+          activeClipAnim.onfinish = () => { activeClipAnim = null; };
+          activeClipAnim.oncancel = () => { activeClipAnim = null; };
+        },
+        onBeforeClose: () => {
+          cancelClipAnim();
+        },
+      });
+
+      document.querySelectorAll('.feature-card[data-feature]').forEach((card) => {
+        card.addEventListener('click', () => {
+          closePopover(false);
+          detailModalCtrl.toggle(card, card.dataset.feature);
+        });
+      });
+
+      document.getElementById('detail-open-config').addEventListener('click', () => {
+        detailModalCtrl.close();
+        requestAnimationFrame(() => drawerCtrl.open(document.getElementById('open-drawer-nav')));
+      });
+    })();
+  </script>
+</body>
+</html>

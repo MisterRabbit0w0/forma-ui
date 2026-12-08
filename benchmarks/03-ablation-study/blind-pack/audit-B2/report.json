@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-08T08:42:50.881Z",
+  "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "outDir": "benchmarks/03-ablation-study/blind-pack/audit-B2",
+  "sheetPath": null,
+  "totals": {
+    "captures": 2,
+    "criticalIssues": 0,
+    "lintWarnings": 0,
+    "passed": true
+  },
+  "results": [
+    {
+      "target": "B2",
+      "url": "http://127.0.0.1:53063/benchmarks/03-ablation-study/blind-pack/B2.html",
+      "state": null,
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "dpr": 2,
+        "isMobile": false
+      },
+      "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-B2/b2--desktop.png",
+      "screenshots": [
+        {
+          "label": "B2 (desktop)",
+          "path": "benchmarks/03-ablation-study/blind-pack/audit-B2/b2--desktop.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": {
+        "horizontalOverflow": {
+          "hasOverflow": false,
+          "overflowPx": 0,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "offenders": []
+        },
+        "clippedControls": [],
+        "overlappingPairs": [],
+        "occludedTargets": [],
+        "smallTouchTargets": []
+      },
+      "contrast": {
+        "failures": [],
+        "microFonts": [],
+        "tightLineHeights": [],
+        "overlongParagraphs": []
+      },
+      "lint": {
+        "findings": [],
+        "bodyBoldRatio": 0.046
+      },
+      "stressFindings": {
+        "mutatedElements": 24,
+        "horizontalOverflow": false,
+        "overflowPx": 0,
+        "clippedText": [],
+        "overlaps": [],
+        "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-B2/b2--desktop--stress.png"
+      },
+      "summary": {
+        "passed": true,
+        "criticalCount": 0,
+        "lintCount": 0
+      }
+    },
+    {
+      "target": "B2",
+      "url": "http://127.0.0.1:53063/benchmarks/03-ablation-study/blind-pack/B2.html",
+      "state": null,
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "isMobile": true
+      },
+      "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-B2/b2--mobile.png",
+      "screenshots": [
+        {
+          "label": "B2 (mobile)",
+          "path": "benchmarks/03-ablation-study/blind-pack/audit-B2/b2--mobile.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": {
+        "horizontalOverflow": {
+          "hasOverflow": false,
+          "overflowPx": 0,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "offenders": []
+        },
+        "clippedControls": [],
+        "overlappingPairs": [],
+        "occludedTargets": [],
+        "smallTouchTargets": []
+      },
+      "contrast": {
+        "failures": [],
+        "microFonts": [],
+        "tightLineHeights": [],
+        "overlongParagraphs": []
+      },
+      "lint": {
+        "findings": [],
+        "bodyBoldRatio": 0.035
+      },
+      "stressFindings": {
+        "mutatedElements": 24,
+        "horizontalOverflow": false,
+        "overflowPx": 0,
+        "clippedText": [],
+        "overlaps": [],
+        "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-B2/b2--mobile--stress.png"
+      },
+      "summary": {
+        "passed": true,
+        "criticalCount": 0,
+        "lintCount": 0
+      }
+    }
+  ]
+}

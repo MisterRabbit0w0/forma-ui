@@ -1,0 +1,345 @@
+{
+  "tasks": {
+    "task-a": {
+      "title": "Veloce Chronom\u00e9trie \u2014 Caliber V-09 Launch Landing Page",
+      "candidates": [
+        "A1",
+        "A2"
+      ],
+      "stitched": {
+        "desktop": "stitched/task-a-desktop.png",
+        "mobile": "stitched/task-a-mobile.png"
+      }
+    },
+    "task-b": {
+      "title": "Strata Cloud \u2014 Billing & API Operations Console",
+      "candidates": [
+        "B1",
+        "B2"
+      ],
+      "stitched": {
+        "desktop": "stitched/task-b-desktop.png",
+        "mobile": "stitched/task-b-mobile.png"
+      }
+    }
+  },
+  "candidates": {
+    "A1": {
+      "candidateId": "A1",
+      "file": "A1.html",
+      "lines": 2854,
+      "bytes": 97537,
+      "overallPassed": true,
+      "totalCriticalIssues": 0,
+      "totalLintWarnings": 0,
+      "desktop": {
+        "passed": true,
+        "criticalCount": 0,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 0,
+        "overlappingPairs": 0,
+        "occludedTargets": 0,
+        "smallTouchTargets": 0,
+        "contrastFailures": 0,
+        "microFonts": 0,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 0,
+        "lintRules": [],
+        "bodyBoldRatio": 0,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 0,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-A1/a1--desktop.png",
+        "stressScreenshot": "audit-A1/a1--desktop--stress.png"
+      },
+      "mobile": {
+        "passed": true,
+        "criticalCount": 0,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 0,
+        "overlappingPairs": 0,
+        "occludedTargets": 0,
+        "smallTouchTargets": 0,
+        "contrastFailures": 0,
+        "microFonts": 0,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 0,
+        "lintRules": [],
+        "bodyBoldRatio": 0,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 0,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-A1/a1--mobile.png",
+        "stressScreenshot": "audit-A1/a1--mobile--stress.png"
+      },
+      "fullDesktopScreenshot": "full-A1/a1--desktop.png",
+      "motionStatic": {
+        "staticErrors": 0,
+        "staticWarnings": 0,
+        "reducedMotionPresent": true,
+        "rulesTriggered": [],
+        "findingCount": 0
+      }
+    },
+    "A2": {
+      "candidateId": "A2",
+      "file": "A2.html",
+      "lines": 2982,
+      "bytes": 110419,
+      "overallPassed": false,
+      "totalCriticalIssues": 50,
+      "totalLintWarnings": 2,
+      "desktop": {
+        "passed": false,
+        "criticalCount": 25,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 0,
+        "overlappingPairs": 0,
+        "occludedTargets": 0,
+        "smallTouchTargets": 0,
+        "contrastFailures": 25,
+        "microFonts": 20,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 1,
+        "lintRules": [
+          "nested-card-in-card"
+        ],
+        "bodyBoldRatio": 0,
+        "stressProbe": {
+          "horizontalOverflow": true,
+          "overflowPx": 1098,
+          "clippedTextCount": 4,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-A2/a2--desktop.png",
+        "stressScreenshot": "audit-A2/a2--desktop--stress.png"
+      },
+      "mobile": {
+        "passed": false,
+        "criticalCount": 25,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 0,
+        "overlappingPairs": 0,
+        "occludedTargets": 0,
+        "smallTouchTargets": 20,
+        "contrastFailures": 25,
+        "microFonts": 20,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 1,
+        "lintRules": [
+          "nested-card-in-card"
+        ],
+        "bodyBoldRatio": 0,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 0,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-A2/a2--mobile.png",
+        "stressScreenshot": "audit-A2/a2--mobile--stress.png"
+      },
+      "fullDesktopScreenshot": "full-A2/a2--desktop.png",
+      "motionStatic": {
+        "staticErrors": 8,
+        "staticWarnings": 0,
+        "reducedMotionPresent": true,
+        "rulesTriggered": [
+          "transition-all"
+        ],
+        "findingCount": 8
+      }
+    },
+    "B1": {
+      "candidateId": "B1",
+      "file": "B1.html",
+      "lines": 3413,
+      "bytes": 120298,
+      "overallPassed": false,
+      "totalCriticalIssues": 45,
+      "totalLintWarnings": 6,
+      "desktop": {
+        "passed": false,
+        "criticalCount": 26,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 20,
+        "overlappingPairs": 0,
+        "occludedTargets": 10,
+        "smallTouchTargets": 0,
+        "contrastFailures": 16,
+        "microFonts": 20,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 3,
+        "lintRules": [
+          "nested-card-in-card",
+          "fragmented-first-viewport-cards",
+          "repeated-status-pills"
+        ],
+        "bodyBoldRatio": 0.287,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 5,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-B1/b1--desktop.png",
+        "stressScreenshot": "audit-B1/b1--desktop--stress.png"
+      },
+      "mobile": {
+        "passed": false,
+        "criticalCount": 19,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 20,
+        "overlappingPairs": 1,
+        "occludedTargets": 0,
+        "smallTouchTargets": 20,
+        "contrastFailures": 18,
+        "microFonts": 20,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 3,
+        "lintRules": [
+          "nested-card-in-card",
+          "fragmented-first-viewport-cards",
+          "repeated-status-pills"
+        ],
+        "bodyBoldRatio": 0.286,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 5,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-B1/b1--mobile.png",
+        "stressScreenshot": "audit-B1/b1--mobile--stress.png"
+      },
+      "fullDesktopScreenshot": "full-B1/b1--desktop.png",
+      "motionStatic": {
+        "staticErrors": 6,
+        "staticWarnings": 0,
+        "reducedMotionPresent": false,
+        "rulesTriggered": [
+          "missing-reduced-motion",
+          "transition-all"
+        ],
+        "findingCount": 6
+      }
+    },
+    "B2": {
+      "candidateId": "B2",
+      "file": "B2.html",
+      "lines": 3633,
+      "bytes": 114733,
+      "overallPassed": true,
+      "totalCriticalIssues": 0,
+      "totalLintWarnings": 0,
+      "desktop": {
+        "passed": true,
+        "criticalCount": 0,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 0,
+        "overlappingPairs": 0,
+        "occludedTargets": 0,
+        "smallTouchTargets": 0,
+        "contrastFailures": 0,
+        "microFonts": 0,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 0,
+        "lintRules": [],
+        "bodyBoldRatio": 0.046,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 0,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-B2/b2--desktop.png",
+        "stressScreenshot": "audit-B2/b2--desktop--stress.png"
+      },
+      "mobile": {
+        "passed": true,
+        "criticalCount": 0,
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "failedRequests": 0,
+        "brokenImages": 0,
+        "emptyCanvases": 0,
+        "horizontalOverflowPx": 0,
+        "clippedControls": 0,
+        "overlappingPairs": 0,
+        "occludedTargets": 0,
+        "smallTouchTargets": 0,
+        "contrastFailures": 0,
+        "microFonts": 0,
+        "tightLineHeights": 0,
+        "overlongParagraphs": 0,
+        "lintCount": 0,
+        "lintRules": [],
+        "bodyBoldRatio": 0.035,
+        "stressProbe": {
+          "horizontalOverflow": false,
+          "overflowPx": 0,
+          "clippedTextCount": 0,
+          "overlapCount": 0
+        },
+        "screenshot": "audit-B2/b2--mobile.png",
+        "stressScreenshot": "audit-B2/b2--mobile--stress.png"
+      },
+      "fullDesktopScreenshot": "full-B2/b2--desktop.png",
+      "motionStatic": {
+        "staticErrors": 0,
+        "staticWarnings": 0,
+        "reducedMotionPresent": true,
+        "rulesTriggered": [],
+        "findingCount": 0
+      }
+    }
+  }
+}

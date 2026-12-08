@@ -1,0 +1,1012 @@
+{
+  "generatedAt": "2026-12-08T08:42:44.911Z",
+  "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "outDir": "benchmarks/03-ablation-study/blind-pack/audit-A2",
+  "sheetPath": null,
+  "totals": {
+    "captures": 2,
+    "criticalIssues": 50,
+    "lintWarnings": 2,
+    "passed": false
+  },
+  "results": [
+    {
+      "target": "A2",
+      "url": "http://127.0.0.1:53034/benchmarks/03-ablation-study/blind-pack/A2.html",
+      "state": null,
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "dpr": 2,
+        "isMobile": false
+      },
+      "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-A2/a2--desktop.png",
+      "screenshots": [
+        {
+          "label": "A2 (desktop)",
+          "path": "benchmarks/03-ablation-study/blind-pack/audit-A2/a2--desktop.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": {
+        "horizontalOverflow": {
+          "hasOverflow": false,
+          "overflowPx": 0,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "offenders": []
+        },
+        "clippedControls": [],
+        "overlappingPairs": [],
+        "occludedTargets": [],
+        "smallTouchTargets": []
+      },
+      "contrast": {
+        "failures": [
+          {
+            "selector": "#modeBlueprint",
+            "text": "Blueprint X-Ray",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "#activeLayerStatus",
+            "text": "VIEWING: FULL CALIBER V-09 ASSEMBLY",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "#caliberViewport > div.viewport-footer:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Ø 32.40 MM · HEIGHT 6.85 MM · 386 COMPONENTS",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(1) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Material",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(2) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Hand Finishing",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(3) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Tolerance",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(4) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Jeweling",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > div.callout-list-label",
+            "text": "Select Mechanical Assembly",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn.active:nth-of-type(1) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-RT",
+            "ratio": 3.14,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(40,38,36)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(2) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-CW",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(3) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-ES",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(4) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-TB",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(5) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-BR",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(1) > span.ledger-key:nth-of-type(1)",
+            "text": "Caliber Reference",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(2) > span.ledger-key:nth-of-type(1)",
+            "text": "Movement Dimensions",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(3) > span.ledger-key:nth-of-type(1)",
+            "text": "Oscillation Frequency",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(4) > span.ledger-key:nth-of-type(1)",
+            "text": "Power Reserve",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(5) > span.ledger-key:nth-of-type(1)",
+            "text": "Components & Jewels",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(6) > span.ledger-key:nth-of-type(1)",
+            "text": "Regulating Organ",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(1) > span.ledger-key:nth-of-type(1)",
+            "text": "Time Indication",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(2) > span.ledger-key:nth-of-type(1)",
+            "text": "Chronograph Mechanism",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(3) > span.ledger-key:nth-of-type(1)",
+            "text": "Split-Seconds Isolation",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(4) > span.ledger-key:nth-of-type(1)",
+            "text": "Minute Counter",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(5) > span.ledger-key:nth-of-type(1)",
+            "text": "Actuation Layout",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(6) > span.ledger-key:nth-of-type(1)",
+            "text": "Rate Precision",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          }
+        ],
+        "microFonts": [
+          {
+            "selector": "div.container.header-inner:nth-of-type(1) > a.brand > span.brand-text:nth-of-type(2) > span.brand-origin:nth-of-type(2)",
+            "fontSize": 10,
+            "text": "Genève · Atelier Indépendant"
+          },
+          {
+            "selector": "header.site-header > div.container.header-inner:nth-of-type(1) > div.header-actions > span.edition-pill",
+            "fontSize": 11,
+            "text": "Edition of 88 Pieces"
+          },
+          {
+            "selector": "header.site-header > div.container.header-inner:nth-of-type(1) > div.header-actions > a.btn.btn-primary",
+            "fontSize": 11,
+            "text": "Inquire"
+          },
+          {
+            "selector": "#caliber-v09 > div.container.hero-grid > div.hero-copy:nth-of-type(1) > span.eyebrow",
+            "fontSize": 11,
+            "text": "Geneva Launch · Limited to 88 Numbered Pieces"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(1) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "Numbered Pieces"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(2) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "36,000 vph"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(3) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "Twin-Barrel Reserve"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(4) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "Case Diameter"
+          },
+          {
+            "selector": "div.container.hero-grid > div.watch-stage:nth-of-type(2) > div.stage-topbar:nth-of-type(1) > span:nth-of-type(1)",
+            "fontSize": 11,
+            "text": "REF. VC-09-TI · NO. 01/88"
+          },
+          {
+            "selector": "div.container.hero-grid > div.watch-stage:nth-of-type(2) > div.stage-topbar:nth-of-type(1) > span.stage-live-badge:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "LIVE RATTRAPANTE"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(1)",
+            "fontSize": 6.5,
+            "text": "05"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(2)",
+            "fontSize": 6.5,
+            "text": "10"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(3)",
+            "fontSize": 6.5,
+            "text": "20"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(4)",
+            "fontSize": 6.5,
+            "text": "25"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(5)",
+            "fontSize": 6.5,
+            "text": "35"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(6)",
+            "fontSize": 6.5,
+            "text": "40"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(7)",
+            "fontSize": 6.5,
+            "text": "50"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(8)",
+            "fontSize": 6.5,
+            "text": "55"
+          },
+          {
+            "selector": "div.watch-stage:nth-of-type(2) > div.watch-svg-wrap:nth-of-type(2) > svg > text:nth-of-type(1)",
+            "fontSize": 7,
+            "text": "60"
+          },
+          {
+            "selector": "div.watch-stage:nth-of-type(2) > div.watch-svg-wrap:nth-of-type(2) > svg > text:nth-of-type(2)",
+            "fontSize": 7,
+            "text": "30"
+          }
+        ],
+        "tightLineHeights": [],
+        "overlongParagraphs": []
+      },
+      "lint": {
+        "findings": [
+          {
+            "rule": "nested-card-in-card",
+            "severity": "warn",
+            "count": 3,
+            "message": "Detected 3 bordered/elevated card(s) nested inside another card (depth >= 2).",
+            "samples": [
+              {
+                "selector": "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(1) > span.metal-card",
+                "depth": 2,
+                "chain": [
+                  "#allocation > div.container > div.allocation-grid:nth-of-type(2) > div.form-card:nth-of-type(2)",
+                  "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(1) > span.metal-card"
+                ]
+              },
+              {
+                "selector": "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(2) > span.metal-card",
+                "depth": 2,
+                "chain": [
+                  "#allocation > div.container > div.allocation-grid:nth-of-type(2) > div.form-card:nth-of-type(2)",
+                  "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(2) > span.metal-card"
+                ]
+              },
+              {
+                "selector": "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(3) > span.metal-card",
+                "depth": 2,
+                "chain": [
+                  "#allocation > div.container > div.allocation-grid:nth-of-type(2) > div.form-card:nth-of-type(2)",
+                  "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(3) > span.metal-card"
+                ]
+              }
+            ]
+          }
+        ],
+        "bodyBoldRatio": 0
+      },
+      "stressFindings": {
+        "mutatedElements": 24,
+        "horizontalOverflow": true,
+        "overflowPx": 1098,
+        "clippedText": [
+          {
+            "tag": "h1",
+            "id": "",
+            "clientWidth": 601,
+            "scrollWidth": 1560
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 358,
+            "scrollWidth": 475
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 358,
+            "scrollWidth": 475
+          },
+          {
+            "tag": "h3",
+            "id": "",
+            "clientWidth": 358,
+            "scrollWidth": 475
+          }
+        ],
+        "overlaps": [],
+        "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-A2/a2--desktop--stress.png"
+      },
+      "summary": {
+        "passed": false,
+        "criticalCount": 25,
+        "lintCount": 1
+      }
+    },
+    {
+      "target": "A2",
+      "url": "http://127.0.0.1:53034/benchmarks/03-ablation-study/blind-pack/A2.html",
+      "state": null,
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "isMobile": true
+      },
+      "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-A2/a2--mobile.png",
+      "screenshots": [
+        {
+          "label": "A2 (mobile)",
+          "path": "benchmarks/03-ablation-study/blind-pack/audit-A2/a2--mobile.png"
+        }
+      ],
+      "steps": [],
+      "framesSheet": null,
+      "marks": null,
+      "warnings": [],
+      "issues": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "brokenImages": [],
+        "emptyCanvases": []
+      },
+      "geometry": {
+        "horizontalOverflow": {
+          "hasOverflow": false,
+          "overflowPx": 0,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "offenders": []
+        },
+        "clippedControls": [],
+        "overlappingPairs": [],
+        "occludedTargets": [],
+        "smallTouchTargets": [
+          {
+            "selector": "body > header.site-header > div.container.header-inner:nth-of-type(1) > a.brand",
+            "text": "VELOCE CHRONOMÉTRIE\nGENÈVE · ATELIER INDÉPENDANT",
+            "width": 284,
+            "height": 34
+          },
+          {
+            "selector": "#btnChronoStart",
+            "text": "STOP",
+            "width": 100,
+            "height": 33
+          },
+          {
+            "selector": "#btnChronoSplit",
+            "text": "SPLIT LAP",
+            "width": 100,
+            "height": 33
+          },
+          {
+            "selector": "#btnChronoReset",
+            "text": "RESET",
+            "width": 100,
+            "height": 33
+          },
+          {
+            "selector": "div.container > div.arch-controls:nth-of-type(2) > div.layer-tabs:nth-of-type(1) > button.layer-tab:nth-of-type(1)",
+            "text": "FULL CALIBER",
+            "width": 171,
+            "height": 31
+          },
+          {
+            "selector": "div.container > div.arch-controls:nth-of-type(2) > div.layer-tabs:nth-of-type(1) > button.layer-tab:nth-of-type(2)",
+            "text": "RATTRAPANTE",
+            "width": 171,
+            "height": 31
+          },
+          {
+            "selector": "div.container > div.arch-controls:nth-of-type(2) > div.layer-tabs:nth-of-type(1) > button.layer-tab:nth-of-type(3)",
+            "text": "5 HZ ESCAPEMENT",
+            "width": 171,
+            "height": 31
+          },
+          {
+            "selector": "div.container > div.arch-controls:nth-of-type(2) > div.layer-tabs:nth-of-type(1) > button.layer-tab:nth-of-type(4)",
+            "text": "TWIN-BARREL TRAIN",
+            "width": 171,
+            "height": 31
+          },
+          {
+            "selector": "#modeAtelier",
+            "text": "ATELIER FINISH",
+            "width": 136,
+            "height": 27
+          },
+          {
+            "selector": "#modeBlueprint",
+            "text": "BLUEPRINT X-RAY",
+            "width": 144,
+            "height": 27
+          },
+          {
+            "selector": "#caliberViewport > div.caliber-diagram-wrap:nth-of-type(1) > button.hotspot-btn.active:nth-of-type(1)",
+            "text": "1",
+            "width": 34,
+            "height": 34
+          },
+          {
+            "selector": "#caliberViewport > div.caliber-diagram-wrap:nth-of-type(1) > button.hotspot-btn:nth-of-type(2)",
+            "text": "2",
+            "width": 30,
+            "height": 30
+          },
+          {
+            "selector": "#caliberViewport > div.caliber-diagram-wrap:nth-of-type(1) > button.hotspot-btn:nth-of-type(3)",
+            "text": "3",
+            "width": 30,
+            "height": 30
+          },
+          {
+            "selector": "#caliberViewport > div.caliber-diagram-wrap:nth-of-type(1) > button.hotspot-btn:nth-of-type(4)",
+            "text": "4",
+            "width": 30,
+            "height": 30
+          },
+          {
+            "selector": "#caliberViewport > div.caliber-diagram-wrap:nth-of-type(1) > button.hotspot-btn:nth-of-type(5)",
+            "text": "5",
+            "width": 30,
+            "height": 30
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn.active:nth-of-type(1)",
+            "text": "01\nRattrapante Ruby Isolator & Pincers\nV09-RT",
+            "width": 312,
+            "height": 38
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(2)",
+            "text": "02\nDual Column-Wheel Control\nV09-CW",
+            "width": 312,
+            "height": 38
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(3)",
+            "text": "03\n5 Hz Free-Sprung Titanium Balance\nV09-ES",
+            "width": 312,
+            "height": 38
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(4)",
+            "text": "04\nTwin Series-Coupled Barrels\nV09-TB",
+            "width": 312,
+            "height": 38
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(5)",
+            "text": "05\nGerman Silver Bridges & Chatons\nV09-BR",
+            "width": 312,
+            "height": 38
+          }
+        ]
+      },
+      "contrast": {
+        "failures": [
+          {
+            "selector": "#modeBlueprint",
+            "text": "Blueprint X-Ray",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "#activeLayerStatus",
+            "text": "VIEWING: FULL CALIBER V-09 ASSEMBLY",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "#caliberViewport > div.viewport-footer:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Ø 32.40 MM · HEIGHT 6.85 MM · 386 COMPONENTS",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(1) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Material",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(2) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Hand Finishing",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(3) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Tolerance",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div:nth-of-type(1) > div.callout-specs:nth-of-type(2) > div.callout-spec-box:nth-of-type(4) > div.callout-spec-label:nth-of-type(1)",
+            "text": "Jeweling",
+            "ratio": 3.64,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(23,26,32)"
+          },
+          {
+            "selector": "div.arch-workspace:nth-of-type(3) > aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > div.callout-list-label",
+            "text": "Select Mechanical Assembly",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 10,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn.active:nth-of-type(1) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-RT",
+            "ratio": 3.14,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(40,38,36)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(2) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-CW",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(3) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-ES",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(4) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-TB",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "aside.caliber-inspector > div.callout-selector-list:nth-of-type(2) > button.callout-item-btn:nth-of-type(5) > span.callout-item-code:nth-of-type(2)",
+            "text": "V09-BR",
+            "ratio": 3.76,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(21,23,27)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(1) > span.ledger-key:nth-of-type(1)",
+            "text": "Caliber Reference",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(2) > span.ledger-key:nth-of-type(1)",
+            "text": "Movement Dimensions",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(3) > span.ledger-key:nth-of-type(1)",
+            "text": "Oscillation Frequency",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(4) > span.ledger-key:nth-of-type(1)",
+            "text": "Power Reserve",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(5) > span.ledger-key:nth-of-type(1)",
+            "text": "Components & Jewels",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(1) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(6) > span.ledger-key:nth-of-type(1)",
+            "text": "Regulating Organ",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(1) > span.ledger-key:nth-of-type(1)",
+            "text": "Time Indication",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(2) > span.ledger-key:nth-of-type(1)",
+            "text": "Chronograph Mechanism",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(3) > span.ledger-key:nth-of-type(1)",
+            "text": "Split-Seconds Isolation",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(4) > span.ledger-key:nth-of-type(1)",
+            "text": "Minute Counter",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(5) > span.ledger-key:nth-of-type(1)",
+            "text": "Actuation Layout",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          },
+          {
+            "selector": "article.ledger-group:nth-of-type(2) > div.ledger-rows:nth-of-type(2) > div.ledger-row:nth-of-type(6) > span.ledger-key:nth-of-type(1)",
+            "text": "Rate Precision",
+            "ratio": 3.88,
+            "required": 4.5,
+            "fontSize": 11,
+            "fg": "rgb(118,114,106)",
+            "bg": "rgb(17,19,23)"
+          }
+        ],
+        "microFonts": [
+          {
+            "selector": "div.container.header-inner:nth-of-type(1) > a.brand > span.brand-text:nth-of-type(2) > span.brand-origin:nth-of-type(2)",
+            "fontSize": 10,
+            "text": "Genève · Atelier Indépendant"
+          },
+          {
+            "selector": "#caliber-v09 > div.container.hero-grid > div.hero-copy:nth-of-type(1) > span.eyebrow",
+            "fontSize": 11,
+            "text": "Geneva Launch · Limited to 88 Numbered Pieces"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(1) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "Numbered Pieces"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(2) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "36,000 vph"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(3) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "Twin-Barrel Reserve"
+          },
+          {
+            "selector": "div.hero-copy:nth-of-type(1) > div.hero-metrics:nth-of-type(2) > div.metric-cell:nth-of-type(4) > span.metric-label:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "Case Diameter"
+          },
+          {
+            "selector": "div.container.hero-grid > div.watch-stage:nth-of-type(2) > div.stage-topbar:nth-of-type(1) > span:nth-of-type(1)",
+            "fontSize": 11,
+            "text": "REF. VC-09-TI · NO. 01/88"
+          },
+          {
+            "selector": "div.container.hero-grid > div.watch-stage:nth-of-type(2) > div.stage-topbar:nth-of-type(1) > span.stage-live-badge:nth-of-type(2)",
+            "fontSize": 11,
+            "text": "LIVE RATTRAPANTE"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(1)",
+            "fontSize": 6.5,
+            "text": "05"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(2)",
+            "fontSize": 6.5,
+            "text": "10"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(3)",
+            "fontSize": 6.5,
+            "text": "20"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(4)",
+            "fontSize": 6.5,
+            "text": "25"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(5)",
+            "fontSize": 6.5,
+            "text": "35"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(6)",
+            "fontSize": 6.5,
+            "text": "40"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(7)",
+            "fontSize": 6.5,
+            "text": "50"
+          },
+          {
+            "selector": "#dialTicks > text:nth-of-type(8)",
+            "fontSize": 6.5,
+            "text": "55"
+          },
+          {
+            "selector": "div.watch-stage:nth-of-type(2) > div.watch-svg-wrap:nth-of-type(2) > svg > text:nth-of-type(1)",
+            "fontSize": 7,
+            "text": "60"
+          },
+          {
+            "selector": "div.watch-stage:nth-of-type(2) > div.watch-svg-wrap:nth-of-type(2) > svg > text:nth-of-type(2)",
+            "fontSize": 7,
+            "text": "30"
+          },
+          {
+            "selector": "div.watch-stage:nth-of-type(2) > div.watch-svg-wrap:nth-of-type(2) > svg > text:nth-of-type(3)",
+            "fontSize": 7,
+            "text": "30"
+          },
+          {
+            "selector": "div.watch-stage:nth-of-type(2) > div.watch-svg-wrap:nth-of-type(2) > svg > text:nth-of-type(4)",
+            "fontSize": 7,
+            "text": "15"
+          }
+        ],
+        "tightLineHeights": [],
+        "overlongParagraphs": []
+      },
+      "lint": {
+        "findings": [
+          {
+            "rule": "nested-card-in-card",
+            "severity": "warn",
+            "count": 3,
+            "message": "Detected 3 bordered/elevated card(s) nested inside another card (depth >= 2).",
+            "samples": [
+              {
+                "selector": "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(1) > span.metal-card",
+                "depth": 2,
+                "chain": [
+                  "#allocation > div.container > div.allocation-grid:nth-of-type(2) > div.form-card:nth-of-type(2)",
+                  "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(1) > span.metal-card"
+                ]
+              },
+              {
+                "selector": "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(2) > span.metal-card",
+                "depth": 2,
+                "chain": [
+                  "#allocation > div.container > div.allocation-grid:nth-of-type(2) > div.form-card:nth-of-type(2)",
+                  "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(2) > span.metal-card"
+                ]
+              },
+              {
+                "selector": "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(3) > span.metal-card",
+                "depth": 2,
+                "chain": [
+                  "#allocation > div.container > div.allocation-grid:nth-of-type(2) > div.form-card:nth-of-type(2)",
+                  "div.field.full:nth-of-type(5) > div.metal-options > label.metal-option:nth-of-type(3) > span.metal-card"
+                ]
+              }
+            ]
+          }
+        ],
+        "bodyBoldRatio": 0
+      },
+      "stressFindings": {
+        "mutatedElements": 24,
+        "horizontalOverflow": false,
+        "overflowPx": 0,
+        "clippedText": [],
+        "overlaps": [],
+        "screenshot": "benchmarks/03-ablation-study/blind-pack/audit-A2/a2--mobile--stress.png"
+      },
+      "summary": {
+        "passed": false,
+        "criticalCount": 25,
+        "lintCount": 1
+      }
+    }
+  ]
+}

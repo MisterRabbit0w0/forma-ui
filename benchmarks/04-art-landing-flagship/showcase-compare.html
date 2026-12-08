@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forma Art Landing v2.0 — Dual-Plane Flagship Showcase — Forma UI Compare Workbench</title>
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface-muted: #eceae3;
+      --ink: #161618;
+      --ink-muted: #57585f;
+      --border: #d8d5cc;
+      --border-strong: #b8b4a8;
+      --accent: #161618;
+      --accent-ink: #ffffff;
+      --warn-bg: #fff3ec;
+      --warn-border: #c2410c;
+      --warn-ink: #9a3412;
+      --ok-ink: #166534;
+      --stage-bg: #e7e5de;
+      --bezel: #222328;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111215;
+      --surface: #181a1f;
+      --surface-muted: #20232a;
+      --ink: #f2f2ef;
+      --ink-muted: #9fa4b0;
+      --border: #2b2f38;
+      --border-strong: #434957;
+      --accent: #f2f2ef;
+      --accent-ink: #111215;
+      --warn-bg: #2c160e;
+      --warn-border: #ea580c;
+      --warn-ink: #fdba74;
+      --ok-ink: #86efac;
+      --stage-bg: #0c0d10;
+      --bezel: #30343e;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      max-width: 560px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .brief-line {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      max-width: 68ch;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-muted);
+    }
+
+    .seg-btn {
+      border: 0;
+      border-right: 1px solid var(--border);
+      padding: 0 12px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .seg-btn:last-child {
+      border-right: 0;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .tool-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    .tool-btn.warn-btn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .jump-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .jump-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .jump-tab {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 5px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .jump-tab[aria-current="true"] {
+      border-color: var(--ink);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .key-hint {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .workspace {
+      padding: 20px;
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .compare-grid.single-mode {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cand-col {
+      background: transparent;
+      border-top: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cand-col.is-active {
+      border-top-color: var(--ink);
+    }
+
+    .cand-head {
+      padding: 14px 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cand-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cand-id-name {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cand-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .cand-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .baseline-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .cand-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .select-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .select-btn:hover {
+      opacity: 0.9;
+    }
+
+    .inspect-btn {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .cand-meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .axes-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .axis-item {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .axis-key {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .axis-val {
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-wrap {
+      background: var(--stage-bg);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: hidden;
+      min-height: 260px;
+    }
+
+    .viewport-shell {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .viewport-shell.mobile-frame {
+      border: 8px solid var(--bezel);
+      border-radius: 26px;
+    }
+
+    .viewport-scaler {
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .viewport-scaler iframe {
+      display: block;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .viewport-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .cand-foot {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Single Inspector Actual Size mode */
+    .single-stage-scroll {
+      background: var(--stage-bg);
+      padding: 20px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Drawer for 4-Axis Divergence Matrix */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 13, 16, 0.45);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop[data-open="true"] {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: min(760px, 100vw);
+      max-width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .gate-banner {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: var(--surface-muted);
+    }
+
+    .gate-banner.has-overlap {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .gate-banner.is-pass {
+      color: var(--ok-ink);
+    }
+
+    .matrix-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.matrix th, table.matrix td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.matrix th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    table.matrix tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.overlap-cell {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
+    /* Handoff Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 13, 16, 0.5);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop[data-open="true"] {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(580px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .handoff-text {
+      width: 100%;
+      min-height: 150px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast[data-visible="true"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 12px 14px;
+      }
+      .jump-bar {
+        padding: 10px 14px;
+      }
+      .workspace {
+        padding: 12px;
+      }
+      .seg-btn, .tool-btn, .jump-tab, .select-btn, .inspect-btn {
+        min-height: 40px;
+      }
+      .key-hint {
+        display: none;
+      }
+      .axes-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-row">
+        <span class="eyebrow">Forma UI · Compare</span>
+        <h1 id="wb-title"></h1>
+      </div>
+      <p class="brief-line" id="wb-brief"></p>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Workbench controls">
+      <div class="seg-group" role="group" aria-label="View mode">
+        <button type="button" class="seg-btn" id="btn-mode-compare" aria-pressed="true">Compare Grid</button>
+        <button type="button" class="seg-btn" id="btn-mode-single" aria-pressed="false">Single Inspector</button>
+      </div>
+
+      <div class="seg-group" role="group" aria-label="Viewport size">
+        <button type="button" class="seg-btn" id="btn-vp-desktop" aria-pressed="true">Desktop 1280</button>
+        <button type="button" class="seg-btn" id="btn-vp-mobile" aria-pressed="false">Mobile 390</button>
+      </div>
+
+      <button type="button" class="tool-btn" id="btn-matrix">4-Axis Matrix</button>
+      <button type="button" class="tool-btn" id="btn-theme">Dark Chrome</button>
+    </div>
+  </header>
+
+  <nav class="jump-bar" aria-label="Direction switcher">
+    <div class="jump-tabs" id="jump-tabs"></div>
+    <span class="key-hint">Keys: ←/→ cycle · 1-9 jump · C grid/single · M desktop/mobile · D matrix</span>
+  </nav>
+
+  <main class="workspace">
+    <section class="compare-grid" id="compare-grid" aria-label="Candidate previews"></section>
+  </main>
+
+  <div class="drawer-backdrop" id="matrix-drawer" data-open="false" role="dialog" aria-modal="true" aria-labelledby="matrix-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="matrix-title">4-Axis Divergence Matrix</h2>
+        <button type="button" class="tool-btn" id="btn-close-matrix">Close</button>
+      </div>
+      <div class="drawer-body" id="matrix-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="handoff-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="handoff-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="handoff-title">Direction Handoff Prompt</h2>
+        <button type="button" class="tool-btn" id="btn-close-handoff">Close</button>
+      </div>
+      <div class="modal-body">
+        <p class="cand-meta" id="handoff-status">Paste this selection directly back to your agent:</p>
+        <textarea class="handoff-text" id="handoff-textarea" readonly aria-label="Handoff prompt"></textarea>
+        <div class="cand-actions">
+          <button type="button" class="select-btn" id="btn-copy-again">Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-visible="false"></div>
+
+  <script>
+    const WORKBENCH_DATA = {"title": "Forma Art Landing v2.0 — Dual-Plane Flagship Showcase", "brief": "Three museum-grade Dual-Plane Product-in-Material landings combining bespoke photographic backplates, live interactive HTML/CSS/JS product interfaces, and feathered-alpha foreground occlusion keyed via prep_occlusion.mjs.", "candidates": [{"id": "solstice-grid", "name": "01 · Solstice Grid", "tagline": "Sunlit Conservatory × Autonomous Solar HVAC SaaS UI × Botanical Occlusion", "northStar": "Conservatory Linen (L1 glasshouse + L2 live solar forecast + L3 white-key Monstera occlusion)", "axes": {"layout": "Asymmetric 44/56 Air-Zone Split", "typography": "Daylight Editorial Serif + Tabular Mono", "palette": "Warm Sunlit Linen / Deep Ink Olive", "anchor": "Conservatory Linen + White-Key Botanicals"}, "notes": "Live 24h/7d/Season forecast curve and Auto-Dispatch control embedded inside Victorian conservatory arch with feathered Monstera bottom-rim occlusion.", "isBaseline": false, "payload": {"kind": "html", "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Solstice Grid — Autonomous Solar &amp; Thermal Orchestration<\/title>\n<style>\n  :root {\n    --bg-linen: #F5F1E8;\n    --bg-plaster: #FCFBF7;\n    --bg-travertine: #EAE3D5;\n    --ink-olive: #182117;\n    --ink-sage: #445042;\n    --accent-moss: #285634;\n    --accent-clay: #B14F28;\n    --hairline: rgba(24, 33, 23, 0.14);\n    --hairline-strong: rgba(24, 33, 23, 0.28);\n    --font-serif: \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Georgia, \"Songti SC\", serif;\n    --font-sans: -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", \"SF Pro Text\", \"PingFang SC\", sans-serif;\n    --font-mono: \"SFMono-Regular\", ui-monospace, Menlo, Consolas, monospace;\n    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);\n    --scroll-p: 0;\n  }\n\n  *, *::before, *::after { box-sizing: border-box; }\n  html { scroll-behavior: smooth; }\n  body {\n    margin: 0;\n    background: var(--bg-linen);\n    color: var(--ink-olive);\n    font-family: var(--font-sans);\n    font-size: 15px;\n    line-height: 1.58;\n    overflow-x: hidden;\n  }\n  a { color: inherit; text-decoration: none; }\n  button { font: inherit; color: inherit; cursor: pointer; }\n  :focus-visible { outline: 2px solid var(--accent-moss); outline-offset: 2px; }\n  .mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }\n  .tabular { font-variant-numeric: tabular-nums; }\n\n  /* =========================================================\n     L4 — Minimal Architectural Topbar\n     ========================================================= */\n  .topbar {\n    position: fixed;\n    top: 0;\n    left: 0;\n    right: 0;\n    z-index: 40;\n    height: 60px;\n    padding: 0 36px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    background: rgba(245, 241, 232, 0.80);\n    backdrop-filter: blur(10px);\n    -webkit-backdrop-filter: blur(10px);\n    border-bottom: 1px solid var(--hairline);\n  }\n  .brand {\n    display: inline-flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 44px;\n    font-family: var(--font-serif);\n    font-size: 19px;\n    letter-spacing: -0.015em;\n  }\n  .brand-mark {\n    width: 10px;\n    height: 10px;\n    background: var(--accent-moss);\n    display: inline-block;\n  }\n  .nav-links {\n    display: flex;\n    align-items: center;\n    gap: 24px;\n    font-size: 14px;\n    color: var(--ink-sage);\n  }\n  .nav-links a {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;\n    padding: 0 4px;\n    transition: color 150ms var(--ease-out);\n  }\n  .nav-links a:hover { color: var(--ink-olive); }\n  .nav-cta {\n    display: inline-flex;\n    align-items: center;\n    min-height: 40px;\n    padding: 0 16px;\n    background: var(--ink-olive);\n    color: var(--bg-plaster);\n    font-size: 13px;\n    font-weight: 500;\n    transition: opacity 150ms var(--ease-out);\n  }\n  .nav-cta:hover { opacity: 0.88; }\n\n  /* =========================================================\n     DUAL-PLANE CONSERVATORY HERO STAGE\n     ========================================================= */\n  .hero-stage {\n    position: relative;\n    min-height: 820px;\n    height: clamp(820px, 100svh, 940px);\n    width: 100%;\n    overflow: hidden;\n    display: flex;\n    align-items: center;\n    padding-top: 60px;\n    background: #EDE8DC;\n  }\n\n  /* L1: Photographic Sunlit Conservatory Backplate */\n  .hero-bg {\n    position: absolute;\n    inset: 0;\n    z-index: 10;\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    object-position: center 42%;\n    pointer-events: none;\n    transform: translate3d(0, calc(var(--scroll-p) * 28px), 0) scale(1.03);\n    will-change: transform;\n  }\n  /* Subtle warm morning mist veil on left 45% air zone ONLY — preserves right glass arches crystal-clear */\n  .hero-scrim {\n    position: absolute;\n    inset: 0;\n    z-index: 11;\n    pointer-events: none;\n    background:\n      linear-gradient(90deg,\n        rgba(247, 244, 237, 0.90) 0%,\n        rgba(247, 244, 237, 0.78) 34%,\n        rgba(247, 244, 237, 0.16) 54%,\n        rgba(247, 244, 237, 0.00) 72%\n      ),\n      linear-gradient(180deg, rgba(245, 241, 232, 0.35) 0%, transparent 22%, transparent 86%, rgba(245, 241, 232, 0.25) 100%);\n  }\n\n  /* L2: Typography Air Zone (Left 44%) + Live Interactive Solar HVAC UI (Right 56%) */\n  .hero-inner {\n    position: relative;\n    z-index: 15;\n    width: 100%;\n    max-width: 1360px;\n    margin: 0 auto;\n    padding: 0 36px 124px;\n    display: grid;\n    grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.10fr);\n    gap: 44px;\n    align-items: center;\n  }\n\n  .hero-copy {\n    max-width: 520px;\n    align-self: start;\n    padding-top: 10px;\n  }\n  .hero-index {\n    margin: 0 0 14px;\n    color: var(--accent-moss);\n    letter-spacing: 0.1em;\n    text-transform: uppercase;\n  }\n  .hero-copy h1 {\n    margin: 0 0 18px;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(2.55rem, 4.35vw, 3.85rem);\n    line-height: 1.05;\n    letter-spacing: -0.028em;\n    color: var(--ink-olive);\n  }\n  .hero-lead {\n    margin: 0 0 28px;\n    font-size: 16px;\n    line-height: 1.62;\n    color: #2E3A2D;\n    max-width: 44ch;\n  }\n  .hero-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    align-items: center;\n  }\n  .btn-solid {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    min-height: 46px;\n    padding: 0 22px;\n    background: var(--ink-olive);\n    color: var(--bg-plaster);\n    border: 1px solid var(--ink-olive);\n    font-size: 14px;\n    font-weight: 500;\n    transition: opacity 150ms var(--ease-out), transform 140ms var(--ease-out);\n  }\n  .btn-solid:hover { opacity: 0.9; }\n  .btn-solid:active { transform: translateY(1px); }\n\n  .btn-ghost {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    min-height: 46px;\n    padding: 0 20px;\n    background: rgba(252, 251, 247, 0.88);\n    color: var(--ink-olive);\n    border: 1px solid var(--hairline-strong);\n    font-size: 14px;\n    font-weight: 500;\n    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);\n  }\n  .btn-ghost:hover { border-color: var(--ink-olive); background: var(--bg-plaster); }\n\n  /* L2 Live Interactive SaaS Product Stage Card */\n  .product-stage {\n    position: relative;\n    background: rgba(252, 251, 247, 0.96);\n    border: 1px solid rgba(24, 33, 23, 0.16);\n    box-shadow: 0 28px 64px rgba(20, 30, 18, 0.16), 0 4px 16px rgba(20, 30, 18, 0.08);\n    padding: 22px 24px 68px;\n    transform: translate3d(0, -18px, 0);\n  }\n  .ui-header {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: center;\n    gap: 12px;\n    padding-bottom: 16px;\n    border-bottom: 1px solid var(--hairline);\n  }\n  .ui-title-block h2 {\n    margin: 2px 0 0;\n    font-family: var(--font-sans);\n    font-size: 16px;\n    font-weight: 600;\n    letter-spacing: -0.01em;\n  }\n  .ui-sub { color: var(--ink-sage); text-transform: uppercase; letter-spacing: 0.08em; }\n\n  .ui-controls {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .tf-switch {\n    display: inline-flex;\n    background: var(--bg-travertine);\n    padding: 3px;\n    gap: 2px;\n  }\n  .tf-btn {\n    border: 0;\n    background: transparent;\n    padding: 0 12px;\n    min-height: 36px;\n    min-width: 46px;\n    font-family: var(--font-mono);\n    font-size: 12px;\n    color: var(--ink-sage);\n    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);\n  }\n  .tf-btn[aria-pressed=\"true\"] {\n    background: var(--bg-plaster);\n    color: var(--ink-olive);\n    font-weight: 600;\n  }\n\n  .kpi-strip {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    gap: 12px;\n    padding: 16px 0;\n    border-bottom: 1px solid var(--hairline);\n  }\n  .kpi-cell span { display: block; color: var(--ink-sage); margin-bottom: 4px; }\n  .kpi-val {\n    font-family: var(--font-mono);\n    font-size: 21px;\n    font-weight: 600;\n    color: var(--ink-olive);\n    letter-spacing: -0.02em;\n  }\n  .kpi-val.positive { color: var(--accent-moss); }\n\n  .chart-wrap {\n    padding: 16px 0 10px;\n  }\n  .chart-legend {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: center;\n    gap: 10px;\n    margin-bottom: 10px;\n    color: var(--ink-sage);\n  }\n  .legend-keys { display: flex; gap: 16px; align-items: center; }\n  .key-swatch { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 6px; }\n  .chart-svg { display: block; width: 100%; height: 152px; }\n\n  .zone-bar {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: flex-start;\n    align-items: center;\n    gap: 8px 20px;\n    padding-top: 12px;\n    border-top: 1px solid var(--hairline);\n  }\n  .mode-btn {\n    background: transparent;\n    border: 1px solid var(--hairline-strong);\n    padding: 0 12px;\n    min-height: 40px;\n    font-family: var(--font-mono);\n    font-size: 12px;\n    color: var(--ink-olive);\n    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);\n  }\n  .mode-btn[aria-pressed=\"true\"] {\n    background: var(--accent-moss);\n    border-color: var(--accent-moss);\n    color: #FFFFFF;\n  }\n  .ui-rim-meta {\n    margin-top: 14px;\n    color: var(--ink-sage);\n    display: flex;\n    justify-content: space-between;\n    gap: 12px;\n  }\n\n  /* L3: True Feathered-Alpha Botanical Foreground Occlusion (zero top-edge clipping) */\n  .fg-occlusion {\n    position: absolute;\n    left: 0;\n    right: 0;\n    bottom: -220px;\n    z-index: 20;\n    pointer-events: none;\n    width: 100%;\n    height: auto;\n    display: block;\n    mix-blend-mode: normal;\n    transform: translate3d(0, calc(var(--scroll-p) * -52px), 0);\n    will-change: transform;\n  }\n\n  /* =========================================================\n     BELOW-THE-FOLD EDITORIAL MONOGRAPH\n     ========================================================= */\n  .monograph {\n    position: relative;\n    z-index: 25;\n    background: var(--bg-linen);\n    border-top: 1px solid var(--hairline-strong);\n  }\n  .container {\n    max-width: 1280px;\n    margin: 0 auto;\n    padding: 0 36px;\n  }\n\n  .editorial-chapter {\n    padding: 84px 0 72px;\n    border-bottom: 1px solid var(--hairline);\n    display: grid;\n    grid-template-columns: 240px 1fr;\n    gap: 24px 56px;\n    align-items: start;\n  }\n  .chapter-meta { color: var(--ink-sage); display: flex; flex-direction: column; gap: 6px; }\n  .chapter-lead {\n    margin: 0 0 24px;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.85rem, 3.3vw, 2.75rem);\n    line-height: 1.15;\n    letter-spacing: -0.02em;\n    max-width: 24ch;\n  }\n  .prose-grid {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 24px 40px;\n    color: var(--ink-sage);\n    max-width: 780px;\n  }\n  .prose-grid p { margin: 0; }\n\n  /* Continuous Hairline Portfolio Dispatch Ledger */\n  .ledger-section {\n    padding: 72px 0;\n    border-bottom: 1px solid var(--hairline);\n  }\n  .ledger-head {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: baseline;\n    gap: 12px;\n    margin-bottom: 24px;\n  }\n  .ledger-head h2 {\n    margin: 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.6rem, 2.8vw, 2.2rem);\n  }\n  .ledger-table {\n    border-top: 1px solid var(--ink-olive);\n  }\n  .ledger-row {\n    display: grid;\n    grid-template-columns: 1.4fr 1fr 120px 120px 110px;\n    gap: 12px 20px;\n    padding: 15px 0;\n    border-bottom: 1px solid var(--hairline);\n    align-items: baseline;\n    font-size: 14px;\n  }\n  .ledger-row.header { color: var(--ink-sage); text-transform: uppercase; letter-spacing: 0.06em; }\n  .ledger-num { text-align: right; font-family: var(--font-mono); font-size: 13px; }\n  .ledger-accent { color: var(--accent-moss); font-weight: 600; }\n\n  /* Footer Audit Bar */\n  .site-footer {\n    padding: 64px 0 80px;\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: flex-end;\n    gap: 24px;\n  }\n  .site-footer h2 {\n    margin: 8px 0 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.65rem, 3vw, 2.4rem);\n    line-height: 1.12;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    html { scroll-behavior: auto; }\n    .hero-bg, .fg-occlusion { transform: none !important; }\n  }\n\n  @media (max-width: 980px) {\n    .hero-stage { height: auto; min-height: 0; padding: 84px 0 0; align-items: flex-start; }\n    .hero-inner {\n      grid-template-columns: 1fr;\n      gap: 28px;\n      padding: 12px 20px 118px;\n    }\n    .hero-scrim {\n      background: linear-gradient(180deg, rgba(247, 244, 237, 0.92) 0%, rgba(247, 244, 237, 0.78) 46%, rgba(247, 244, 237, 0.25) 100%);\n    }\n    .product-stage { transform: none; padding: 20px 18px 42px; }\n    .fg-occlusion { width: 128%; left: -14%; height: auto; bottom: -26px; }\n    .editorial-chapter { grid-template-columns: 1fr; padding: 56px 0; }\n    .prose-grid { grid-template-columns: 1fr; }\n  }\n\n  @media (max-width: 640px) {\n    .topbar { padding: 0 16px; }\n    .nav-links .hide-sm { display: none; }\n    .container { padding: 0 18px; }\n    .kpi-strip { grid-template-columns: 1fr; gap: 10px; }\n    .tf-btn { min-height: 40px; }\n    .ledger-row { grid-template-columns: 1fr auto; }\n    .ledger-row .hide-xs { display: none; }\n  }\n<\/style>\n<\/head>\n<body>\n  <header class=\"topbar\">\n    <a class=\"brand\" href=\"#top\"><span class=\"brand-mark\" aria-hidden=\"true\"><\/span>Solstice Grid<\/a>\n    <nav class=\"nav-links\" aria-label=\"Primary navigation\">\n      <a class=\"hide-sm\" href=\"#model\">Thermal Model<\/a>\n      <a class=\"hide-sm\" href=\"#portfolio\">Portfolio<\/a>\n      <a class=\"nav-cta\" href=\"#audit\">Site Audit<\/a>\n    <\/nav>\n  <\/header>\n\n  <section class=\"hero-stage\" id=\"top\" aria-label=\"Solstice Grid live solar thermal showcase\">\n    <!-- L1: Sunlit Victorian Conservatory Backplate -->\n    <img class=\"hero-bg\" src=\"assets/solstice-bg.jpg\" alt=\"\" aria-hidden=\"true\">\n    <div class=\"hero-scrim\" aria-hidden=\"true\"><\/div>\n\n    <!-- L2: Typography Air Zone + Embedded Live Interactive SaaS Workspace -->\n    <div class=\"hero-inner\">\n      <div class=\"hero-copy\">\n        <p class=\"hero-index mono\">Grid-Interactive Architecture · v4.2<\/p>\n        <h1>Autonomous thermal balance for living buildings.<\/h1>\n        <p class=\"hero-lead\">\n          Solstice Grid predicts solar irradiance, glass-envelope gain, and utility tariffs 48 hours ahead — pre-conditioning thermal mass before peak carbon hours arrive.\n        <\/p>\n        <div class=\"hero-actions\">\n          <a class=\"btn-solid\" href=\"#audit\">Schedule Site Model<\/a>\n          <a class=\"btn-ghost\" href=\"#portfolio\">Inspect Portfolio Ledger<\/a>\n        <\/div>\n      <\/div>\n\n      <!-- LIVE Interactive Solar Load Balance & Thermal Forecast SaaS UI -->\n      <div class=\"product-stage\" aria-label=\"Interactive Solar Load Balance dashboard\">\n        <div class=\"ui-header\">\n          <div class=\"ui-title-block\">\n            <span class=\"ui-sub mono\">Live Telemetry · Kew Pavilion Zone 04<\/span>\n            <h2>Solar Load Balance &amp; Thermal Forecast<\/h2>\n          <\/div>\n          <div class=\"ui-controls\">\n            <div class=\"tf-switch\" role=\"group\" aria-label=\"Forecast timeframe\">\n              <button class=\"tf-btn\" type=\"button\" data-tf=\"24h\" aria-pressed=\"true\">24h<\/button>\n              <button class=\"tf-btn\" type=\"button\" data-tf=\"7d\" aria-pressed=\"false\">7d<\/button>\n              <button class=\"tf-btn\" type=\"button\" data-tf=\"season\" aria-pressed=\"false\">Season<\/button>\n            <\/div>\n            <button class=\"mode-btn\" id=\"dispatchToggle\" type=\"button\" aria-pressed=\"true\">Auto: On<\/button>\n          <\/div>\n        <\/div>\n\n        <div class=\"kpi-strip tabular\">\n          <div class=\"kpi-cell\">\n            <span class=\"mono\">SOLAR HARVEST<\/span>\n            <strong class=\"kpi-val positive\" id=\"kpiHarvest\">412 kWh<\/strong>\n          <\/div>\n          <div class=\"kpi-cell\">\n            <span class=\"mono\">PEAK SHAVE<\/span>\n            <strong class=\"kpi-val\" id=\"kpiShave\">-38.4%<\/strong>\n          <\/div>\n          <div class=\"kpi-cell\">\n            <span class=\"mono\">CANOPY DRIFT<\/span>\n            <strong class=\"kpi-val\" id=\"kpiDrift\">±0.2°C<\/strong>\n          <\/div>\n        <\/div>\n\n        <div class=\"chart-wrap\">\n          <div class=\"chart-legend mono\">\n            <div class=\"legend-keys\">\n              <span><i class=\"key-swatch\" style=\"background:#285634\"><\/i>Solar Yield<\/span>\n              <span><i class=\"key-swatch\" style=\"background:#B14F28\"><\/i>HVAC Load<\/span>\n            <\/div>\n            <span id=\"chartPeakNote\">Peak Surplus · 13:00 (+64 kW)<\/span>\n          <\/div>\n\n          <svg class=\"chart-svg\" viewBox=\"0 0 460 152\" aria-label=\"Solar yield versus thermal demand curve\">\n            <defs>\n              <linearGradient id=\"yieldFill\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n                <stop offset=\"0%\" stop-color=\"#285634\" stop-opacity=\"0.24\"/>\n                <stop offset=\"100%\" stop-color=\"#285634\" stop-opacity=\"0.01\"/>\n              <\/linearGradient>\n            <\/defs>\n            <g stroke=\"rgba(24,33,23,0.10)\" stroke-width=\"1\">\n              <line x1=\"0\" y1=\"24\" x2=\"460\" y2=\"24\"/>\n              <line x1=\"0\" y1=\"64\" x2=\"460\" y2=\"64\"/>\n              <line x1=\"0\" y1=\"104\" x2=\"460\" y2=\"104\"/>\n              <line x1=\"0\" y1=\"134\" x2=\"460\" y2=\"134\"/>\n            <\/g>\n            <path id=\"yieldArea\" d=\"M 0 134 L 0 124 C 72 118, 130 34, 230 22 C 330 14, 390 108, 460 126 L 460 134 Z\" fill=\"url(#yieldFill)\"/>\n            <path id=\"yieldLine\" d=\"M 0 124 C 72 118, 130 34, 230 22 C 330 14, 390 108, 460 126\" fill=\"none\" stroke=\"#285634\" stroke-width=\"2.2\"/>\n            <path id=\"loadLine\" d=\"M 0 104 C 85 96, 150 82, 230 78 C 315 74, 375 56, 460 88\" fill=\"none\" stroke=\"#B14F28\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n            <circle id=\"peakDot\" cx=\"230\" cy=\"22\" r=\"4.5\" fill=\"#285634\"/>\n            <g fill=\"#445042\" font-family=\"monospace\" font-size=\"12\">\n              <text x=\"4\" y=\"149\" id=\"tick1\">06:00<\/text>\n              <text x=\"150\" y=\"149\" id=\"tick2\">12:00<\/text>\n              <text x=\"296\" y=\"149\" id=\"tick3\">18:00<\/text>\n              <text x=\"418\" y=\"149\" id=\"tick4\">00:00<\/text>\n            <\/g>\n          <\/svg>\n        <\/div>\n\n        <div class=\"zone-bar\">\n          <span class=\"mono\" id=\"dispatchStatus\">Autonomous Pre-Cooling Active<\/span>\n          <span class=\"mono\" style=\"color:var(--ink-sage)\">RESERVE · 82%<\/span>\n        <\/div>\n      <\/div>\n    <\/div>\n\n    <!-- L3: True Feathered-Alpha Botanical Foreground Occlusion (grazes bottom bezel rim) -->\n    <img class=\"fg-occlusion\" src=\"assets/solstice-fg-alpha.png\" alt=\"\" aria-hidden=\"true\">\n  <\/section>\n\n  <!-- Below-the-Fold Monograph -->\n  <main class=\"monograph\">\n    <div class=\"container\">\n      <section class=\"editorial-chapter\" id=\"model\">\n        <aside class=\"chapter-meta mono\">\n          <span>CHAPTER 01<\/span>\n          <span>THERMAL INERTIA<\/span>\n        <\/aside>\n        <div>\n          <h2 class=\"chapter-lead\">\n            Glass-envelope buildings already behave like batteries — Solstice teaches them when to charge.\n          <\/h2>\n          <div class=\"prose-grid\">\n            <p>\n              Conventional building automation reacts to indoor thermostats twenty minutes after solar heat has already crossed the glazing. Solstice fuses satellite cloud-vector forecasts with calibrated zone inertia models to pre-cool concrete slabs during midday photovoltaic surplus.\n            <\/p>\n            <p>\n              Across forty-two conservatory, museum, and timber-frame campuses, autonomous dispatch cuts evening peak HVAC demand by 34% to 44% without adding a single kilowatt-hour of lithium storage.\n            <\/p>\n          <\/div>\n        <\/div>\n      <\/section>\n\n      <section class=\"ledger-section\" id=\"portfolio\">\n        <div class=\"ledger-head\">\n          <h2>Verified Campus Dispatch Ledger<\/h2>\n          <span class=\"mono\" style=\"color:var(--ink-sage)\">ROLLING 30-DAY TELEMETRY · METERED<\/span>\n        <\/div>\n        <div class=\"ledger-table\">\n          <div class=\"ledger-row header mono\">\n            <span>Site / Typology<\/span>\n            <span class=\"hide-xs\">Envelope<\/span>\n            <span class=\"ledger-num hide-xs\">PV Yield<\/span>\n            <span class=\"ledger-num\">Peak Shave<\/span>\n            <span class=\"ledger-num hide-xs\">Drift<\/span>\n          <\/div>\n          <div class=\"ledger-row\">\n            <strong>Kew Glass Pavilion · London<\/strong>\n            <span class=\"hide-xs\">Wrought Iron &amp; Double Glaze<\/span>\n            <span class=\"ledger-num hide-xs\">12.4 MWh<\/span>\n            <span class=\"ledger-num ledger-accent\">-38.4%<\/span>\n            <span class=\"ledger-num hide-xs\">±0.2°C<\/span>\n          <\/div>\n          <div class=\"ledger-row\">\n            <strong>Nordic Herbarium · Malmö<\/strong>\n            <span class=\"hide-xs\">Cross-Laminated Timber<\/span>\n            <span class=\"ledger-num hide-xs\">18.9 MWh<\/span>\n            <span class=\"ledger-num ledger-accent\">-41.2%<\/span>\n            <span class=\"ledger-num hide-xs\">±0.3°C<\/span>\n          <\/div>\n          <div class=\"ledger-row\">\n            <strong>Basel Civic Archive · CH<\/strong>\n            <span class=\"hide-xs\">Board-Formed Concrete<\/span>\n            <span class=\"ledger-num hide-xs\">24.1 MWh<\/span>\n            <span class=\"ledger-num ledger-accent\">-36.8%<\/span>\n            <span class=\"ledger-num hide-xs\">±0.1°C<\/span>\n          <\/div>\n          <div class=\"ledger-row\">\n            <strong>Kyoto Ceramic Atrium · JP<\/strong>\n            <span class=\"hide-xs\">Limestone &amp; Shoji Louver<\/span>\n            <span class=\"ledger-num hide-xs\">9.6 MWh<\/span>\n            <span class=\"ledger-num ledger-accent\">-43.1%<\/span>\n            <span class=\"ledger-num hide-xs\">±0.2°C<\/span>\n          <\/div>\n        <\/div>\n      <\/section>\n\n      <footer class=\"site-footer\" id=\"audit\">\n        <div>\n          <span class=\"mono\" style=\"color:var(--ink-sage)\">SOLSTICE GRID · ENGINEERING DESK<\/span>\n          <h2>Commission a 14-day digital twin study.<\/h2>\n        <\/div>\n        <button class=\"btn-solid\" id=\"auditBtn\" type=\"button\">Request Site Engineering Pack<\/button>\n      <\/footer>\n    <\/div>\n  <\/main>\n\n<script>\n(() => {\n  const root = document.documentElement;\n  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');\n  let ticking = false;\n\n  function syncScroll() {\n    ticking = false;\n    if (rm.matches) {\n      root.style.setProperty('--scroll-p', '0');\n      return;\n    }\n    const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.9)));\n    root.style.setProperty('--scroll-p', p.toFixed(4));\n  }\n  window.addEventListener('scroll', () => {\n    if (!ticking) { ticking = true; requestAnimationFrame(syncScroll); }\n  }, { passive: true });\n  syncScroll();\n\n  const datasets = {\n    '24h': {\n      harvest: '412 kWh', shave: '-38.4%', drift: '±0.2°C',\n      note: 'Peak Surplus · 13:00 (+64 kW)',\n      yieldLine: 'M 0 124 C 72 118, 130 34, 230 22 C 330 14, 390 108, 460 126',\n      yieldArea: 'M 0 134 L 0 124 C 72 118, 130 34, 230 22 C 330 14, 390 108, 460 126 L 460 134 Z',\n      loadLine: 'M 0 104 C 85 96, 150 82, 230 78 C 315 74, 375 56, 460 88',\n      peakX: 230, peakY: 22,\n      ticks: ['06:00', '12:00', '18:00', '00:00']\n    },\n    '7d': {\n      harvest: '2.84 MWh', shave: '-41.1%', drift: '±0.3°C',\n      note: 'Weekly Peak · Thu (+71 kW)',\n      yieldLine: 'M 0 88 C 68 42, 140 58, 210 34 C 285 16, 360 44, 460 36',\n      yieldArea: 'M 0 134 L 0 88 C 68 42, 140 58, 210 34 C 285 16, 360 44, 460 36 L 460 134 Z',\n      loadLine: 'M 0 98 C 78 90, 148 88, 224 84 C 310 80, 382 72, 460 76',\n      peakX: 282, peakY: 25,\n      ticks: ['MON', 'WED', 'FRI', 'SUN']\n    },\n    'season': {\n      harvest: '34.6 MWh', shave: '-36.9%', drift: '±0.2°C',\n      note: 'Solstice Window · Jun (+82 kW)',\n      yieldLine: 'M 0 106 C 90 66, 170 28, 252 18 C 340 16, 405 64, 460 92',\n      yieldArea: 'M 0 134 L 0 106 C 90 66, 170 28, 252 18 C 340 16, 405 64, 460 92 L 460 134 Z',\n      loadLine: 'M 0 86 C 95 94, 175 70, 255 64 C 335 58, 395 76, 460 82',\n      peakX: 252, peakY: 18,\n      ticks: ['MAR', 'JUN', 'SEP', 'DEC']\n    }\n  };\n\n  const tfBtns = Array.from(document.querySelectorAll('.tf-btn'));\n  tfBtns.forEach((btn) => {\n    btn.addEventListener('click', () => {\n      const d = datasets[btn.dataset.tf];\n      tfBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));\n      document.getElementById('kpiHarvest').textContent = d.harvest;\n      document.getElementById('kpiShave').textContent = d.shave;\n      document.getElementById('kpiDrift').textContent = d.drift;\n      document.getElementById('chartPeakNote').textContent = d.note;\n      document.getElementById('yieldLine').setAttribute('d', d.yieldLine);\n      document.getElementById('yieldArea').setAttribute('d', d.yieldArea);\n      document.getElementById('loadLine').setAttribute('d', d.loadLine);\n      document.getElementById('peakDot').setAttribute('cx', d.peakX);\n      document.getElementById('peakDot').setAttribute('cy', d.peakY);\n      d.ticks.forEach((t, i) => { document.getElementById(`tick${i + 1}`).textContent = t; });\n    });\n  });\n\n  const dispatchToggle = document.getElementById('dispatchToggle');\n  const dispatchStatus = document.getElementById('dispatchStatus');\n  dispatchToggle.addEventListener('click', () => {\n    const active = dispatchToggle.getAttribute('aria-pressed') !== 'true';\n    dispatchToggle.setAttribute('aria-pressed', String(active));\n    dispatchToggle.textContent = active ? 'Auto: On' : 'Auto: Hold';\n    dispatchStatus.textContent = active\n      ? 'Mode: Autonomous Pre-Cooling Active'\n      : 'Mode: Manual Thermal Setpoint Hold';\n  });\n\n  const auditBtn = document.getElementById('auditBtn');\n  let requested = false;\n  auditBtn.addEventListener('click', () => {\n    requested = !requested;\n    auditBtn.textContent = requested ? 'Engineering Pack Queued · #SG-408' : 'Request Site Engineering Pack';\n  });\n})();\n<\/script>\n<\/body>\n<\/html>\n", "sourceLabel": "solstice-grid.html"}}, {"id": "vespera-bio", "name": "02 · Vespera Bio", "tagline": "Darkroom Cyanotype X-Ray × Protein Folding Workbench × Luminous X-Ray Occlusion", "northStar": "Darkroom Plate (L1 obsidian cyanotype + L2 white MD workbench + L3 black-key X-ray fern & nautilus)", "axes": {"layout": "Centered Darkroom Floating Workbench", "typography": "Luminous Museum Serif + Scientific Mono", "palette": "Obsidian #05070B / Crisp White + Cyan", "anchor": "Darkroom Plate + Black-Key X-Ray Specimens"}, "notes": "Live Temperature/Seed/Run Simulation trajectory workbench cradled on bottom-left and bottom-right corners by feathered cyan X-ray fern and nautilus.", "isBaseline": false, "payload": {"kind": "html", "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Vespera Bio — Computational Molecular Folding<\/title>\n<style>\n  :root {\n    --bg-obsidian: #05070B;\n    --bg-surface-dark: #0B1017;\n    --bg-card: #FAFBFD;\n    --bg-card-subtle: #F0F4F8;\n    --ink-light: #F2F5F8;\n    --ink-light-muted: #9AA8B8;\n    --ink-dark: #0F1722;\n    --ink-dark-muted: #4C5B6E;\n    --accent-cyan: #0B6E8A;\n    --accent-cyan-bright: #5BC4DC;\n    --line-dark: rgba(242, 245, 248, 0.14);\n    --line-light: rgba(15, 23, 34, 0.14);\n    --font-serif: \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Georgia, \"Songti SC\", serif;\n    --font-sans: -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", \"SF Pro Text\", \"PingFang SC\", sans-serif;\n    --font-mono: \"SFMono-Regular\", ui-monospace, Menlo, Consolas, monospace;\n    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);\n    --scroll-p: 0;\n  }\n\n  *, *::before, *::after { box-sizing: border-box; }\n  html { scroll-behavior: smooth; }\n  body {\n    margin: 0;\n    background: var(--bg-obsidian);\n    color: var(--ink-light);\n    font-family: var(--font-sans);\n    font-size: 15px;\n    line-height: 1.58;\n    overflow-x: hidden;\n  }\n  a { color: inherit; text-decoration: none; }\n  button { font: inherit; color: inherit; cursor: pointer; }\n  :focus-visible { outline: 2px solid var(--accent-cyan-bright); outline-offset: 2px; }\n  .mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }\n\n  /* =========================================================\n     L4 — Minimal Darkroom Header\n     ========================================================= */\n  .topbar {\n    position: fixed;\n    top: 0;\n    left: 0;\n    right: 0;\n    z-index: 40;\n    height: 60px;\n    padding: 0 36px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    background: rgba(5, 7, 11, 0.80);\n    backdrop-filter: blur(10px);\n    -webkit-backdrop-filter: blur(10px);\n    border-bottom: 1px solid var(--line-dark);\n  }\n  .brand {\n    display: inline-flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 44px;\n    font-family: var(--font-serif);\n    font-size: 19px;\n    color: var(--ink-light);\n  }\n  .brand-glyph {\n    width: 11px;\n    height: 11px;\n    border: 1.5px solid var(--accent-cyan-bright);\n    display: inline-block;\n  }\n  .nav-links {\n    display: flex;\n    align-items: center;\n    gap: 24px;\n    font-size: 14px;\n    color: var(--ink-light-muted);\n  }\n  .nav-links a {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;\n    padding: 0 4px;\n    transition: color 150ms var(--ease-out);\n  }\n  .nav-links a:hover { color: var(--ink-light); }\n  .nav-cta {\n    display: inline-flex;\n    align-items: center;\n    min-height: 40px;\n    padding: 0 16px;\n    background: var(--ink-light);\n    color: var(--bg-obsidian);\n    font-size: 13px;\n    font-weight: 500;\n    transition: opacity 150ms var(--ease-out);\n  }\n  .nav-cta:hover { opacity: 0.9; }\n\n  /* =========================================================\n     DUAL-PLANE DARKROOM X-RAY HERO STAGE\n     ========================================================= */\n  .hero-stage {\n    position: relative;\n    min-height: 860px;\n    height: clamp(860px, 100svh, 960px);\n    width: 100%;\n    overflow: hidden;\n    display: flex;\n    flex-direction: column;\n    justify-content: flex-start;\n    align-items: center;\n    padding: 76px 32px 0;\n    background: var(--bg-obsidian);\n  }\n\n  /* L1: Darkroom X-Ray Backplate */\n  .hero-bg {\n    position: absolute;\n    inset: 0;\n    z-index: 10;\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    object-position: center bottom;\n    opacity: 0.72;\n    pointer-events: none;\n    transform: translate3d(0, calc(var(--scroll-p) * 24px), 0) scale(1.02);\n    will-change: transform;\n  }\n  .hero-vignette {\n    position: absolute;\n    inset: 0;\n    z-index: 11;\n    pointer-events: none;\n    background:\n      linear-gradient(180deg, rgba(5, 7, 11, 0.88) 0%, rgba(5, 7, 11, 0.42) 48%, rgba(5, 7, 11, 0.14) 100%);\n  }\n\n  /* L2: Centered Display Serif + Floating Crisp White Folding Workbench */\n  .hero-center {\n    position: relative;\n    z-index: 15;\n    width: 100%;\n    max-width: 880px;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 20px;\n  }\n\n  .hero-header {\n    text-align: center;\n    max-width: 680px;\n  }\n  .hero-eyebrow {\n    margin: 0 0 8px;\n    color: var(--accent-cyan-bright);\n    letter-spacing: 0.14em;\n    text-transform: uppercase;\n  }\n  .hero-header h1 {\n    margin: 0 0 10px;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(2.25rem, 3.9vw, 3.35rem);\n    line-height: 1.06;\n    letter-spacing: -0.025em;\n    color: var(--ink-light);\n  }\n  .hero-header p {\n    margin: 0 auto;\n    font-size: 15px;\n    color: var(--ink-light-muted);\n    max-width: 56ch;\n  }\n\n  /* Floating Crisp White Interactive Workbench Card (L2) */\n  .workbench {\n    width: 100%;\n    background: var(--bg-card);\n    color: var(--ink-dark);\n    border: 1px solid rgba(255, 255, 255, 0.86);\n    box-shadow: 0 32px 76px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(91, 196, 220, 0.14);\n    padding: 20px 24px 80px;\n  }\n  .wb-top {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: center;\n    gap: 12px;\n    padding-bottom: 14px;\n    border-bottom: 1px solid var(--line-light);\n  }\n  .wb-id { display: flex; flex-direction: column; gap: 2px; }\n  .wb-id strong { font-size: 15px; font-weight: 600; color: var(--ink-dark); }\n  .wb-id span { color: var(--ink-dark-muted); }\n\n  .wb-controls {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .seg-group {\n    display: inline-flex;\n    background: var(--bg-card-subtle);\n    padding: 3px;\n    gap: 2px;\n  }\n  .seg-btn {\n    border: 0;\n    background: transparent;\n    padding: 0 10px;\n    min-height: 36px;\n    font-family: var(--font-mono);\n    font-size: 12px;\n    color: var(--ink-dark-muted);\n    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);\n  }\n  .seg-btn[aria-pressed=\"true\"] {\n    background: var(--bg-card);\n    color: var(--ink-dark);\n    font-weight: 600;\n  }\n  .run-btn {\n    background: var(--ink-dark);\n    color: var(--bg-card);\n    border: 1px solid var(--ink-dark);\n    padding: 0 16px;\n    min-height: 42px;\n    font-size: 13px;\n    font-weight: 500;\n    transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out);\n  }\n  .run-btn:hover { background: var(--accent-cyan); border-color: var(--accent-cyan); }\n  .run-btn:active { transform: translateY(1px); }\n\n  .wb-grid {\n    display: grid;\n    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);\n    gap: 24px;\n    padding-top: 18px;\n    align-items: start;\n  }\n  .traj-head {\n    display: flex;\n    justify-content: space-between;\n    align-items: baseline;\n    margin-bottom: 10px;\n    color: var(--ink-dark-muted);\n  }\n  .traj-svg { display: block; width: 100%; height: 170px; }\n\n  .wb-rail {\n    border-left: 1px solid var(--line-light);\n    padding-left: 20px;\n    display: flex;\n    flex-direction: column;\n    gap: 12px;\n  }\n  .metric-line {\n    display: flex;\n    justify-content: space-between;\n    align-items: baseline;\n    padding-bottom: 10px;\n    border-bottom: 1px solid var(--line-light);\n  }\n  .metric-line span { color: var(--ink-dark-muted); }\n  .metric-line strong { font-family: var(--font-mono); font-size: 16px; color: var(--ink-dark); }\n  .metric-line strong.highlight { color: var(--accent-cyan); }\n  .wb-footnote {\n    margin-top: 14px;\n    padding-top: 10px;\n    border-top: 1px solid var(--line-light);\n    display: flex;\n    justify-content: space-between;\n    color: var(--ink-dark-muted);\n  }\n\n  /* L3: Real Feathered-Alpha X-Ray Fiddlehead & Nautilus Foreground Occlusion (zero top-edge clip) */\n  .fg-xray {\n    position: absolute;\n    left: 0;\n    right: 0;\n    bottom: -140px;\n    z-index: 20;\n    pointer-events: none;\n    width: 100%;\n    height: auto;\n    display: block;\n    mix-blend-mode: normal;\n    transform: translate3d(0, calc(var(--scroll-p) * -52px), 0);\n    will-change: transform;\n  }\n\n  /* =========================================================\n     BELOW-THE-FOLD SCIENTIFIC MONOGRAPH\n     ========================================================= */\n  .monograph {\n    position: relative;\n    z-index: 25;\n    background: var(--bg-obsidian);\n    border-top: 1px solid var(--line-dark);\n  }\n  .container {\n    max-width: 1200px;\n    margin: 0 auto;\n    padding: 0 36px;\n  }\n\n  .chapter {\n    padding: 84px 0 72px;\n    border-bottom: 1px solid var(--line-dark);\n    display: grid;\n    grid-template-columns: 230px 1fr;\n    gap: 24px 52px;\n  }\n  .chapter-rail { color: var(--ink-light-muted); display: flex; flex-direction: column; gap: 6px; }\n  .chapter-lead {\n    margin: 0 0 24px;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.8rem, 3.2vw, 2.7rem);\n    line-height: 1.15;\n    max-width: 24ch;\n  }\n  .prose-cols {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 24px 36px;\n    color: var(--ink-light-muted);\n    max-width: 760px;\n  }\n  .prose-cols p { margin: 0; }\n\n  .bench-section {\n    padding: 72px 0;\n    border-bottom: 1px solid var(--line-dark);\n  }\n  .bench-head {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: baseline;\n    gap: 12px;\n    margin-bottom: 24px;\n  }\n  .bench-head h2 {\n    margin: 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.6rem, 2.8vw, 2.2rem);\n  }\n  .bench-table { border-top: 1px solid rgba(242, 245, 248, 0.34); }\n  .bench-row {\n    display: grid;\n    grid-template-columns: 1.3fr 1fr 120px 130px;\n    gap: 12px 20px;\n    padding: 15px 0;\n    border-bottom: 1px solid var(--line-dark);\n    align-items: baseline;\n    font-size: 14px;\n  }\n  .bench-row.head { color: var(--ink-light-muted); text-transform: uppercase; letter-spacing: 0.06em; }\n  .bench-num { text-align: right; font-family: var(--font-mono); font-size: 13px; }\n  .bench-cyan { color: var(--accent-cyan-bright); }\n\n  .site-footer {\n    padding: 64px 0 84px;\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: flex-end;\n    gap: 24px;\n  }\n  .site-footer h2 {\n    margin: 8px 0 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.65rem, 3vw, 2.4rem);\n  }\n  .btn-light {\n    display: inline-flex;\n    align-items: center;\n    min-height: 46px;\n    padding: 0 22px;\n    background: var(--ink-light);\n    color: var(--bg-obsidian);\n    border: 1px solid var(--ink-light);\n    font-size: 14px;\n    font-weight: 500;\n  }\n  .btn-light:hover { opacity: 0.9; }\n\n  @media (prefers-reduced-motion: reduce) {\n    html { scroll-behavior: auto; }\n    .hero-bg, .fg-xray { transform: none !important; }\n  }\n\n  @media (max-width: 900px) {\n    .hero-stage { height: auto; min-height: 0; padding: 82px 18px 128px; }\n    .workbench { padding: 18px 16px 36px; }\n    .wb-grid { grid-template-columns: 1fr; gap: 18px; }\n    .wb-rail { border-left: 0; border-top: 1px solid var(--line-light); padding-left: 0; padding-top: 14px; }\n    .fg-xray { width: 118%; left: -9%; height: auto; bottom: -22px; }\n    .chapter { grid-template-columns: 1fr; padding: 56px 0; }\n    .prose-cols { grid-template-columns: 1fr; }\n  }\n\n  @media (max-width: 640px) {\n    .topbar { padding: 0 16px; }\n    .nav-links .hide-sm { display: none; }\n    .container { padding: 0 18px; }\n    .seg-btn { min-height: 40px; }\n    .bench-row { grid-template-columns: 1fr auto; }\n    .bench-row .hide-xs { display: none; }\n  }\n<\/style>\n<\/head>\n<body>\n  <header class=\"topbar\">\n    <a class=\"brand\" href=\"#top\"><span class=\"brand-glyph\" aria-hidden=\"true\"><\/span>Vespera Bio<\/a>\n    <nav class=\"nav-links\" aria-label=\"Primary navigation\">\n      <a class=\"hide-sm\" href=\"#engine\">Ensemble Engine<\/a>\n      <a class=\"hide-sm\" href=\"#benchmarks\">CASP16 Ledger<\/a>\n      <a class=\"nav-cta\" href=\"#access\">Lab Access<\/a>\n    <\/nav>\n  <\/header>\n\n  <section class=\"hero-stage\" id=\"top\" aria-label=\"Vespera Bio molecular folding showcase\">\n    <!-- L1: Darkroom X-Ray Backplate -->\n    <img class=\"hero-bg\" src=\"assets/vespera-bg.jpg\" alt=\"\" aria-hidden=\"true\">\n    <div class=\"hero-vignette\" aria-hidden=\"true\"><\/div>\n\n    <!-- L2: Centered Display Serif + Crisp White Protein Folding Workbench -->\n    <div class=\"hero-center\">\n      <div class=\"hero-header\">\n        <p class=\"hero-eyebrow mono\">Vespera Diffusion-MD · v2.4<\/p>\n        <h1>Resolve protein dynamics at femtosecond scale.<\/h1>\n        <p>Equivariant conformational sampling across hydrated physiological ensembles — built for cryptic-pocket discovery and de novo binder design.<\/p>\n      <\/div>\n\n      <div class=\"workbench\" aria-label=\"Interactive Protein Folding Trajectory Workbench\">\n        <div class=\"wb-top\">\n          <div class=\"wb-id\">\n            <strong>Protein Folding Trajectory Workbench<\/strong>\n            <span class=\"mono\" id=\"wbSub\">Target: PDB 8VSP · Explicit TIP3P Solvent · Seed 42<\/span>\n          <\/div>\n          <div class=\"wb-controls\">\n            <div class=\"seg-group\" role=\"group\" aria-label=\"Simulation temperature\">\n              <button class=\"seg-btn\" type=\"button\" data-temp=\"298\" aria-pressed=\"false\">298 K<\/button>\n              <button class=\"seg-btn\" type=\"button\" data-temp=\"310\" aria-pressed=\"true\">310 K<\/button>\n              <button class=\"seg-btn\" type=\"button\" data-temp=\"340\" aria-pressed=\"false\">340 K<\/button>\n            <\/div>\n            <button class=\"seg-btn\" id=\"seedBtn\" type=\"button\" style=\"border:1px solid var(--line-light);min-height:40px;padding:0 12px\">Seed 42<\/button>\n            <button class=\"run-btn\" id=\"runSimBtn\" type=\"button\">Run simulation<\/button>\n          <\/div>\n        <\/div>\n\n        <div class=\"wb-grid\">\n          <div>\n            <div class=\"traj-head mono\">\n              <span>FREE ENERGY BASIN &amp; Cα RMSD CONVERGENCE<\/span>\n              <span id=\"simStatus\">Converged · 500 ns<\/span>\n            <\/div>\n            <svg class=\"traj-svg\" viewBox=\"0 0 540 170\" aria-label=\"Molecular trajectory folding curve\">\n              <defs>\n                <linearGradient id=\"confBand\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n                  <stop offset=\"0%\" stop-color=\"#0B6E8A\" stop-opacity=\"0.22\"/>\n                  <stop offset=\"100%\" stop-color=\"#0B6E8A\" stop-opacity=\"0.02\"/>\n                <\/linearGradient>\n              <\/defs>\n              <g stroke=\"rgba(15,23,34,0.09)\" stroke-width=\"1\">\n                <line x1=\"0\" y1=\"24\" x2=\"540\" y2=\"24\"/>\n                <line x1=\"0\" y1=\"64\" x2=\"540\" y2=\"64\"/>\n                <line x1=\"0\" y1=\"104\" x2=\"540\" y2=\"104\"/>\n                <line x1=\"0\" y1=\"142\" x2=\"540\" y2=\"142\"/>\n              <\/g>\n              <path id=\"trajBand\" d=\"M 0 32 C 84 44, 152 96, 250 116 C 348 130, 430 132, 540 134 L 540 144 L 0 144 Z\" fill=\"url(#confBand)\"/>\n              <path id=\"trajPath\" d=\"M 0 32 C 84 44, 152 96, 250 116 C 348 130, 430 132, 540 134\" fill=\"none\" stroke=\"#0B6E8A\" stroke-width=\"2.4\"/>\n              <path id=\"trajRef\" d=\"M 0 46 C 92 66, 170 108, 268 122 C 360 134, 444 136, 540 138\" fill=\"none\" stroke=\"#0F1722\" stroke-opacity=\"0.34\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/>\n              <circle id=\"basinDot\" cx=\"468\" cy=\"133\" r=\"5\" fill=\"#0B6E8A\"/>\n              <g fill=\"#4C5B6E\" font-family=\"monospace\" font-size=\"12\">\n                <text x=\"4\" y=\"164\">0 ns<\/text>\n                <text x=\"168\" y=\"164\">150 ns<\/text>\n                <text x=\"342\" y=\"164\">350 ns<\/text>\n                <text x=\"492\" y=\"164\">500 ns<\/text>\n              <\/g>\n            <\/svg>\n          <\/div>\n\n          <aside class=\"wb-rail\">\n            <div class=\"metric-line\">\n              <span class=\"mono\">Cα RMSD<\/span>\n              <strong class=\"highlight\" id=\"mRmsd\">0.84 Å<\/strong>\n            <\/div>\n            <div class=\"metric-line\">\n              <span class=\"mono\">pLDDT SCORE<\/span>\n              <strong id=\"mPlddt\">96.4<\/strong>\n            <\/div>\n            <div class=\"metric-line\">\n              <span class=\"mono\">FREE ENERGY ΔG<\/span>\n              <strong id=\"mDg\">-14.8 kcal<\/strong>\n            <\/div>\n            <div class=\"metric-line\" style=\"border-bottom:0;padding-bottom:0\">\n              <span class=\"mono\">POCKET VOLUME<\/span>\n              <strong id=\"mPocket\">418 Å³<\/strong>\n            <\/div>\n          <\/aside>\n        <\/div>\n\n        <div class=\"wb-footnote mono\" aria-hidden=\"true\">\n          <span>GPU CLUSTER · H100 × 8 · 1.42 S WALL TIME<\/span>\n          <span>CONFORMATIONAL ENSEMBLE · 64 STATES<\/span>\n        <\/div>\n      <\/div>\n    <\/div>\n\n    <!-- L3: True Feathered-Alpha X-Ray Fiddlehead Fern & Nautilus Foreground Occlusion -->\n    <img class=\"fg-xray\" src=\"assets/vespera-fg-alpha.png\" alt=\"\" aria-hidden=\"true\">\n  <\/section>\n\n  <!-- Below-the-Fold Monograph -->\n  <main class=\"monograph\">\n    <div class=\"container\">\n      <section class=\"chapter\" id=\"engine\">\n        <aside class=\"chapter-rail mono\">\n          <span>SECTION 01<\/span>\n          <span>THERMODYNAMIC FIDELITY<\/span>\n        <\/aside>\n        <div>\n          <h2 class=\"chapter-lead\">\n            Static crystal structures miss the allosteric states where therapeutic binders actually lock.\n          <\/h2>\n          <div class=\"prose-cols\">\n            <p>\n              Vespera Diffusion-MD pairs SE(3)-equivariant score matching with Boltzmann reweighting, reconstructing millisecond loop rearrangements in under two seconds on a single node.\n            <\/p>\n            <p>\n              Every trajectory exports direct OpenMM-compatible topologies, per-residue entropy tables, and druggable cryptic-pocket volume distributions verified against cryo-EM density maps.\n            <\/p>\n          <\/div>\n        <\/div>\n      <\/section>\n\n      <section class=\"bench-section\" id=\"benchmarks\">\n        <div class=\"bench-head\">\n          <h2>Blind Conformational Benchmark Ledger<\/h2>\n          <span class=\"mono\" style=\"color:var(--ink-light-muted)\">ALL-ATOM VALIDATION · CRYO-EM + NMR<\/span>\n        <\/div>\n        <div class=\"bench-table\">\n          <div class=\"bench-row head mono\">\n            <span>Target Class<\/span>\n            <span class=\"hide-xs\">Validation Set<\/span>\n            <span class=\"bench-num\">Median RMSD<\/span>\n            <span class=\"bench-num hide-xs\">Speedup vs MD<\/span>\n          <\/div>\n          <div class=\"bench-row\">\n            <strong>Kinase DFG-Out Allostery<\/strong>\n            <span class=\"hide-xs\">48 Holo/Apo Pairs<\/span>\n            <span class=\"bench-num bench-cyan\">0.84 Å<\/span>\n            <span class=\"bench-num hide-xs\">4,200×<\/span>\n          <\/div>\n          <div class=\"bench-row\">\n            <strong>GPCR Active-State Loops<\/strong>\n            <span class=\"hide-xs\">32 Cryo-EM Maps<\/span>\n            <span class=\"bench-num bench-cyan\">1.12 Å<\/span>\n            <span class=\"bench-num hide-xs\">3,600×<\/span>\n          <\/div>\n          <div class=\"bench-row\">\n            <strong>Cryptic Pocket Opening<\/strong>\n            <span class=\"hide-xs\">64 Apo-Bound Targets<\/span>\n            <span class=\"bench-num bench-cyan\">0.91 Å<\/span>\n            <span class=\"bench-num hide-xs\">5,100×<\/span>\n          <\/div>\n        <\/div>\n      <\/section>\n\n      <footer class=\"site-footer\" id=\"access\">\n        <div>\n          <span class=\"mono\" style=\"color:var(--ink-light-muted)\">VESPERA BIO · BASEL &amp; CAMBRIDGE<\/span>\n          <h2>Deploy Vespera inside your discovery cluster.<\/h2>\n        <\/div>\n        <button class=\"btn-light\" id=\"accessBtn\" type=\"button\">Request Scientific Evaluation<\/button>\n      <\/footer>\n    <\/div>\n  <\/main>\n\n<script>\n(() => {\n  const root = document.documentElement;\n  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');\n  let ticking = false;\n  function syncScroll() {\n    ticking = false;\n    if (rm.matches) { root.style.setProperty('--scroll-p', '0'); return; }\n    const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.9)));\n    root.style.setProperty('--scroll-p', p.toFixed(4));\n  }\n  window.addEventListener('scroll', () => {\n    if (!ticking) { ticking = true; requestAnimationFrame(syncScroll); }\n  }, { passive: true });\n  syncScroll();\n\n  const profiles = {\n    '298-42': { rmsd: '0.72 Å', plddt: '97.2', dg: '-16.1 kcal', pocket: '382 Å³', path: 'M 0 38 C 72 52, 136 108, 240 124 C 340 135, 434 137, 540 138', y: 137 },\n    '310-42': { rmsd: '0.84 Å', plddt: '96.4', dg: '-14.8 kcal', pocket: '418 Å³', path: 'M 0 32 C 84 44, 152 96, 250 116 C 348 130, 430 132, 540 134', y: 133 },\n    '340-42': { rmsd: '1.36 Å', plddt: '91.8', dg: '-11.2 kcal', pocket: '514 Å³', path: 'M 0 26 C 88 64, 178 72, 276 98 C 366 112, 444 106, 540 112', y: 110 },\n    '298-108': { rmsd: '0.76 Å', plddt: '96.9', dg: '-15.7 kcal', pocket: '394 Å³', path: 'M 0 40 C 86 58, 158 102, 260 122 C 354 134, 442 135, 540 136', y: 135 },\n    '310-108': { rmsd: '0.89 Å', plddt: '95.8', dg: '-14.2 kcal', pocket: '436 Å³', path: 'M 0 30 C 90 52, 168 88, 262 114 C 356 128, 436 129, 540 131', y: 130 },\n    '340-108': { rmsd: '1.44 Å', plddt: '90.6', dg: '-10.6 kcal', pocket: '538 Å³', path: 'M 0 24 C 96 58, 186 82, 286 92 C 378 104, 456 98, 540 106', y: 103 }\n  };\n\n  let curTemp = '310';\n  let curSeed = '42';\n  const tempBtns = Array.from(document.querySelectorAll('[data-temp]'));\n  const seedBtn = document.getElementById('seedBtn');\n  const runSimBtn = document.getElementById('runSimBtn');\n  const simStatus = document.getElementById('simStatus');\n  const wbSub = document.getElementById('wbSub');\n\n  function applyProfile(animate = false) {\n    const p = profiles[`${curTemp}-${curSeed}`];\n    wbSub.textContent = `Target: PDB 8VSP · Explicit TIP3P Solvent · Seed ${curSeed}`;\n    document.getElementById('mRmsd').textContent = p.rmsd;\n    document.getElementById('mPlddt').textContent = p.plddt;\n    document.getElementById('mDg').textContent = p.dg;\n    document.getElementById('mPocket').textContent = p.pocket;\n    const pathEl = document.getElementById('trajPath');\n    pathEl.setAttribute('d', p.path);\n    document.getElementById('trajBand').setAttribute('d', `${p.path} L 540 144 L 0 144 Z`);\n    document.getElementById('basinDot').setAttribute('cy', String(p.y));\n\n    if (animate && !rm.matches) {\n      const len = pathEl.getTotalLength();\n      pathEl.style.strokeDasharray = `${len}`;\n      pathEl.style.strokeDashoffset = `${len}`;\n      simStatus.textContent = 'Sampling 64 states…';\n      pathEl.animate(\n        [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],\n        { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }\n      ).onfinish = () => {\n        pathEl.style.strokeDasharray = 'none';\n        pathEl.style.strokeDashoffset = '0';\n        simStatus.textContent = `Converged · ${curTemp} K · 500 ns`;\n      };\n    } else {\n      simStatus.textContent = `Converged · ${curTemp} K · 500 ns`;\n    }\n  }\n\n  tempBtns.forEach((btn) => {\n    btn.addEventListener('click', () => {\n      curTemp = btn.dataset.temp;\n      tempBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));\n      applyProfile(true);\n    });\n  });\n\n  seedBtn.addEventListener('click', () => {\n    curSeed = curSeed === '42' ? '108' : '42';\n    seedBtn.textContent = `Seed ${curSeed}`;\n    applyProfile(true);\n  });\n\n  runSimBtn.addEventListener('click', () => applyProfile(true));\n\n  const accessBtn = document.getElementById('accessBtn');\n  let requested = false;\n  accessBtn.addEventListener('click', () => {\n    requested = !requested;\n    accessBtn.textContent = requested ? 'Evaluation Queued · #VB-209' : 'Request Scientific Evaluation';\n  });\n})();\n<\/script>\n<\/body>\n<\/html>\n", "sourceLabel": "vespera-bio.html"}}, {"id": "aurelia", "name": "03 · Aurelia", "tagline": "Sculpted Liquid Amber Serum × Dual-Phone Longevity App × Golden Wave Occlusion", "northStar": "Terracotta / Liquid Amber (L1 alabaster-amber studio + L2 dual live phones + L3 white-key amber crest)", "axes": {"layout": "Centered Ivory Dual-Phone Immersion Stage", "typography": "Editorial Atelier Serif + Clean Humanist Sans", "palette": "Alabaster Ivory / Burnt Umber + Golden Amber", "anchor": "Liquid Amber Serum + White-Key Wave Crest"}, "notes": "Two live interactive smartphones (Barrier Index 92 biomarker dial + checkable AM/PM My Formula protocol) rising out of sculpted golden amber serum with wave crest lapping over lower bezels.", "isBaseline": false, "payload": {"kind": "html", "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Aurelia — Cellular Barrier &amp; Lipid Longevity<\/title>\n<style>\n  :root {\n    --bg-ivory: #FBF8F3;\n    --bg-cream: #F3ECE0;\n    --ink-umber: #1F1710;\n    --ink-muted: #5F5144;\n    --accent-amber: #A65E14;\n    --accent-gold: #D48E2A;\n    --hairline: rgba(31, 23, 16, 0.14);\n    --hairline-strong: rgba(31, 23, 16, 0.28);\n    --phone-bezel: #1B1815;\n    --phone-screen: #FDFBF7;\n    --font-serif: \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Georgia, \"Songti SC\", serif;\n    --font-sans: -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", \"SF Pro Text\", \"PingFang SC\", sans-serif;\n    --font-mono: \"SFMono-Regular\", ui-monospace, Menlo, Consolas, monospace;\n    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);\n    --scroll-p: 0;\n  }\n\n  *, *::before, *::after { box-sizing: border-box; }\n  html { scroll-behavior: smooth; }\n  body {\n    margin: 0;\n    background: var(--bg-ivory);\n    color: var(--ink-umber);\n    font-family: var(--font-sans);\n    font-size: 15px;\n    line-height: 1.58;\n    overflow-x: hidden;\n  }\n  a { color: inherit; text-decoration: none; }\n  button { font: inherit; color: inherit; cursor: pointer; }\n  :focus-visible { outline: 2px solid var(--accent-amber); outline-offset: 2px; }\n  .mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }\n\n  /* =========================================================\n     L4 — Editorial Ivory Header\n     ========================================================= */\n  .topbar {\n    position: fixed;\n    top: 0;\n    left: 0;\n    right: 0;\n    z-index: 40;\n    height: 60px;\n    padding: 0 36px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    background: rgba(251, 248, 243, 0.86);\n    backdrop-filter: blur(10px);\n    -webkit-backdrop-filter: blur(10px);\n    border-bottom: 1px solid var(--hairline);\n  }\n  .brand {\n    display: inline-flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 44px;\n    font-family: var(--font-serif);\n    font-size: 21px;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n  }\n  .nav-links {\n    display: flex;\n    align-items: center;\n    gap: 24px;\n    font-size: 14px;\n    color: var(--ink-muted);\n  }\n  .nav-links a {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;\n    padding: 0 4px;\n    transition: color 150ms var(--ease-out);\n  }\n  .nav-links a:hover { color: var(--ink-umber); }\n  .nav-cta {\n    display: inline-flex;\n    align-items: center;\n    min-height: 40px;\n    padding: 0 18px;\n    background: var(--ink-umber);\n    color: var(--bg-ivory);\n    font-size: 13px;\n    font-weight: 500;\n  }\n  .nav-cta:hover { opacity: 0.9; }\n\n  /* =========================================================\n     DUAL-PLANE LIQUID AMBER HERO STAGE\n     ========================================================= */\n  .hero-stage {\n    position: relative;\n    min-height: 860px;\n    height: clamp(860px, 100svh, 960px);\n    width: 100%;\n    overflow: hidden;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    padding: 72px 28px 0;\n    background: var(--bg-ivory);\n  }\n\n  /* L1: Sculpted Liquid Amber Serum Backplate */\n  .hero-bg {\n    position: absolute;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    z-index: 10;\n    width: 100%;\n    height: 76%;\n    object-fit: cover;\n    object-position: center 70%;\n    pointer-events: none;\n    transform: translate3d(0, calc(var(--scroll-p) * 20px), 0);\n    will-change: transform;\n  }\n  /* Seamless alabaster studio dissolve at top so headline rests on pure warm ivory */\n  .hero-ivory-blend {\n    position: absolute;\n    inset: 0;\n    z-index: 11;\n    pointer-events: none;\n    background: linear-gradient(\n      180deg,\n      #FBF8F3 0%,\n      #FBF8F3 28%,\n      rgba(251, 248, 243, 0.72) 44%,\n      rgba(251, 248, 243, 0.0) 62%\n    );\n  }\n\n  /* L2: Editorial Headline + Dual Live Interactive Smartphones */\n  .hero-content {\n    position: relative;\n    z-index: 15;\n    width: 100%;\n    max-width: 1120px;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 20px;\n  }\n\n  .hero-copy {\n    text-align: center;\n    max-width: 720px;\n  }\n  .hero-kicker {\n    margin: 0 0 8px;\n    color: var(--accent-amber);\n    letter-spacing: 0.14em;\n    text-transform: uppercase;\n  }\n  .hero-copy h1 {\n    margin: 0 0 10px;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(2.15rem, 3.65vw, 3.15rem);\n    line-height: 1.06;\n    letter-spacing: -0.025em;\n    color: var(--ink-umber);\n  }\n  .hero-copy p {\n    margin: 0 auto 16px;\n    font-size: 15px;\n    color: var(--ink-muted);\n    max-width: 52ch;\n  }\n  .hero-actions {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: center;\n    gap: 12px;\n  }\n  .btn-solid {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    min-height: 46px;\n    padding: 0 24px;\n    background: var(--ink-umber);\n    color: var(--bg-ivory);\n    border: 1px solid var(--ink-umber);\n    font-size: 14px;\n    font-weight: 500;\n    transition: opacity 150ms var(--ease-out);\n  }\n  .btn-solid:hover { opacity: 0.9; }\n  .btn-outline {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    min-height: 46px;\n    padding: 0 22px;\n    background: rgba(251, 248, 243, 0.90);\n    color: var(--ink-umber);\n    border: 1px solid var(--hairline-strong);\n    font-size: 14px;\n    font-weight: 500;\n  }\n  .btn-outline:hover { border-color: var(--ink-umber); }\n\n  /* Dual Live Smartphone Stage (Rising directly out of golden amber serum) */\n  .phone-pair {\n    display: grid;\n    grid-template-columns: repeat(2, 304px);\n    gap: 28px;\n    align-items: start;\n    margin-top: 6px;\n  }\n\n  .phone-frame {\n    background: var(--phone-screen);\n    border: 8px solid var(--phone-bezel);\n    border-bottom: 0;\n    border-radius: 34px 34px 0 0;\n    padding: 14px 16px 210px;\n    box-shadow: 0 32px 68px rgba(74, 42, 8, 0.28), 0 4px 18px rgba(31, 23, 16, 0.14);\n    display: flex;\n    flex-direction: column;\n    gap: 11px;\n    min-height: 580px;\n    position: relative;\n  }\n  .phone-notch {\n    width: 72px;\n    height: 6px;\n    background: rgba(31, 23, 16, 0.14);\n    border-radius: 99px;\n    margin: 0 auto 2px;\n  }\n  .phone-head {\n    display: flex;\n    justify-content: space-between;\n    align-items: baseline;\n    border-bottom: 1px solid var(--hairline);\n    padding-bottom: 10px;\n  }\n  .phone-title {\n    margin: 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: 20px;\n    line-height: 1.15;\n  }\n\n  /* Phone 1: Interactive Barrier Index · 92 Biomarker Dial */\n  .dial-box {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 8px;\n    padding: 4px 0;\n  }\n  .dial-svg { width: 132px; height: 132px; display: block; }\n  .dial-progress {\n    transform: rotate(-90deg);\n    transform-origin: 74px 74px;\n    transition: stroke-dashoffset 320ms var(--ease-out);\n  }\n  .bio-tabs {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 4px;\n    background: var(--bg-cream);\n    padding: 3px;\n  }\n  .bio-tab {\n    border: 0;\n    background: transparent;\n    padding: 0 4px;\n    min-height: 40px;\n    font-family: var(--font-mono);\n    font-size: 12px;\n    color: var(--ink-muted);\n    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);\n  }\n  .bio-tab[aria-pressed=\"true\"] {\n    background: var(--phone-screen);\n    color: var(--ink-umber);\n    font-weight: 600;\n  }\n  .bio-summary {\n    display: flex;\n    justify-content: space-between;\n    padding-top: 8px;\n    border-top: 1px solid var(--hairline);\n    font-size: 13px;\n    color: var(--ink-muted);\n  }\n\n  /* Phone 2: Interactive Checkable AM/PM Protocol */\n  .ampm-switch {\n    display: inline-flex;\n    background: var(--bg-cream);\n    padding: 2px;\n    gap: 2px;\n  }\n  .ampm-btn {\n    border: 0;\n    background: transparent;\n    padding: 0 12px;\n    min-height: 36px;\n    min-width: 44px;\n    font-family: var(--font-mono);\n    font-size: 12px;\n    color: var(--ink-muted);\n  }\n  .ampm-btn[aria-pressed=\"true\"] {\n    background: var(--ink-umber);\n    color: var(--bg-ivory);\n  }\n  .protocol-list {\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n  }\n  .step-btn {\n    width: 100%;\n    text-align: left;\n    background: var(--bg-ivory);\n    border: 1px solid var(--hairline);\n    padding: 10px 12px;\n    min-height: 52px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);\n  }\n  .step-btn:hover { border-color: var(--ink-umber); }\n  .step-btn[aria-pressed=\"true\"] {\n    background: #F7EFE2;\n    border-color: var(--accent-amber);\n  }\n  .step-check {\n    width: 22px;\n    height: 22px;\n    border: 1.5px solid var(--hairline-strong);\n    display: grid;\n    place-items: center;\n    font-family: var(--font-mono);\n    font-size: 12px;\n    flex-shrink: 0;\n  }\n  .step-btn[aria-pressed=\"true\"] .step-check {\n    background: var(--accent-amber);\n    border-color: var(--accent-amber);\n    color: #FFFFFF;\n  }\n  .step-name { display: block; font-size: 13px; font-weight: 500; color: var(--ink-umber); }\n  .step-dose { display: block; color: var(--ink-muted); }\n  .adherence-foot {\n    display: flex;\n    justify-content: space-between;\n    padding-top: 8px;\n    border-top: 1px solid var(--hairline);\n    color: var(--ink-muted);\n  }\n\n  /* L3: Real Feathered-Alpha Golden Liquid Wave Crest (zero horizontal crop, envelopes lower bezels cleanly) */\n  .fg-amber {\n    position: absolute;\n    left: 0;\n    right: 0;\n    bottom: -140px;\n    z-index: 20;\n    pointer-events: none;\n    width: 100%;\n    height: auto;\n    display: block;\n    mix-blend-mode: normal;\n    transform: translate3d(0, calc(var(--scroll-p) * -42px), 0);\n    will-change: transform;\n  }\n\n  /* =========================================================\n     BELOW-THE-FOLD CLINICAL MONOGRAPH\n     ========================================================= */\n  .monograph {\n    position: relative;\n    z-index: 25;\n    background: var(--bg-ivory);\n    border-top: 2px solid #D48E2A;\n  }\n  .container {\n    max-width: 1180px;\n    margin: 0 auto;\n    padding: 0 36px;\n  }\n\n  .chapter {\n    padding: 84px 0 72px;\n    border-bottom: 1px solid var(--hairline);\n    display: grid;\n    grid-template-columns: 230px 1fr;\n    gap: 24px 52px;\n  }\n  .chapter-rail { color: var(--ink-muted); display: flex; flex-direction: column; gap: 6px; }\n  .chapter-lead {\n    margin: 0 0 24px;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.85rem, 3.3vw, 2.7rem);\n    line-height: 1.15;\n    max-width: 24ch;\n  }\n  .prose-cols {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 24px 36px;\n    color: var(--ink-muted);\n    max-width: 760px;\n  }\n  .prose-cols p { margin: 0; }\n\n  .assay-section {\n    padding: 72px 0;\n    border-bottom: 1px solid var(--hairline);\n  }\n  .assay-head {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: baseline;\n    gap: 12px;\n    margin-bottom: 24px;\n  }\n  .assay-head h2 {\n    margin: 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.6rem, 2.8vw, 2.2rem);\n  }\n  .assay-table { border-top: 1px solid var(--ink-umber); }\n  .assay-row {\n    display: grid;\n    grid-template-columns: 1.4fr 1fr 120px 120px;\n    gap: 12px 20px;\n    padding: 15px 0;\n    border-bottom: 1px solid var(--hairline);\n    align-items: baseline;\n    font-size: 14px;\n  }\n  .assay-row.head { color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }\n  .assay-num { text-align: right; font-family: var(--font-mono); font-size: 13px; }\n  .assay-amber { color: var(--accent-amber); font-weight: 600; }\n\n  .site-footer {\n    padding: 64px 0 84px;\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    align-items: flex-end;\n    gap: 24px;\n  }\n  .site-footer h2 {\n    margin: 8px 0 0;\n    font-family: var(--font-serif);\n    font-weight: 400;\n    font-size: clamp(1.65rem, 3vw, 2.4rem);\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    html { scroll-behavior: auto; }\n    .hero-bg, .fg-amber { transform: none !important; }\n    .dial-progress { transition: none !important; }\n  }\n\n  @media (max-width: 760px) {\n    .topbar { padding: 0 16px; }\n    .nav-links .hide-sm { display: none; }\n    .hero-stage { height: auto; min-height: 0; padding: 82px 16px 110px; }\n    .hero-bg { height: 52%; }\n    .phone-pair { grid-template-columns: 1fr; width: min(334px, 100%); gap: 20px; }\n    .phone-frame { min-height: 0; padding: 16px 16px 26px; border-radius: 26px; border: 6px solid var(--phone-bezel); }\n    .phone-frame.phone-lower { padding-bottom: 64px; }\n    .ampm-btn { min-height: 40px; }\n    .fg-amber { width: 120%; left: -10%; height: auto; bottom: -26px; }\n    .container { padding: 0 18px; }\n    .chapter { grid-template-columns: 1fr; padding: 56px 0; }\n    .prose-cols { grid-template-columns: 1fr; }\n    .assay-row { grid-template-columns: 1fr auto; }\n    .assay-row .hide-xs { display: none; }\n  }\n<\/style>\n<\/head>\n<body>\n  <header class=\"topbar\">\n    <a class=\"brand\" href=\"#top\">Aurelia<\/a>\n    <nav class=\"nav-links\" aria-label=\"Primary navigation\">\n      <a class=\"hide-sm\" href=\"#science\">Lipid Biology<\/a>\n      <a class=\"hide-sm\" href=\"#assay\">Clinical Assay<\/a>\n      <a class=\"nav-cta\" href=\"#diagnostic\">Diagnostic<\/a>\n    <\/nav>\n  <\/header>\n\n  <section class=\"hero-stage\" id=\"top\" aria-label=\"Aurelia cellular longevity dual-phone showcase\">\n    <!-- L1: Sculpted Liquid Golden Amber Serum Backplate -->\n    <img class=\"hero-bg\" src=\"assets/aurelia-bg.jpg\" alt=\"\" aria-hidden=\"true\">\n    <div class=\"hero-ivory-blend\" aria-hidden=\"true\"><\/div>\n\n    <!-- L2: Warm Editorial Ivory Copy + Two Live Interactive Smartphones -->\n    <div class=\"hero-content\">\n      <div class=\"hero-copy\">\n        <p class=\"hero-kicker mono\">Cellular Barrier · Geneva Lab<\/p>\n        <h1>Cellular longevity, calibrated to your barrier.<\/h1>\n        <p>Cold-pressed phytoceramide lipid emulsions paired with longitudinal transepidermal biomarker tracking — compounded per skin cycle.<\/p>\n        <div class=\"hero-actions\">\n          <a class=\"btn-solid\" href=\"#diagnostic\">Begin Barrier Diagnostic<\/a>\n          <a class=\"btn-outline\" href=\"#assay\">Read 12-Week Assay<\/a>\n        <\/div>\n      <\/div>\n\n      <div class=\"phone-pair\">\n        <!-- Live Phone 1: Interactive Barrier Index · 92 Biomarker Dial -->\n        <div class=\"phone-frame\" aria-label=\"Interactive Barrier Index smartphone preview\">\n          <div class=\"phone-notch\" aria-hidden=\"true\"><\/div>\n          <div class=\"phone-head\">\n            <h2 class=\"phone-title\">Barrier Index<\/h2>\n            <span class=\"mono\" style=\"color:var(--accent-amber)\">DAY 42<\/span>\n          <\/div>\n\n          <div class=\"dial-box\">\n            <svg class=\"dial-svg\" viewBox=\"0 0 148 148\" aria-label=\"Barrier integrity score dial\">\n              <circle cx=\"74\" cy=\"74\" r=\"58\" fill=\"none\" stroke=\"rgba(31,23,16,0.10)\" stroke-width=\"8\"/>\n              <circle class=\"dial-progress\" id=\"dialCircle\" cx=\"74\" cy=\"74\" r=\"58\" fill=\"none\"\n                stroke=\"#B66B16\" stroke-width=\"8\" stroke-linecap=\"round\"\n                stroke-dasharray=\"364.4\" stroke-dashoffset=\"29.15\"/>\n              <text x=\"74\" y=\"72\" text-anchor=\"middle\" font-family=\"Iowan Old Style, Georgia, serif\" font-size=\"38\" fill=\"#1F1710\" id=\"dialScore\">92<\/text>\n              <text x=\"74\" y=\"94\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" fill=\"#5F5144\" id=\"dialUnit\">CERAMIDE IDX<\/text>\n            <\/svg>\n          <\/div>\n\n          <div class=\"bio-tabs\" role=\"group\" aria-label=\"Select biomarker metric\">\n            <button class=\"bio-tab\" type=\"button\" data-bio=\"ceramide\" aria-pressed=\"true\">Ceramide<\/button>\n            <button class=\"bio-tab\" type=\"button\" data-bio=\"tewl\" aria-pressed=\"false\">TEWL<\/button>\n            <button class=\"bio-tab\" type=\"button\" data-bio=\"lipid\" aria-pressed=\"false\">Lipids<\/button>\n          <\/div>\n\n          <div class=\"bio-summary\">\n            <span id=\"bioDelta\">+18.4% vs Day 01<\/span>\n            <strong class=\"mono\" id=\"bioStatus\" style=\"color:var(--accent-amber)\">OPTIMAL<\/strong>\n          <\/div>\n        <\/div>\n\n        <!-- Live Phone 2: Checkable AM/PM My Formula Protocol -->\n        <div class=\"phone-frame phone-lower\" aria-label=\"Interactive My Formula protocol smartphone preview\">\n          <div class=\"phone-notch\" aria-hidden=\"true\"><\/div>\n          <div class=\"phone-head\">\n            <h2 class=\"phone-title\">My Formula<\/h2>\n            <div class=\"ampm-switch\" role=\"group\" aria-label=\"Morning or Evening routine\">\n              <button class=\"ampm-btn\" type=\"button\" data-routine=\"am\" aria-pressed=\"true\">AM<\/button>\n              <button class=\"ampm-btn\" type=\"button\" data-routine=\"pm\" aria-pressed=\"false\">PM<\/button>\n            <\/div>\n          <\/div>\n\n          <div class=\"protocol-list\" id=\"protocolList\">\n            <button class=\"step-btn\" type=\"button\" data-step=\"0\" aria-pressed=\"true\">\n              <div>\n                <span class=\"step-name\" id=\"stepName0\">01 · Bio-Ferment Essence<\/span>\n                <span class=\"step-dose mono\" id=\"stepDose0\">3 drops · Hydrate<\/span>\n              <\/div>\n              <span class=\"step-check\" aria-hidden=\"true\">✓<\/span>\n            <\/button>\n            <button class=\"step-btn\" type=\"button\" data-step=\"1\" aria-pressed=\"true\">\n              <div>\n                <span class=\"step-name\" id=\"stepName1\">02 · Amber Lipid Serum 04<\/span>\n                <span class=\"step-dose mono\" id=\"stepDose1\">4 drops · Seal<\/span>\n              <\/div>\n              <span class=\"step-check\" aria-hidden=\"true\">✓<\/span>\n            <\/button>\n            <button class=\"step-btn\" type=\"button\" data-step=\"2\" aria-pressed=\"false\">\n              <div>\n                <span class=\"step-name\" id=\"stepName2\">03 · Mineral UV Emulsion<\/span>\n                <span class=\"step-dose mono\" id=\"stepDose2\">2 pumps · Protect<\/span>\n              <\/div>\n              <span class=\"step-check\" aria-hidden=\"true\"><\/span>\n            <\/button>\n          <\/div>\n\n          <div class=\"adherence-foot mono\">\n            <span id=\"adherenceCount\">2 / 3 APPLIED<\/span>\n            <span>BATCH #A-049<\/span>\n          <\/div>\n        <\/div>\n      <\/div>\n    <\/div>\n\n    <!-- L3: True Feathered-Alpha Golden Liquid Wave Crest (lapping cleanly over lower bezels) -->\n    <img class=\"fg-amber\" src=\"assets/aurelia-fg-alpha.png\" alt=\"\" aria-hidden=\"true\">\n  <\/section>\n\n  <!-- Below-the-Fold Clinical Monograph -->\n  <main class=\"monograph\">\n    <div class=\"container\">\n      <section class=\"chapter\" id=\"science\">\n        <aside class=\"chapter-rail mono\">\n          <span>CHAPTER 01<\/span>\n          <span>LAMELLAR BIOMIMICRY<\/span>\n        <\/aside>\n        <div>\n          <h2 class=\"chapter-lead\">\n            Restoring stratum corneum lipid ratios in the exact 3 : 1 : 1 molar geometry of youthful skin.\n          <\/h2>\n          <div class=\"prose-cols\">\n            <p>\n              Most botanical oils sit inertly on the surface without integrating into intercellular lipid lamellae. Aurelia compounds bio-identical ceramide NP, free fatty acids, and plant cholesterol in cold-vacuum suspension.\n            <\/p>\n            <p>\n              Every 28-day refill adjusts active concentration automatically from your seasonal humidity exposure and corneometer moisture readings inside the companion app.\n            <\/p>\n          <\/div>\n        <\/div>\n      <\/section>\n\n      <section class=\"assay-section\" id=\"assay\">\n        <div class=\"assay-head\">\n          <h2>12-Week Instrumental Clinical Assay<\/h2>\n          <span class=\"mono\" style=\"color:var(--ink-muted)\">N = 64 SUBJECTS · DOUBLE-BLIND CORNEOMETRY<\/span>\n        <\/div>\n        <div class=\"assay-table\">\n          <div class=\"assay-row head mono\">\n            <span>Biomarker<\/span>\n            <span class=\"hide-xs\">Instrument<\/span>\n            <span class=\"assay-num\">Week 04<\/span>\n            <span class=\"assay-num hide-xs\">Week 12<\/span>\n          <\/div>\n          <div class=\"assay-row\">\n            <strong>Transepidermal Water Loss<\/strong>\n            <span class=\"hide-xs\">Tewameter TM Hex<\/span>\n            <span class=\"assay-num assay-amber\">-24.1%<\/span>\n            <span class=\"assay-num assay-amber hide-xs\">-36.8%<\/span>\n          <\/div>\n          <div class=\"assay-row\">\n            <strong>Ceramide NP Density<\/strong>\n            <span class=\"hide-xs\">Raman Spectroscopy<\/span>\n            <span class=\"assay-num assay-amber\">+14.6%<\/span>\n            <span class=\"assay-num assay-amber hide-xs\">+29.2%<\/span>\n          <\/div>\n          <div class=\"assay-row\">\n            <strong>Surface Elasticity (R2)<\/strong>\n            <span class=\"hide-xs\">Cutometer Dual MPA<\/span>\n            <span class=\"assay-num assay-amber\">+11.2%<\/span>\n            <span class=\"assay-num assay-amber hide-xs\">+21.5%<\/span>\n          <\/div>\n        <\/div>\n      <\/section>\n\n      <footer class=\"site-footer\" id=\"diagnostic\">\n        <div>\n          <span class=\"mono\" style=\"color:var(--ink-muted)\">AURELIA GENEVA · COLD-COMPOUNDED TO ORDER<\/span>\n          <h2>Reserve your Cycle 01 lipid kit.<\/h2>\n        <\/div>\n        <button class=\"btn-solid\" id=\"kitBtn\" type=\"button\">Begin 3-Minute Barrier Profile<\/button>\n      <\/footer>\n    <\/div>\n  <\/main>\n\n<script>\n(() => {\n  const root = document.documentElement;\n  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');\n  let ticking = false;\n  function syncScroll() {\n    ticking = false;\n    if (rm.matches) { root.style.setProperty('--scroll-p', '0'); return; }\n    const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.9)));\n    root.style.setProperty('--scroll-p', p.toFixed(4));\n  }\n  window.addEventListener('scroll', () => {\n    if (!ticking) { ticking = true; requestAnimationFrame(syncScroll); }\n  }, { passive: true });\n  syncScroll();\n\n  // Phone 1: Interactive Biomarker Dial\n  const bioData = {\n    ceramide: { score: 92, unit: 'CERAMIDE IDX', delta: '+18.4% vs Day 01', status: 'OPTIMAL' },\n    tewl: { score: 88, unit: 'TEWL 4.1 G/H', delta: '-31.2% water loss', status: 'SEALED' },\n    lipid: { score: 95, unit: '3:1:1 RATIO', delta: '+24.0% lamellar', status: 'PEAK' }\n  };\n  const circ = 2 * Math.PI * 58;\n  const dialCircle = document.getElementById('dialCircle');\n  const bioTabs = Array.from(document.querySelectorAll('.bio-tab'));\n\n  bioTabs.forEach((tab) => {\n    tab.addEventListener('click', () => {\n      const b = bioData[tab.dataset.bio];\n      bioTabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));\n      dialCircle.style.strokeDashoffset = String((circ * (1 - b.score / 100)).toFixed(2));\n      document.getElementById('dialScore').textContent = String(b.score);\n      document.getElementById('dialUnit').textContent = b.unit;\n      document.getElementById('bioDelta').textContent = b.delta;\n      document.getElementById('bioStatus').textContent = b.status;\n    });\n  });\n\n  // Phone 2: Checkable AM/PM Protocol\n  const routines = {\n    am: [\n      { name: '01 · Bio-Ferment Essence', dose: '3 drops · Hydrate', done: true },\n      { name: '02 · Amber Lipid Serum 04', dose: '4 drops · Seal', done: true },\n      { name: '03 · Mineral UV Emulsion', dose: '2 pumps · Protect', done: false }\n    ],\n    pm: [\n      { name: '01 · Squalane Balm Cleanse', dose: '60 sec · Emulsify', done: true },\n      { name: '02 · Retinal Peptide Micro', dose: '1 pump · Renew', done: false },\n      { name: '03 · Night Ceramide Veil', dose: 'Pea size · Recover', done: false }\n    ]\n  };\n  let curRoutine = 'am';\n  const ampmBtns = Array.from(document.querySelectorAll('.ampm-btn'));\n  const stepBtns = Array.from(document.querySelectorAll('.step-btn'));\n  const adherenceCount = document.getElementById('adherenceCount');\n\n  function renderRoutine() {\n    const items = routines[curRoutine];\n    let doneCount = 0;\n    items.forEach((item, i) => {\n      const btn = stepBtns[i];\n      if (item.done) doneCount++;\n      btn.setAttribute('aria-pressed', String(item.done));\n      document.getElementById(`stepName${i}`).textContent = item.name;\n      document.getElementById(`stepDose${i}`).textContent = item.dose;\n      btn.querySelector('.step-check').textContent = item.done ? '✓' : '';\n    });\n    adherenceCount.textContent = `${doneCount} / ${items.length} APPLIED`;\n  }\n\n  ampmBtns.forEach((btn) => {\n    btn.addEventListener('click', () => {\n      curRoutine = btn.dataset.routine;\n      ampmBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));\n      renderRoutine();\n    });\n  });\n\n  stepBtns.forEach((btn) => {\n    btn.addEventListener('click', () => {\n      const idx = Number(btn.dataset.step);\n      routines[curRoutine][idx].done = !routines[curRoutine][idx].done;\n      renderRoutine();\n    });\n  });\n\n  const kitBtn = document.getElementById('kitBtn');\n  let started = false;\n  kitBtn.addEventListener('click', () => {\n    started = !started;\n    kitBtn.textContent = started ? 'Profile Session Open · #AU-042' : 'Begin 3-Minute Barrier Profile';\n  });\n})();\n<\/script>\n<\/body>\n<\/html>\n", "sourceLabel": "aurelia.html"}}], "divergence": {"passed": true, "overlaps": [], "checkedCount": 3}};
+
+    const state = {
+      mode: 'compare', // 'compare' | 'single'
+      viewport: 'desktop', // 'desktop' | 'mobile'
+      activeIndex: 0,
+      theme: 'light',
+      matrixOpen: false,
+    };
+
+    const els = {
+      title: document.getElementById('wb-title'),
+      brief: document.getElementById('wb-brief'),
+      grid: document.getElementById('compare-grid'),
+      tabs: document.getElementById('jump-tabs'),
+      btnCompare: document.getElementById('btn-mode-compare'),
+      btnSingle: document.getElementById('btn-mode-single'),
+      btnDesktop: document.getElementById('btn-vp-desktop'),
+      btnMobile: document.getElementById('btn-vp-mobile'),
+      btnMatrix: document.getElementById('btn-matrix'),
+      btnTheme: document.getElementById('btn-theme'),
+      drawer: document.getElementById('matrix-drawer'),
+      drawerBody: document.getElementById('matrix-body'),
+      btnCloseMatrix: document.getElementById('btn-close-matrix'),
+      modal: document.getElementById('handoff-modal'),
+      modalStatus: document.getElementById('handoff-status'),
+      modalText: document.getElementById('handoff-textarea'),
+      btnCloseModal: document.getElementById('btn-close-handoff'),
+      btnCopyAgain: document.getElementById('btn-copy-again'),
+      toast: document.getElementById('toast'),
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.setAttribute('data-visible', 'true');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.setAttribute('data-visible', 'false');
+      }, 2600);
+    }
+
+    function buildHandoffPrompt(cand) {
+      const lines = [
+        'Selected Direction: ' + cand.id + ' · ' + cand.name,
+      ];
+      if (cand.northStar) lines.push('Design North Star: ' + cand.northStar);
+      const ax = cand.axes || {};
+      const axParts = [];
+      if (ax.layout) axParts.push('Layout=' + ax.layout);
+      if (ax.typography) axParts.push('Typography=' + ax.typography);
+      if (ax.palette) axParts.push('Palette=' + ax.palette);
+      if (ax.anchor) axParts.push('Anchor=' + ax.anchor);
+      if (axParts.length) lines.push('4-Axis Signature: ' + axParts.join(' | '));
+      if (cand.notes) lines.push('Notes: ' + cand.notes);
+      lines.push('');
+      lines.push('Proceed with this direction: implement the full desktop + mobile build, preserve its visual North Star, and run real-browser verification.');
+      return lines.join('\n');
+    }
+
+    async function selectDirection(cand) {
+      const prompt = buildHandoffPrompt(cand);
+      els.modalText.value = prompt;
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(prompt);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (copied) {
+        els.modalStatus.textContent = 'Copied handoff prompt for "' + cand.name + '" to clipboard.';
+        showToast('Copied handoff prompt for ' + cand.name);
+      } else {
+        els.modalStatus.textContent = 'Clipboard blocked — copy the handoff prompt below:';
+        els.modal.setAttribute('data-open', 'true');
+        els.modalText.focus();
+        els.modalText.select();
+      }
+    }
+
+    function getViewportDims() {
+      return state.viewport === 'mobile'
+        ? { w: 390, h: 780 }
+        : { w: 1280, h: 820 };
+    }
+
+    const stageScalers = [];
+
+    function rescaleStages() {
+      const dims = getViewportDims();
+      for (const entry of stageScalers) {
+        const availW = Math.max(180, entry.wrap.clientWidth - 28);
+        const scale = state.mode === 'single'
+          ? Math.min(1, availW / dims.w)
+          : Math.min(1, availW / dims.w);
+        const scaledW = Math.round(dims.w * scale);
+        const scaledH = Math.round(dims.h * scale);
+
+        entry.shell.style.width = scaledW + 'px';
+        entry.shell.style.height = scaledH + 'px';
+        entry.shell.classList.toggle('mobile-frame', state.viewport === 'mobile');
+
+        entry.scaler.style.width = dims.w + 'px';
+        entry.scaler.style.height = dims.h + 'px';
+        entry.scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+
+        if (entry.iframe) {
+          entry.iframe.width = String(dims.w);
+          entry.iframe.height = String(dims.h);
+        }
+      }
+    }
+
+    function renderCard(cand, idx) {
+      const col = document.createElement('article');
+      col.className = 'cand-col' + (idx === state.activeIndex ? ' is-active' : '');
+
+      const head = document.createElement('div');
+      head.className = 'cand-head';
+
+      const titleRow = document.createElement('div');
+      titleRow.className = 'cand-title-row';
+
+      const idName = document.createElement('div');
+      idName.className = 'cand-id-name';
+      const idSpan = document.createElement('span');
+      idSpan.className = 'cand-id';
+      idSpan.textContent = cand.id;
+      const nameH = document.createElement('h2');
+      nameH.className = 'cand-name';
+      nameH.textContent = cand.name;
+      idName.append(idSpan, nameH);
+
+      if (cand.isBaseline) {
+        const bTag = document.createElement('span');
+        bTag.className = 'baseline-tag';
+        bTag.textContent = 'Baseline';
+        idName.appendChild(bTag);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'cand-actions';
+
+      if (state.mode === 'compare') {
+        const inspBtn = document.createElement('button');
+        inspBtn.type = 'button';
+        inspBtn.className = 'inspect-btn';
+        inspBtn.textContent = 'Inspect';
+        inspBtn.addEventListener('click', () => {
+          state.activeIndex = idx;
+          state.mode = 'single';
+          render();
+        });
+        actions.appendChild(inspBtn);
+      }
+
+      if (!cand.isBaseline) {
+        const selBtn = document.createElement('button');
+        selBtn.type = 'button';
+        selBtn.className = 'select-btn';
+        selBtn.textContent = 'Select Direction';
+        selBtn.addEventListener('click', () => selectDirection(cand));
+        actions.appendChild(selBtn);
+      }
+
+      titleRow.append(idName, actions);
+      head.appendChild(titleRow);
+
+      if (cand.tagline || cand.northStar) {
+        const meta = document.createElement('p');
+        meta.className = 'cand-meta';
+        meta.textContent = [cand.northStar, cand.tagline].filter(Boolean).join(' — ');
+        head.appendChild(meta);
+      }
+
+      const ax = cand.axes || {};
+      if (ax.layout || ax.typography || ax.palette || ax.anchor) {
+        const strip = document.createElement('div');
+        strip.className = 'axes-strip';
+        const defs = [
+          ['Layout', ax.layout || '—'],
+          ['Type', ax.typography || '—'],
+          ['Palette', ax.palette || '—'],
+          ['Anchor', ax.anchor || '—'],
+        ];
+        for (const [k, v] of defs) {
+          const item = document.createElement('div');
+          item.className = 'axis-item';
+          const kEl = document.createElement('span');
+          kEl.className = 'axis-key';
+          kEl.textContent = k + ':';
+          const vEl = document.createElement('span');
+          vEl.className = 'axis-val';
+          vEl.textContent = v;
+          vEl.title = v;
+          item.append(kEl, vEl);
+          strip.appendChild(item);
+        }
+        head.appendChild(strip);
+      }
+
+      col.appendChild(head);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'stage-wrap';
+
+      const payload = cand.payload || {};
+      if (payload.kind === 'image') {
+        const img = document.createElement('img');
+        img.className = 'viewport-img';
+        img.src = payload.dataUrl;
+        img.alt = cand.name + ' preview';
+        wrap.appendChild(img);
+      } else {
+        const shell = document.createElement('div');
+        shell.className = 'viewport-shell';
+        const scaler = document.createElement('div');
+        scaler.className = 'viewport-scaler';
+        const iframe = document.createElement('iframe');
+        iframe.title = cand.name + ' live preview';
+        iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
+        if (payload.kind === 'html') {
+          iframe.srcdoc = payload.html;
+        } else if (payload.kind === 'url') {
+          iframe.src = payload.url;
+        }
+        scaler.appendChild(iframe);
+        shell.appendChild(scaler);
+        wrap.appendChild(shell);
+        stageScalers.push({ wrap, shell, scaler, iframe });
+      }
+
+      col.appendChild(wrap);
+
+      const foot = document.createElement('div');
+      foot.className = 'cand-foot';
+      const srcSpan = document.createElement('span');
+      srcSpan.textContent = payload.sourceLabel || '';
+      const noteSpan = document.createElement('span');
+      noteSpan.textContent = cand.notes || '';
+      foot.append(srcSpan, noteSpan);
+      col.appendChild(foot);
+
+      return col;
+    }
+
+    function renderMatrix() {
+      const div = WORKBENCH_DATA.divergence || { passed: true, overlaps: [] };
+      const cands = WORKBENCH_DATA.candidates || [];
+      els.drawerBody.innerHTML = '';
+
+      const banner = document.createElement('div');
+      banner.className = 'gate-banner ' + (div.passed ? 'is-pass' : 'has-overlap');
+      if (div.passed) {
+        banner.textContent = '4-Axis Divergence Gate: PASS — every pair of directions shares at most 1 axis.';
+      } else {
+        const details = div.overlaps.map((o) =>
+          o.aName + ' & ' + o.bName + ' share ' + o.sharedAxes.length + ' axes (' + o.sharedAxes.join(', ') + ')'
+        ).join('; ');
+        banner.textContent = '4-Axis Divergence Warning: ' + details + '. Replace color-swapped clones so pairs share <= 1 axis.';
+      }
+      els.drawerBody.appendChild(banner);
+
+      const overlapLookup = new Set();
+      for (const o of div.overlaps || []) {
+        for (const ax of o.sharedAxes) {
+          overlapLookup.add(o.aId + ':' + ax);
+          overlapLookup.add(o.bId + ':' + ax);
+        }
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'matrix-wrap';
+      const table = document.createElement('table');
+      table.className = 'matrix';
+      const thead = document.createElement('thead');
+      thead.innerHTML = '<tr><th>Direction</th><th>Layout</th><th>Typography</th><th>Palette</th><th>Visual Anchor</th></tr>';
+      const tbody = document.createElement('tbody');
+
+      for (const c of cands) {
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        tdName.textContent = c.id + ' · ' + c.name;
+        tr.appendChild(tdName);
+        for (const key of ['layout', 'typography', 'palette', 'anchor']) {
+          const td = document.createElement('td');
+          td.textContent = (c.axes && c.axes[key]) ? c.axes[key] : '—';
+          if (overlapLookup.has(c.id + ':' + key)) {
+            td.className = 'overlap-cell';
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.append(thead, tbody);
+      wrap.appendChild(table);
+      els.drawerBody.appendChild(wrap);
+    }
+
+    function render() {
+      const cands = WORKBENCH_DATA.candidates || [];
+      els.title.textContent = WORKBENCH_DATA.title || 'Design Direction Compare';
+      els.brief.textContent = WORKBENCH_DATA.brief || '';
+      els.brief.style.display = WORKBENCH_DATA.brief ? 'block' : 'none';
+
+      els.btnCompare.setAttribute('aria-pressed', String(state.mode === 'compare'));
+      els.btnSingle.setAttribute('aria-pressed', String(state.mode === 'single'));
+      els.btnDesktop.setAttribute('aria-pressed', String(state.viewport === 'desktop'));
+      els.btnMobile.setAttribute('aria-pressed', String(state.viewport === 'mobile'));
+      els.btnTheme.textContent = state.theme === 'dark' ? 'Light Chrome' : 'Dark Chrome';
+
+      const hasOverlap = WORKBENCH_DATA.divergence && !WORKBENCH_DATA.divergence.passed;
+      els.btnMatrix.classList.toggle('warn-btn', Boolean(hasOverlap));
+      els.btnMatrix.textContent = hasOverlap ? '4-Axis Matrix (Overlap)' : '4-Axis Matrix';
+
+      // Jump tabs
+      els.tabs.innerHTML = '';
+      cands.forEach((c, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'jump-tab';
+        btn.setAttribute('aria-current', String(i === state.activeIndex));
+        btn.textContent = c.id + ' · ' + c.name;
+        btn.addEventListener('click', () => {
+          state.activeIndex = i;
+          render();
+        });
+        els.tabs.appendChild(btn);
+      });
+
+      // Grid / Single view
+      stageScalers.length = 0;
+      els.grid.innerHTML = '';
+      els.grid.classList.toggle('single-mode', state.mode === 'single');
+      const cols = Math.min(3, Math.max(1, cands.length));
+      els.grid.style.setProperty('--cols', String(cols));
+
+      if (state.mode === 'single') {
+        const active = cands[state.activeIndex] || cands[0];
+        if (active) {
+          els.grid.appendChild(renderCard(active, state.activeIndex));
+        }
+      } else {
+        cands.forEach((c, i) => {
+          els.grid.appendChild(renderCard(c, i));
+        });
+      }
+
+      requestAnimationFrame(rescaleStages);
+    }
+
+    els.btnCompare.addEventListener('click', () => { state.mode = 'compare'; render(); });
+    els.btnSingle.addEventListener('click', () => { state.mode = 'single'; render(); });
+    els.btnDesktop.addEventListener('click', () => { state.viewport = 'desktop'; render(); });
+    els.btnMobile.addEventListener('click', () => { state.viewport = 'mobile'; render(); });
+    els.btnTheme.addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      render();
+    });
+    els.btnMatrix.addEventListener('click', () => {
+      renderMatrix();
+      els.drawer.setAttribute('data-open', 'true');
+    });
+    els.btnCloseMatrix.addEventListener('click', () => {
+      els.drawer.setAttribute('data-open', 'false');
+    });
+    els.drawer.addEventListener('click', (e) => {
+      if (e.target === els.drawer) els.drawer.setAttribute('data-open', 'false');
+    });
+    els.btnCloseModal.addEventListener('click', () => {
+      els.modal.setAttribute('data-open', 'false');
+    });
+    els.modal.addEventListener('click', (e) => {
+      if (e.target === els.modal) els.modal.setAttribute('data-open', 'false');
+    });
+    els.btnCopyAgain.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(els.modalText.value);
+        showToast('Copied handoff prompt');
+      } catch {
+        els.modalText.focus();
+        els.modalText.select();
+        showToast('Press Cmd/Ctrl+C to copy');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const total = (WORKBENCH_DATA.candidates || []).length;
+      if (e.key === 'Escape') {
+        els.drawer.setAttribute('data-open', 'false');
+        els.modal.setAttribute('data-open', 'false');
+      } else if (e.key === 'ArrowRight' && total > 0) {
+        state.activeIndex = (state.activeIndex + 1) % total;
+        render();
+      } else if (e.key === 'ArrowLeft' && total > 0) {
+        state.activeIndex = (state.activeIndex - 1 + total) % total;
+        render();
+      } else if (e.key === 'c' || e.key === 'C') {
+        state.mode = state.mode === 'compare' ? 'single' : 'compare';
+        render();
+      } else if (e.key === 'm' || e.key === 'M') {
+        state.viewport = state.viewport === 'desktop' ? 'mobile' : 'desktop';
+        render();
+      } else if (e.key === 'd' || e.key === 'D') {
+        const open = els.drawer.getAttribute('data-open') === 'true';
+        if (!open) renderMatrix();
+        els.drawer.setAttribute('data-open', String(!open));
+      } else if (/^[1-9]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < total) {
+          state.activeIndex = idx;
+          render();
+        }
+      }
+    });
+
+    window.addEventListener('resize', rescaleStages);
+    render();
+  </script>
+</body>
+</html>

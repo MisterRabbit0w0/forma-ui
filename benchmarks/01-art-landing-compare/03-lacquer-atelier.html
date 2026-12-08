@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kestrel Acoustics M-01 — Obsidian Lacquer Atelier</title>
+  <style>
+    :root {
+      --bg-ground: #0C0C0D;
+      --bg-surface: #141416;
+      --bg-elevated: #1D1D20;
+      --ink-primary: #F3EFE6;
+      --ink-muted: #9C968B;
+      --accent: #C5A265;
+      --hairline: rgba(197, 162, 101, 0.26);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .display-serif {
+      font-family: "Didot", "Bodoni 72", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    }
+
+    .mono {
+      font-family: "SFMono-Regular", Menlo, ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.12em;
+    }
+
+    /* Restrained gallery overhead cone (zero neon glow) */
+    .atelier-stage {
+      min-height: 100svh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(ellipse 68% 48% at 50% 0%, rgba(243, 239, 230, 0.085), transparent 72%), var(--bg-ground);
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    header.gallery-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 36px;
+      border-bottom: 1px solid var(--hairline);
+      position: relative;
+      z-index: 4;
+    }
+
+    .gallery-brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .gallery-nav {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .gallery-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .gallery-nav a:hover,
+    .gallery-nav a:focus-visible {
+      color: var(--ink-primary);
+      outline: 1px solid var(--accent);
+      outline-offset: -4px;
+    }
+
+    .edition-tag {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    /* 3-Layer Foreground-Occlusion Composition */
+    .occlusion-canvas {
+      position: relative;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 40px 24px 36px;
+    }
+
+    .vertical-axis-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: rgba(197, 162, 101, 0.14);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .kicker-top {
+      position: absolute;
+      top: 28px;
+      left: 36px;
+      right: 36px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Layer 2: Monumental display title behind the acoustic monolith */
+    .occlusion-headline {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      text-align: center;
+      font-size: clamp(3.4rem, 12.6vw, 10.6rem);
+      line-height: 0.92;
+      letter-spacing: 0.11em;
+      font-weight: 400;
+      color: var(--ink-primary);
+      user-select: none;
+    }
+
+    /* Layer 3: Sculptural foreground Kestrel M-01 obsidian & brass monitor occluding center strokes */
+    .foreground-monolith {
+      position: absolute;
+      z-index: 3;
+      width: min(226px, 52vw);
+      transform: translateY(28px);
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.72));
+      pointer-events: none;
+    }
+
+    .foreground-monolith svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .stage-footer {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 36px 28px;
+      border-top: 1px solid rgba(197, 162, 101, 0.16);
+    }
+
+    .stage-pitch {
+      margin: 0;
+      max-width: 50ch;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .brass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 24px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .brass-btn:hover,
+    .brass-btn:focus-visible {
+      background: var(--accent);
+      color: #0C0C0D;
+      outline: 2px solid var(--ink-primary);
+      outline-offset: 2px;
+    }
+
+    /* Specular brass hairline divider */
+    .brass-catchlight {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(197, 162, 101, 0.6), transparent);
+      border: 0;
+      margin: 0;
+    }
+
+    /* Gallery Chamber Section */
+    .atelier-body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 36px 72px;
+    }
+
+    .atelier-split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 56px;
+      align-items: start;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .atelier-split h2 {
+      margin: 12px 0 18px;
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      line-height: 1.12;
+      font-weight: 400;
+    }
+
+    .atelier-split p {
+      margin: 0 0 24px;
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 48ch;
+    }
+
+    .dispersion-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      padding: 28px;
+    }
+
+    .dispersion-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .disp-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      background: var(--bg-elevated);
+      color: var(--ink-muted);
+      border: 1px solid rgba(243, 239, 230, 0.14);
+      font-size: 12px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .disp-btn[aria-pressed="true"] {
+      color: var(--ink-primary);
+      border-color: var(--accent);
+      background: rgba(197, 162, 101, 0.12);
+    }
+
+    .disp-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .metric-k {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-v {
+      display: block;
+      font-size: 20px;
+      color: var(--ink-primary);
+    }
+
+    /* Edition Ledger */
+    .edition-ledger {
+      padding-top: 52px;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: baseline;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(243, 239, 230, 0.12);
+    }
+
+    .ledger-label {
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .ledger-desc {
+      font-size: 15px;
+      color: var(--ink-primary);
+    }
+
+    .ledger-num {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    footer.atelier-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 36px 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 860px) {
+      .atelier-split {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .ledger-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header.gallery-bar,
+      .stage-footer,
+      .atelier-body,
+      footer.atelier-footer {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .gallery-nav {
+        display: none;
+      }
+
+      .kicker-top {
+        left: 18px;
+        right: 18px;
+        top: 16px;
+      }
+
+      .foreground-monolith {
+        position: relative;
+        width: 210px;
+        margin-top: -18px;
+      }
+
+      .occlusion-canvas {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding-top: 64px;
+      }
+
+      .disp-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gallery-nav a,
+      .brass-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="atelier-stage" id="top">
+    <header class="gallery-bar">
+      <a class="gallery-brand mono" href="#top">Kestrel Acoustics</a>
+      <nav class="gallery-nav" aria-label="Primary">
+        <a href="#dispersion">Dispersion</a>
+        <a href="#edition">Edition Ledger</a>
+      </nav>
+      <span class="edition-tag mono">NO. 01 · OBSIDIAN</span>
+    </header>
+
+    <div class="occlusion-canvas">
+      <div class="vertical-axis-line" aria-hidden="true"></div>
+      <div class="kicker-top mono">
+        <span>47.3769° N · ZURICH CHAMBER</span>
+        <span>32 HZ – 28 KHZ · ±0.8 DB</span>
+      </div>
+
+      <h1 class="occlusion-headline display-serif">KESTREL</h1>
+
+      <div class="foreground-monolith" aria-hidden="true">
+        <svg viewBox="0 0 280 410" role="img" aria-label="Kestrel M-01 obsidian lacquer reference monitor with aged brass waveguide ring">
+          <defs>
+            <linearGradient id="lacquer-body" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#222226" />
+              <stop offset="48%" stop-color="#111113" />
+              <stop offset="100%" stop-color="#09090A" />
+            </linearGradient>
+            <linearGradient id="brass-ring" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8C6E3B" />
+              <stop offset="50%" stop-color="#DFC186" />
+              <stop offset="100%" stop-color="#8C6E3B" />
+            </linearGradient>
+            <radialGradient id="cone-depth" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#2A2A2F" />
+              <stop offset="65%" stop-color="#111114" />
+              <stop offset="100%" stop-color="#050506" />
+            </radialGradient>
+          </defs>
+
+          <!-- Cabinet body -->
+          <rect x="26" y="16" width="228" height="362" rx="4" fill="url(#lacquer-body)" stroke="#C5A265" stroke-opacity="0.42" stroke-width="1.2" />
+          <!-- Top brass datum strip -->
+          <rect x="44" y="34" width="192" height="1" fill="url(#brass-ring)" opacity="0.7" />
+          <text x="140" y="56" text-anchor="middle" font-family="Menlo, monospace" font-size="12" letter-spacing="1.6" fill="#C5A265">KESTREL · M-01</text>
+
+          <!-- Planar tweeter waveguide framed in aged brass -->
+          <circle cx="140" cy="128" r="46" fill="#0B0B0C" stroke="url(#brass-ring)" stroke-width="2.2" />
+          <circle cx="140" cy="128" r="32" fill="#161619" stroke="#C5A265" stroke-opacity="0.35" />
+          <rect x="129" y="108" width="22" height="40" rx="2" fill="#232327" stroke="#C5A265" stroke-opacity="0.6" />
+          <line x1="134" y1="112" x2="134" y2="144" stroke="#C5A265" stroke-opacity="0.55" />
+          <line x1="140" y1="112" x2="140" y2="144" stroke="#C5A265" stroke-opacity="0.55" />
+          <line x1="146" y1="112" x2="146" y2="144" stroke="#C5A265" stroke-opacity="0.55" />
+
+          <!-- Mineral fiber woofer -->
+          <circle cx="140" cy="272" r="76" fill="url(#cone-depth)" stroke="#323238" stroke-width="2" />
+          <circle cx="140" cy="272" r="64" fill="none" stroke="#C5A265" stroke-opacity="0.22" stroke-width="1" />
+          <circle cx="140" cy="272" r="24" fill="#0E0E10" stroke="#C5A265" stroke-opacity="0.5" stroke-width="1.2" />
+
+          <!-- Machined brass base plinth -->
+          <rect x="42" y="378" width="196" height="14" rx="2" fill="url(#brass-ring)" opacity="0.88" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <p class="stage-pitch">
+        Mirror-black mineral housing, aged-brass planar waveguide ring, and discrete Class-AB analog neutrality calibrated to ±0.25 dB per stereo pair.
+      </p>
+      <a class="brass-btn mono" href="#edition">Reserve Private Audition</a>
+    </div>
+  </section>
+
+  <hr class="brass-catchlight" />
+
+  <main class="atelier-body">
+    <section id="dispersion" class="atelier-split">
+      <div>
+        <span class="edition-tag mono">01 · ACOUSTIC GEOMETRY</span>
+        <h2 class="display-serif">Gallery silence engineered into every millimeter of the baffle.</h2>
+        <p>
+          Hand-finished in twelve coats of satin obsidian lacquer over cast mineral stone, the M-01 dissipates mechanical vibration into stillness so phantom stereo imaging locks with pinpoint depth.
+        </p>
+      </div>
+
+      <div class="dispersion-panel">
+        <div class="dispersion-controls" role="group" aria-label="Dispersion listening distance">
+          <button class="disp-btn mono" type="button" data-dist="near" aria-pressed="true">Nearfield · 1.2 m</button>
+          <button class="disp-btn mono" type="button" data-dist="mid" aria-pressed="false">Midfield · 2.4 m</button>
+          <button class="disp-btn mono" type="button" data-dist="master" aria-pressed="false">Mastering · 3.2 m</button>
+        </div>
+        <p id="disp-copy" style="margin:0 0 20px; font-size:15px; color:var(--ink-muted);">
+          Tightly controlled 100° horizontal coverage keeps early desk reflections below -24 dB at close studio monitoring distances.
+        </p>
+        <div class="disp-metrics">
+          <div>
+            <span class="metric-k mono">MAX PEAK SPL</span>
+            <span id="disp-spl" class="metric-v mono">114 dB</span>
+          </div>
+          <div>
+            <span class="metric-k mono">PHASE WINDOW</span>
+            <span id="disp-phase" class="metric-v mono">±12°</span>
+          </div>
+          <div>
+            <span class="metric-k mono">NOISE FLOOR</span>
+            <span id="disp-noise" class="metric-v mono">&lt; 16 dBA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="edition" class="edition-ledger">
+      <span class="edition-tag mono">02 · EDITION LEDGER</span>
+      <div class="ledger-row">
+        <span class="ledger-label mono">Finish</span>
+        <span class="ledger-desc">Twelve-coat satin obsidian mineral lacquer with brushed aged-brass waveguide trim</span>
+        <span class="ledger-num mono">ED. 2026</span>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-label mono">Response</span>
+        <span class="ledger-desc">32 Hz – 28,000 Hz anechoic band with all-analog Class-AB bi-amplification (270 W)</span>
+        <span class="ledger-num mono">±0.8 dB</span>
+      </div>
+      <div class="ledger-row">
+        <span class="ledger-label mono">Allocation</span>
+        <span class="ledger-desc">Individually matched stereo pairs shipped in cedar-lined aluminum flight cases</span>
+        <span class="ledger-num mono">48 PAIRS / YR</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="atelier-footer mono">
+    <span>KESTREL ACOUSTICS ATELIER · ZURICH</span>
+    <span>DIRECTION 03 · LACQUER-ATELIER BENCHMARK</span>
+  </footer>
+
+  <script>
+    (function () {
+      const modes = {
+        near: {
+          copy: 'Tightly controlled 100° horizontal coverage keeps early desk reflections below -24 dB at close studio monitoring distances.',
+          spl: '114 dB',
+          phase: '±12°',
+          noise: '< 16 dBA'
+        },
+        mid: {
+          copy: 'Smooth constant-directivity transition at 1.9 kHz preserves neutral room power response across medium control rooms.',
+          spl: '112 dB',
+          phase: '±14°',
+          noise: '< 14 dBA'
+        },
+        master: {
+          copy: 'Paired with Kestrel Sub-01 bass towers, M-01 sustains uncompressed orchestral headroom at full mastering room throw.',
+          spl: '116 dB',
+          phase: '±15°',
+          noise: '< 12 dBA'
+        }
+      };
+
+      const btns = document.querySelectorAll('.disp-btn');
+      const copyEl = document.getElementById('disp-copy');
+      const splEl = document.getElementById('disp-spl');
+      const phaseEl = document.getElementById('disp-phase');
+      const noiseEl = document.getElementById('disp-noise');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-dist');
+          const m = modes[key];
+          if (!m) return;
+          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          copyEl.textContent = m.copy;
+          splEl.textContent = m.spl;
+          phaseEl.textContent = m.phase;
+          noiseEl.textContent = m.noise;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

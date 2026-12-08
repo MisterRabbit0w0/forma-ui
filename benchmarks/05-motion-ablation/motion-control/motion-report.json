@@ -1,0 +1,448 @@
+{
+  "summary": {
+    "target": "benchmarks/05-motion-ablation/raw/control-motion.html",
+    "mode": "audit+scroll-film",
+    "filesScanned": 1,
+    "staticErrors": 0,
+    "staticWarnings": 2,
+    "reducedMotionPresent": true,
+    "framesCaptured": 13,
+    "activeTransitions": 10,
+    "motionDetected": true,
+    "runtimeErrors": 2,
+    "runtimeWarnings": 2,
+    "auditPassed": false,
+    "reversibilityDelta": 0,
+    "scrollReversible": true
+  },
+  "staticFindings": [
+    {
+      "rule": "linear-ui-easing",
+      "severity": "warning",
+      "file": "control-motion.html",
+      "line": 560,
+      "snippet": "transition: opacity 200ms linear;",
+      "message": "Linear easing on \".stage-ambient-glow\" creates an abrupt stop. Prefer cubic-bezier(0.22, 1, 0.36, 1) (enter) or cubic-bezier(0.55, 0, 1, 0.45) (exit)."
+    },
+    {
+      "rule": "layout-thrashing-animation",
+      "severity": "warning",
+      "file": "control-motion.html",
+      "line": 1010,
+      "snippet": "transition: transform 340ms var(--ease-out-expo),\n        width 340ms var(--ease-out-expo);",
+      "message": "Transitioning layout property \"width\" on \".tab-indicator\" can trigger layout reflow. Prefer transform, clip-path: inset(), or fixed-width inner fade."
+    }
+  ],
+  "runtime": {
+    "url": "http://127.0.0.1:59590/benchmarks/05-motion-ablation/raw/control-motion.html",
+    "viewport": {
+      "label": "desktop",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "isMobile": false
+    },
+    "scrollFilm": {
+      "selector": "#one-take-stage",
+      "scrollRange": {
+        "startY": 703,
+        "endY": 2683
+      },
+      "framesCaptured": 13,
+      "stops": [
+        {
+          "frame": 1,
+          "label": "FWD 0%",
+          "progress": 0,
+          "scrollY": 703
+        },
+        {
+          "frame": 2,
+          "label": "FWD 8%",
+          "progress": 0.08,
+          "scrollY": 861
+        },
+        {
+          "frame": 3,
+          "label": "FWD 16%",
+          "progress": 0.16,
+          "scrollY": 1020
+        },
+        {
+          "frame": 4,
+          "label": "FWD 25%",
+          "progress": 0.25,
+          "scrollY": 1198
+        },
+        {
+          "frame": 5,
+          "label": "FWD 33%",
+          "progress": 0.33,
+          "scrollY": 1356
+        },
+        {
+          "frame": 6,
+          "label": "FWD 42%",
+          "progress": 0.42,
+          "scrollY": 1535
+        },
+        {
+          "frame": 7,
+          "label": "FWD 50%",
+          "progress": 0.5,
+          "scrollY": 1693
+        },
+        {
+          "frame": 8,
+          "label": "FWD 60%",
+          "progress": 0.6,
+          "scrollY": 1891
+        },
+        {
+          "frame": 9,
+          "label": "FWD 70%",
+          "progress": 0.7,
+          "scrollY": 2089
+        },
+        {
+          "frame": 10,
+          "label": "FWD 80%",
+          "progress": 0.8,
+          "scrollY": 2287
+        },
+        {
+          "frame": 11,
+          "label": "FWD 90%",
+          "progress": 0.9,
+          "scrollY": 2485
+        },
+        {
+          "frame": 12,
+          "label": "FWD 100%",
+          "progress": 1,
+          "scrollY": 2683
+        },
+        {
+          "frame": 13,
+          "label": "REV 50%",
+          "progress": 0.5,
+          "scrollY": 1693
+        }
+      ],
+      "contactSheet": "benchmarks/05-motion-ablation/motion-control/scroll-film.png",
+      "contactSheetSize": {
+        "width": 1796,
+        "height": 871
+      },
+      "motionDetected": true,
+      "activeTransitions": 10,
+      "reversibilityDelta": {
+        "forwardFrame": 7,
+        "reverseFrame": 13,
+        "diffRatio": 0,
+        "meanAbsDiff": 0,
+        "reversible": true
+      },
+      "frameDiffs": [
+        {
+          "fromFrame": 0,
+          "toFrame": 1,
+          "fromMs": 456,
+          "toMs": 990,
+          "deltaMs": 534,
+          "diffRatio": 0.000136,
+          "meanAbsDiff": 0.000017,
+          "changed": false
+        },
+        {
+          "fromFrame": 1,
+          "toFrame": 2,
+          "fromMs": 990,
+          "toMs": 1506,
+          "deltaMs": 516,
+          "diffRatio": 0.000173,
+          "meanAbsDiff": 0.000023,
+          "changed": false
+        },
+        {
+          "fromFrame": 2,
+          "toFrame": 3,
+          "fromMs": 1506,
+          "toMs": 2039,
+          "deltaMs": 533,
+          "diffRatio": 0.008938,
+          "meanAbsDiff": 0.00071,
+          "changed": true
+        },
+        {
+          "fromFrame": 3,
+          "toFrame": 4,
+          "fromMs": 2039,
+          "toMs": 2823,
+          "deltaMs": 784,
+          "diffRatio": 0.095556,
+          "meanAbsDiff": 0.01438,
+          "changed": true
+        },
+        {
+          "fromFrame": 4,
+          "toFrame": 5,
+          "fromMs": 2823,
+          "toMs": 3356,
+          "deltaMs": 533,
+          "diffRatio": 0.156444,
+          "meanAbsDiff": 0.019801,
+          "changed": true
+        },
+        {
+          "fromFrame": 5,
+          "toFrame": 6,
+          "fromMs": 3356,
+          "toMs": 3906,
+          "deltaMs": 550,
+          "diffRatio": 0.034864,
+          "meanAbsDiff": 0.00448,
+          "changed": true
+        },
+        {
+          "fromFrame": 6,
+          "toFrame": 7,
+          "fromMs": 3906,
+          "toMs": 4456,
+          "deltaMs": 550,
+          "diffRatio": 0.023296,
+          "meanAbsDiff": 0.002498,
+          "changed": true
+        },
+        {
+          "fromFrame": 7,
+          "toFrame": 8,
+          "fromMs": 4456,
+          "toMs": 5006,
+          "deltaMs": 550,
+          "diffRatio": 0.211222,
+          "meanAbsDiff": 0.024763,
+          "changed": true
+        },
+        {
+          "fromFrame": 8,
+          "toFrame": 9,
+          "fromMs": 5006,
+          "toMs": 5722,
+          "deltaMs": 716,
+          "diffRatio": 0.157568,
+          "meanAbsDiff": 0.018052,
+          "changed": true
+        },
+        {
+          "fromFrame": 9,
+          "toFrame": 10,
+          "fromMs": 5722,
+          "toMs": 6256,
+          "deltaMs": 534,
+          "diffRatio": 0.009395,
+          "meanAbsDiff": 0.000814,
+          "changed": true
+        },
+        {
+          "fromFrame": 10,
+          "toFrame": 11,
+          "fromMs": 6256,
+          "toMs": 6806,
+          "deltaMs": 550,
+          "diffRatio": 0.036617,
+          "meanAbsDiff": 0.00355,
+          "changed": true
+        },
+        {
+          "fromFrame": 11,
+          "toFrame": 12,
+          "fromMs": 6806,
+          "toMs": 7355,
+          "deltaMs": 549,
+          "diffRatio": 0.259778,
+          "meanAbsDiff": 0.030978,
+          "changed": true
+        }
+      ]
+    },
+    "framesCaptured": 13,
+    "contactSheet": "benchmarks/05-motion-ablation/motion-control/scroll-film.png",
+    "motionDetected": true,
+    "activeTransitions": 10,
+    "frameDiffs": [
+      {
+        "fromFrame": 0,
+        "toFrame": 1,
+        "fromMs": 456,
+        "toMs": 990,
+        "deltaMs": 534,
+        "diffRatio": 0.000136,
+        "meanAbsDiff": 0.000017,
+        "changed": false
+      },
+      {
+        "fromFrame": 1,
+        "toFrame": 2,
+        "fromMs": 990,
+        "toMs": 1506,
+        "deltaMs": 516,
+        "diffRatio": 0.000173,
+        "meanAbsDiff": 0.000023,
+        "changed": false
+      },
+      {
+        "fromFrame": 2,
+        "toFrame": 3,
+        "fromMs": 1506,
+        "toMs": 2039,
+        "deltaMs": 533,
+        "diffRatio": 0.008938,
+        "meanAbsDiff": 0.00071,
+        "changed": true
+      },
+      {
+        "fromFrame": 3,
+        "toFrame": 4,
+        "fromMs": 2039,
+        "toMs": 2823,
+        "deltaMs": 784,
+        "diffRatio": 0.095556,
+        "meanAbsDiff": 0.01438,
+        "changed": true
+      },
+      {
+        "fromFrame": 4,
+        "toFrame": 5,
+        "fromMs": 2823,
+        "toMs": 3356,
+        "deltaMs": 533,
+        "diffRatio": 0.156444,
+        "meanAbsDiff": 0.019801,
+        "changed": true
+      },
+      {
+        "fromFrame": 5,
+        "toFrame": 6,
+        "fromMs": 3356,
+        "toMs": 3906,
+        "deltaMs": 550,
+        "diffRatio": 0.034864,
+        "meanAbsDiff": 0.00448,
+        "changed": true
+      },
+      {
+        "fromFrame": 6,
+        "toFrame": 7,
+        "fromMs": 3906,
+        "toMs": 4456,
+        "deltaMs": 550,
+        "diffRatio": 0.023296,
+        "meanAbsDiff": 0.002498,
+        "changed": true
+      },
+      {
+        "fromFrame": 7,
+        "toFrame": 8,
+        "fromMs": 4456,
+        "toMs": 5006,
+        "deltaMs": 550,
+        "diffRatio": 0.211222,
+        "meanAbsDiff": 0.024763,
+        "changed": true
+      },
+      {
+        "fromFrame": 8,
+        "toFrame": 9,
+        "fromMs": 5006,
+        "toMs": 5722,
+        "deltaMs": 716,
+        "diffRatio": 0.157568,
+        "meanAbsDiff": 0.018052,
+        "changed": true
+      },
+      {
+        "fromFrame": 9,
+        "toFrame": 10,
+        "fromMs": 5722,
+        "toMs": 6256,
+        "deltaMs": 534,
+        "diffRatio": 0.009395,
+        "meanAbsDiff": 0.000814,
+        "changed": true
+      },
+      {
+        "fromFrame": 10,
+        "toFrame": 11,
+        "fromMs": 6256,
+        "toMs": 6806,
+        "deltaMs": 550,
+        "diffRatio": 0.036617,
+        "meanAbsDiff": 0.00355,
+        "changed": true
+      },
+      {
+        "fromFrame": 11,
+        "toFrame": 12,
+        "fromMs": 6806,
+        "toMs": 7355,
+        "deltaMs": 549,
+        "diffRatio": 0.259778,
+        "meanAbsDiff": 0.030978,
+        "changed": true
+      }
+    ],
+    "audit": {
+      "discoveredTriggers": 7,
+      "discoveredOverlays": [
+        {
+          "trigger": "#quick-specs-trigger",
+          "overlay": "#quick-specs-popover",
+          "surface": "#quick-specs-popover",
+          "isModal": true,
+          "enterDurationMs": 240
+        },
+        {
+          "trigger": "button.btn.btn-primary",
+          "overlay": "#config-drawer",
+          "surface": "#drawer-panel",
+          "isModal": true,
+          "enterDurationMs": 380
+        }
+      ],
+      "reducedMotionChecked": true,
+      "errors": 2,
+      "warnings": 2,
+      "passed": false,
+      "findings": [
+        {
+          "rule": "scroll-flash-replay",
+          "severity": "error",
+          "selector": "#chapter-copy-1",
+          "message": "Below-fold element \"#chapter-copy-1\" was initially visible (opacity 1) then flashed down to opacity 0 when scrolled into view. Pre-hide reveal targets synchronously before first paint."
+        },
+        {
+          "rule": "overlay-focus",
+          "severity": "warning",
+          "selector": "#quick-specs-popover",
+          "trigger": "#quick-specs-trigger",
+          "message": "Modal/drawer \"#quick-specs-popover\" opened without moving focus inside the overlay (activeElement remained BUTTON)."
+        },
+        {
+          "rule": "overlay-scroll-lock",
+          "severity": "warning",
+          "selector": "#quick-specs-popover",
+          "trigger": "#quick-specs-trigger",
+          "message": "Background page still scrolled by 140px while modal/drawer \"#quick-specs-popover\" was open. Lock background scroll while modal is open."
+        },
+        {
+          "rule": "overlay-reduced",
+          "severity": "error",
+          "selector": "#drawer-panel",
+          "trigger": "button.btn.btn-primary",
+          "message": "Overlay \"#drawer-panel\" still animates spatial transform (translate Δ=223.2px, scale Δ=0.000) under prefers-reduced-motion: reduce. Strip transform travel and preserve a gentle 120–180ms opacity crossfade."
+        }
+      ]
+    }
+  }
+}

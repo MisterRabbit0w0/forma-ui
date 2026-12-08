@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vespera Bio — Computational Molecular Folding</title>
+<style>
+  :root {
+    --bg-obsidian: #05070B;
+    --bg-surface-dark: #0B1017;
+    --bg-card: #FAFBFD;
+    --bg-card-subtle: #F0F4F8;
+    --ink-light: #F2F5F8;
+    --ink-light-muted: #9AA8B8;
+    --ink-dark: #0F1722;
+    --ink-dark-muted: #4C5B6E;
+    --accent-cyan: #0B6E8A;
+    --accent-cyan-bright: #5BC4DC;
+    --line-dark: rgba(242, 245, 248, 0.14);
+    --line-light: rgba(15, 23, 34, 0.14);
+    --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Songti SC", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "SF Pro Text", "PingFang SC", sans-serif;
+    --font-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --scroll-p: 0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg-obsidian);
+    color: var(--ink-light);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.58;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-cyan-bright); outline-offset: 2px; }
+  .mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* =========================================================
+     L4 — Minimal Darkroom Header
+     ========================================================= */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    height: 60px;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(5, 7, 11, 0.80);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    color: var(--ink-light);
+  }
+  .brand-glyph {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--accent-cyan-bright);
+    display: inline-block;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--ink-light-muted);
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    transition: color 150ms var(--ease-out);
+  }
+  .nav-links a:hover { color: var(--ink-light); }
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    background: var(--ink-light);
+    color: var(--bg-obsidian);
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 150ms var(--ease-out);
+  }
+  .nav-cta:hover { opacity: 0.9; }
+
+  /* =========================================================
+     DUAL-PLANE DARKROOM X-RAY HERO STAGE
+     ========================================================= */
+  .hero-stage {
+    position: relative;
+    min-height: 860px;
+    height: clamp(860px, 100svh, 960px);
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 76px 32px 0;
+    background: var(--bg-obsidian);
+  }
+
+  /* L1: Darkroom X-Ray Backplate */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    opacity: 0.72;
+    pointer-events: none;
+    transform: translate3d(0, calc(var(--scroll-p) * 24px), 0) scale(1.02);
+    will-change: transform;
+  }
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(5, 7, 11, 0.88) 0%, rgba(5, 7, 11, 0.42) 48%, rgba(5, 7, 11, 0.14) 100%);
+  }
+
+  /* L2: Centered Display Serif + Floating Crisp White Folding Workbench */
+  .hero-center {
+    position: relative;
+    z-index: 15;
+    width: 100%;
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .hero-header {
+    text-align: center;
+    max-width: 680px;
+  }
+  .hero-eyebrow {
+    margin: 0 0 8px;
+    color: var(--accent-cyan-bright);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .hero-header h1 {
+    margin: 0 0 10px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 3.9vw, 3.35rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--ink-light);
+  }
+  .hero-header p {
+    margin: 0 auto;
+    font-size: 15px;
+    color: var(--ink-light-muted);
+    max-width: 56ch;
+  }
+
+  /* Floating Crisp White Interactive Workbench Card (L2) */
+  .workbench {
+    width: 100%;
+    background: var(--bg-card);
+    color: var(--ink-dark);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow: 0 32px 76px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(91, 196, 220, 0.14);
+    padding: 20px 24px 80px;
+  }
+  .wb-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line-light);
+  }
+  .wb-id { display: flex; flex-direction: column; gap: 2px; }
+  .wb-id strong { font-size: 15px; font-weight: 600; color: var(--ink-dark); }
+  .wb-id span { color: var(--ink-dark-muted); }
+
+  .wb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-card-subtle);
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    padding: 0 10px;
+    min-height: 36px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-dark-muted);
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--bg-card);
+    color: var(--ink-dark);
+    font-weight: 600;
+  }
+  .run-btn {
+    background: var(--ink-dark);
+    color: var(--bg-card);
+    border: 1px solid var(--ink-dark);
+    padding: 0 16px;
+    min-height: 42px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .run-btn:hover { background: var(--accent-cyan); border-color: var(--accent-cyan); }
+  .run-btn:active { transform: translateY(1px); }
+
+  .wb-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+    gap: 24px;
+    padding-top: 18px;
+    align-items: start;
+  }
+  .traj-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    color: var(--ink-dark-muted);
+  }
+  .traj-svg { display: block; width: 100%; height: 170px; }
+
+  .wb-rail {
+    border-left: 1px solid var(--line-light);
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .metric-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-light);
+  }
+  .metric-line span { color: var(--ink-dark-muted); }
+  .metric-line strong { font-family: var(--font-mono); font-size: 16px; color: var(--ink-dark); }
+  .metric-line strong.highlight { color: var(--accent-cyan); }
+  .wb-footnote {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-light);
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-dark-muted);
+  }
+
+  /* L3: Real Feathered-Alpha X-Ray Fiddlehead & Nautilus Foreground Occlusion (zero top-edge clip) */
+  .fg-xray {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -140px;
+    z-index: 20;
+    pointer-events: none;
+    width: 100%;
+    height: auto;
+    display: block;
+    mix-blend-mode: normal;
+    transform: translate3d(0, calc(var(--scroll-p) * -52px), 0);
+    will-change: transform;
+  }
+
+  /* =========================================================
+     BELOW-THE-FOLD SCIENTIFIC MONOGRAPH
+     ========================================================= */
+  .monograph {
+    position: relative;
+    z-index: 25;
+    background: var(--bg-obsidian);
+    border-top: 1px solid var(--line-dark);
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 36px;
+  }
+
+  .chapter {
+    padding: 84px 0 72px;
+    border-bottom: 1px solid var(--line-dark);
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 24px 52px;
+  }
+  .chapter-rail { color: var(--ink-light-muted); display: flex; flex-direction: column; gap: 6px; }
+  .chapter-lead {
+    margin: 0 0 24px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+    line-height: 1.15;
+    max-width: 24ch;
+  }
+  .prose-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 36px;
+    color: var(--ink-light-muted);
+    max-width: 760px;
+  }
+  .prose-cols p { margin: 0; }
+
+  .bench-section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .bench-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .bench-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  }
+  .bench-table { border-top: 1px solid rgba(242, 245, 248, 0.34); }
+  .bench-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 120px 130px;
+    gap: 12px 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line-dark);
+    align-items: baseline;
+    font-size: 14px;
+  }
+  .bench-row.head { color: var(--ink-light-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .bench-num { text-align: right; font-family: var(--font-mono); font-size: 13px; }
+  .bench-cyan { color: var(--accent-cyan-bright); }
+
+  .site-footer {
+    padding: 64px 0 84px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .site-footer h2 {
+    margin: 8px 0 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.65rem, 3vw, 2.4rem);
+  }
+  .btn-light {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 22px;
+    background: var(--ink-light);
+    color: var(--bg-obsidian);
+    border: 1px solid var(--ink-light);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .btn-light:hover { opacity: 0.9; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero-bg, .fg-xray { transform: none !important; }
+  }
+
+  @media (max-width: 900px) {
+    .hero-stage { height: auto; min-height: 0; padding: 82px 18px 128px; }
+    .workbench { padding: 18px 16px 36px; }
+    .wb-grid { grid-template-columns: 1fr; gap: 18px; }
+    .wb-rail { border-left: 0; border-top: 1px solid var(--line-light); padding-left: 0; padding-top: 14px; }
+    .fg-xray { width: 118%; left: -9%; height: auto; bottom: -22px; }
+    .chapter { grid-template-columns: 1fr; padding: 56px 0; }
+    .prose-cols { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 0 16px; }
+    .nav-links .hide-sm { display: none; }
+    .container { padding: 0 18px; }
+    .seg-btn { min-height: 40px; }
+    .bench-row { grid-template-columns: 1fr auto; }
+    .bench-row .hide-xs { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-glyph" aria-hidden="true"></span>Vespera Bio</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="hide-sm" href="#engine">Ensemble Engine</a>
+      <a class="hide-sm" href="#benchmarks">CASP16 Ledger</a>
+      <a class="nav-cta" href="#access">Lab Access</a>
+    </nav>
+  </header>
+
+  <section class="hero-stage" id="top" aria-label="Vespera Bio molecular folding showcase">
+    <!-- L1: Darkroom X-Ray Backplate -->
+    <img class="hero-bg" src="assets/vespera-bg.jpg" alt="" aria-hidden="true">
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <!-- L2: Centered Display Serif + Crisp White Protein Folding Workbench -->
+    <div class="hero-center">
+      <div class="hero-header">
+        <p class="hero-eyebrow mono">Vespera Diffusion-MD · v2.4</p>
+        <h1>Resolve protein dynamics at femtosecond scale.</h1>
+        <p>Equivariant conformational sampling across hydrated physiological ensembles — built for cryptic-pocket discovery and de novo binder design.</p>
+      </div>
+
+      <div class="workbench" aria-label="Interactive Protein Folding Trajectory Workbench">
+        <div class="wb-top">
+          <div class="wb-id">
+            <strong>Protein Folding Trajectory Workbench</strong>
+            <span class="mono" id="wbSub">Target: PDB 8VSP · Explicit TIP3P Solvent · Seed 42</span>
+          </div>
+          <div class="wb-controls">
+            <div class="seg-group" role="group" aria-label="Simulation temperature">
+              <button class="seg-btn" type="button" data-temp="298" aria-pressed="false">298 K</button>
+              <button class="seg-btn" type="button" data-temp="310" aria-pressed="true">310 K</button>
+              <button class="seg-btn" type="button" data-temp="340" aria-pressed="false">340 K</button>
+            </div>
+            <button class="seg-btn" id="seedBtn" type="button" style="border:1px solid var(--line-light);min-height:40px;padding:0 12px">Seed 42</button>
+            <button class="run-btn" id="runSimBtn" type="button">Run simulation</button>
+          </div>
+        </div>
+
+        <div class="wb-grid">
+          <div>
+            <div class="traj-head mono">
+              <span>FREE ENERGY BASIN &amp; Cα RMSD CONVERGENCE</span>
+              <span id="simStatus">Converged · 500 ns</span>
+            </div>
+            <svg class="traj-svg" viewBox="0 0 540 170" aria-label="Molecular trajectory folding curve">
+              <defs>
+                <linearGradient id="confBand" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0B6E8A" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0B6E8A" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <g stroke="rgba(15,23,34,0.09)" stroke-width="1">
+                <line x1="0" y1="24" x2="540" y2="24"/>
+                <line x1="0" y1="64" x2="540" y2="64"/>
+                <line x1="0" y1="104" x2="540" y2="104"/>
+                <line x1="0" y1="142" x2="540" y2="142"/>
+              </g>
+              <path id="trajBand" d="M 0 32 C 84 44, 152 96, 250 116 C 348 130, 430 132, 540 134 L 540 144 L 0 144 Z" fill="url(#confBand)"/>
+              <path id="trajPath" d="M 0 32 C 84 44, 152 96, 250 116 C 348 130, 430 132, 540 134" fill="none" stroke="#0B6E8A" stroke-width="2.4"/>
+              <path id="trajRef" d="M 0 46 C 92 66, 170 108, 268 122 C 360 134, 444 136, 540 138" fill="none" stroke="#0F1722" stroke-opacity="0.34" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <circle id="basinDot" cx="468" cy="133" r="5" fill="#0B6E8A"/>
+              <g fill="#4C5B6E" font-family="monospace" font-size="12">
+                <text x="4" y="164">0 ns</text>
+                <text x="168" y="164">150 ns</text>
+                <text x="342" y="164">350 ns</text>
+                <text x="492" y="164">500 ns</text>
+              </g>
+            </svg>
+          </div>
+
+          <aside class="wb-rail">
+            <div class="metric-line">
+              <span class="mono">Cα RMSD</span>
+              <strong class="highlight" id="mRmsd">0.84 Å</strong>
+            </div>
+            <div class="metric-line">
+              <span class="mono">pLDDT SCORE</span>
+              <strong id="mPlddt">96.4</strong>
+            </div>
+            <div class="metric-line">
+              <span class="mono">FREE ENERGY ΔG</span>
+              <strong id="mDg">-14.8 kcal</strong>
+            </div>
+            <div class="metric-line" style="border-bottom:0;padding-bottom:0">
+              <span class="mono">POCKET VOLUME</span>
+              <strong id="mPocket">418 Å³</strong>
+            </div>
+          </aside>
+        </div>
+
+        <div class="wb-footnote mono" aria-hidden="true">
+          <span>GPU CLUSTER · H100 × 8 · 1.42 S WALL TIME</span>
+          <span>CONFORMATIONAL ENSEMBLE · 64 STATES</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- L3: True Feathered-Alpha X-Ray Fiddlehead Fern & Nautilus Foreground Occlusion -->
+    <img class="fg-xray" src="assets/vespera-fg-alpha.png" alt="" aria-hidden="true">
+  </section>
+
+  <!-- Below-the-Fold Monograph -->
+  <main class="monograph">
+    <div class="container">
+      <section class="chapter" id="engine">
+        <aside class="chapter-rail mono">
+          <span>SECTION 01</span>
+          <span>THERMODYNAMIC FIDELITY</span>
+        </aside>
+        <div>
+          <h2 class="chapter-lead">
+            Static crystal structures miss the allosteric states where therapeutic binders actually lock.
+          </h2>
+          <div class="prose-cols">
+            <p>
+              Vespera Diffusion-MD pairs SE(3)-equivariant score matching with Boltzmann reweighting, reconstructing millisecond loop rearrangements in under two seconds on a single node.
+            </p>
+            <p>
+              Every trajectory exports direct OpenMM-compatible topologies, per-residue entropy tables, and druggable cryptic-pocket volume distributions verified against cryo-EM density maps.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bench-section" id="benchmarks">
+        <div class="bench-head">
+          <h2>Blind Conformational Benchmark Ledger</h2>
+          <span class="mono" style="color:var(--ink-light-muted)">ALL-ATOM VALIDATION · CRYO-EM + NMR</span>
+        </div>
+        <div class="bench-table">
+          <div class="bench-row head mono">
+            <span>Target Class</span>
+            <span class="hide-xs">Validation Set</span>
+            <span class="bench-num">Median RMSD</span>
+            <span class="bench-num hide-xs">Speedup vs MD</span>
+          </div>
+          <div class="bench-row">
+            <strong>Kinase DFG-Out Allostery</strong>
+            <span class="hide-xs">48 Holo/Apo Pairs</span>
+            <span class="bench-num bench-cyan">0.84 Å</span>
+            <span class="bench-num hide-xs">4,200×</span>
+          </div>
+          <div class="bench-row">
+            <strong>GPCR Active-State Loops</strong>
+            <span class="hide-xs">32 Cryo-EM Maps</span>
+            <span class="bench-num bench-cyan">1.12 Å</span>
+            <span class="bench-num hide-xs">3,600×</span>
+          </div>
+          <div class="bench-row">
+            <strong>Cryptic Pocket Opening</strong>
+            <span class="hide-xs">64 Apo-Bound Targets</span>
+            <span class="bench-num bench-cyan">0.91 Å</span>
+            <span class="bench-num hide-xs">5,100×</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer" id="access">
+        <div>
+          <span class="mono" style="color:var(--ink-light-muted)">VESPERA BIO · BASEL &amp; CAMBRIDGE</span>
+          <h2>Deploy Vespera inside your discovery cluster.</h2>
+        </div>
+        <button class="btn-light" id="accessBtn" type="button">Request Scientific Evaluation</button>
+      </footer>
+    </div>
+  </main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking = false;
+  function syncScroll() {
+    ticking = false;
+    if (rm.matches) { root.style.setProperty('--scroll-p', '0'); return; }
+    const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.9)));
+    root.style.setProperty('--scroll-p', p.toFixed(4));
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(syncScroll); }
+  }, { passive: true });
+  syncScroll();
+
+  const profiles = {
+    '298-42': { rmsd: '0.72 Å', plddt: '97.2', dg: '-16.1 kcal', pocket: '382 Å³', path: 'M 0 38 C 72 52, 136 108, 240 124 C 340 135, 434 137, 540 138', y: 137 },
+    '310-42': { rmsd: '0.84 Å', plddt: '96.4', dg: '-14.8 kcal', pocket: '418 Å³', path: 'M 0 32 C 84 44, 152 96, 250 116 C 348 130, 430 132, 540 134', y: 133 },
+    '340-42': { rmsd: '1.36 Å', plddt: '91.8', dg: '-11.2 kcal', pocket: '514 Å³', path: 'M 0 26 C 88 64, 178 72, 276 98 C 366 112, 444 106, 540 112', y: 110 },
+    '298-108': { rmsd: '0.76 Å', plddt: '96.9', dg: '-15.7 kcal', pocket: '394 Å³', path: 'M 0 40 C 86 58, 158 102, 260 122 C 354 134, 442 135, 540 136', y: 135 },
+    '310-108': { rmsd: '0.89 Å', plddt: '95.8', dg: '-14.2 kcal', pocket: '436 Å³', path: 'M 0 30 C 90 52, 168 88, 262 114 C 356 128, 436 129, 540 131', y: 130 },
+    '340-108': { rmsd: '1.44 Å', plddt: '90.6', dg: '-10.6 kcal', pocket: '538 Å³', path: 'M 0 24 C 96 58, 186 82, 286 92 C 378 104, 456 98, 540 106', y: 103 }
+  };
+
+  let curTemp = '310';
+  let curSeed = '42';
+  const tempBtns = Array.from(document.querySelectorAll('[data-temp]'));
+  const seedBtn = document.getElementById('seedBtn');
+  const runSimBtn = document.getElementById('runSimBtn');
+  const simStatus = document.getElementById('simStatus');
+  const wbSub = document.getElementById('wbSub');
+
+  function applyProfile(animate = false) {
+    const p = profiles[`${curTemp}-${curSeed}`];
+    wbSub.textContent = `Target: PDB 8VSP · Explicit TIP3P Solvent · Seed ${curSeed}`;
+    document.getElementById('mRmsd').textContent = p.rmsd;
+    document.getElementById('mPlddt').textContent = p.plddt;
+    document.getElementById('mDg').textContent = p.dg;
+    document.getElementById('mPocket').textContent = p.pocket;
+    const pathEl = document.getElementById('trajPath');
+    pathEl.setAttribute('d', p.path);
+    document.getElementById('trajBand').setAttribute('d', `${p.path} L 540 144 L 0 144 Z`);
+    document.getElementById('basinDot').setAttribute('cy', String(p.y));
+
+    if (animate && !rm.matches) {
+      const len = pathEl.getTotalLength();
+      pathEl.style.strokeDasharray = `${len}`;
+      pathEl.style.strokeDashoffset = `${len}`;
+      simStatus.textContent = 'Sampling 64 states…';
+      pathEl.animate(
+        [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+        { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+      ).onfinish = () => {
+        pathEl.style.strokeDasharray = 'none';
+        pathEl.style.strokeDashoffset = '0';
+        simStatus.textContent = `Converged · ${curTemp} K · 500 ns`;
+      };
+    } else {
+      simStatus.textContent = `Converged · ${curTemp} K · 500 ns`;
+    }
+  }
+
+  tempBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      curTemp = btn.dataset.temp;
+      tempBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      applyProfile(true);
+    });
+  });
+
+  seedBtn.addEventListener('click', () => {
+    curSeed = curSeed === '42' ? '108' : '42';
+    seedBtn.textContent = `Seed ${curSeed}`;
+    applyProfile(true);
+  });
+
+  runSimBtn.addEventListener('click', () => applyProfile(true));
+
+  const accessBtn = document.getElementById('accessBtn');
+  let requested = false;
+  accessBtn.addEventListener('click', () => {
+    requested = !requested;
+    accessBtn.textContent = requested ? 'Evaluation Queued · #VB-209' : 'Request Scientific Evaluation';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strata Cloud — API Keys &amp; Rate-Limit Operations</title>
+<style>
+  :root {
+    /* Surfaces — Machined Chalk & Precision Ledger */
+    --bg-ground: #F5F6F8;
+    --bg-surface: #FFFFFF;
+    --bg-well: #ECEFF3;
+    --bg-row-hover: #F7F9FB;
+    --bg-row-selected: #EEF3FA;
+
+    /* Inks (all >= 4.5:1 on paired surfaces) */
+    --ink-primary: #11161E;
+    --ink-secondary: #343F4F;
+    --ink-muted: #4C5767;
+
+    /* Single Brand Accent & Isolated Semantics */
+    --accent: #1952B3;
+    --accent-hover: #134190;
+    --accent-soft: #EBF1FC;
+    --danger: #B42318;
+    --danger-hover: #911B12;
+    --danger-soft: #FEF2F2;
+    --warning: #8A4B08;
+    --warning-dot: #C26D13;
+    --ok: #166534;
+    --ok-dot: #1D8245;
+
+    /* Structural Hairlines */
+    --line: rgba(17, 22, 30, 0.12);
+    --line-strong: rgba(17, 22, 30, 0.24);
+    --line-control: rgba(17, 22, 30, 0.32);
+
+    /* Typography */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "SF Pro Text", "Segoe UI", sans-serif;
+    --font-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+
+    /* Radius Grammar (Machined Instrument: 4px–6px) */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+
+    /* Motion Curves */
+    --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spatial: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ease-detent: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Layout Constants */
+    --rail-w: 224px;
+    --inspector-w: 388px;
+    --header-h: 54px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    height: 100%;
+    background: var(--bg-ground);
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg-ground);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.48;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.is-locked {
+    overflow: hidden;
+  }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* =========================================================
+     APP SHELL — Persistent Left Rail + Main Workspace
+     ========================================================= */
+  .sc-shell {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  /* Left Navigation Rail (z-20) */
+  .sc-rail {
+    background: var(--bg-ground);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    z-index: 20;
+  }
+
+  .sc-rail-brand {
+    height: var(--header-h);
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sc-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .sc-logo-mark {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .sc-rail-close {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-primary);
+  }
+
+  .sc-env-bar {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sc-env-label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .sc-env-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .sc-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .sc-dot--ok { background: var(--ok-dot); }
+  .sc-dot--warn { background: var(--warning-dot); }
+  .sc-dot--danger { background: var(--danger); }
+  .sc-dot--muted { background: var(--ink-muted); }
+
+  .sc-nav {
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .sc-nav-group-label {
+    padding: 10px 10px 4px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sc-nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    min-height: 36px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    text-align: left;
+    transition: background-color 120ms var(--ease-out-quart), color 120ms var(--ease-out-quart), transform 60ms var(--ease-detent);
+  }
+
+  .sc-nav-btn:hover {
+    background: var(--bg-well);
+    color: var(--ink-primary);
+  }
+
+  .sc-nav-btn:active {
+    transform: scale(0.985);
+  }
+
+  .sc-nav-btn[aria-current="page"] {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .sc-nav-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .sc-nav-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sc-nav-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--ink-muted);
+  }
+
+  .sc-nav-btn[aria-current="page"] .sc-nav-icon {
+    color: var(--accent);
+  }
+
+  .sc-nav-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .sc-rail-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sc-rail-footer strong {
+    font-weight: 500;
+    color: var(--ink-primary);
+    font-size: 12.5px;
+  }
+
+  /* =========================================================
+     MAIN COLUMN — 1-Line Utility Header + Immediate Work Surface
+     ========================================================= */
+  .sc-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-surface);
+  }
+
+  /* 1-Line Compact Utility Header (54px) */
+  .sc-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: var(--header-h);
+    padding: 8px 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sc-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .sc-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    flex-shrink: 0;
+  }
+
+  .sc-page-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .sc-live-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .sc-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  /* Working View-State Switcher (Live / Loading / Empty / Error) */
+  .sc-state-switcher {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    background: var(--bg-well);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .sc-state-pill {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    height: calc(100% - 4px);
+    width: 1px;
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 1px 2px rgba(17, 22, 30, 0.08);
+    transform-origin: left center;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sc-state-btn {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: 4px 11px;
+    min-height: 30px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    transition: color 120ms var(--ease-out-quart), transform 60ms var(--ease-detent);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.25;
+  }
+
+  .sc-state-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .sc-state-btn[aria-selected="true"] {
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .sc-state-btn:active {
+    transform: scale(0.975);
+  }
+
+  /* Primary Creation CTA */
+  .sc-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 6px 14px;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    transition: background-color 120ms var(--ease-out-quart), border-color 120ms var(--ease-out-quart), transform 60ms var(--ease-detent);
+  }
+
+  .sc-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .sc-btn-primary:active {
+    transform: scale(0.975);
+  }
+
+  .sc-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+    transition: background-color 120ms var(--ease-out-quart), border-color 120ms var(--ease-out-quart), transform 60ms var(--ease-detent);
+  }
+
+  .sc-btn-secondary:hover {
+    background: var(--bg-ground);
+    border-color: var(--ink-secondary);
+  }
+
+  .sc-btn-secondary:active {
+    transform: scale(0.975);
+  }
+
+  .sc-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    background: var(--bg-surface);
+    color: var(--danger);
+    border: 1px solid rgba(180, 35, 24, 0.36);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 120ms var(--ease-out-quart), border-color 120ms var(--ease-out-quart), color 120ms var(--ease-out-quart), transform 60ms var(--ease-detent);
+  }
+
+  .sc-btn-danger:hover {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+
+  .sc-btn-danger:active {
+    transform: scale(0.975);
+  }
+
+  .sc-btn-danger--solid {
+    background: var(--danger);
+    color: #FFFFFF;
+    border-color: var(--danger);
+  }
+
+  .sc-btn-danger--solid:hover:not(:disabled) {
+    background: var(--danger-hover);
+    border-color: var(--danger-hover);
+  }
+
+  .sc-btn-danger--solid:disabled {
+    background: var(--bg-well);
+    color: var(--ink-muted);
+    border-color: var(--line-strong);
+    cursor: not-allowed;
+  }
+
+  /* =========================================================
+     COMPACT INLINE METRIC STRIP (Flat Hairline-Divided — No Card Wall)
+     ========================================================= */
+  .sc-metric-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-ground);
+  }
+
+  .sc-metric-cell {
+    padding: 12px 20px;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .sc-metric-cell:last-child {
+    border-right: 0;
+  }
+
+  .sc-metric-label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .sc-metric-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sc-metric-val {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-metric-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-metric-sub--warn {
+    color: var(--warning);
+  }
+
+  /* =========================================================
+     SPLIT WORKSPACE — Keys Table (Left) + Side Inspector (Right)
+     ========================================================= */
+  .sc-workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+    min-height: 0;
+  }
+
+  .sc-table-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-right: 1px solid var(--line);
+    background: var(--bg-surface);
+  }
+
+  /* Single-Row Inline Filter Toolbar */
+  .sc-filter-bar {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+  }
+
+  .sc-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 210px;
+  }
+
+  .sc-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .sc-input {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--ink-primary);
+    transition: border-color 120ms var(--ease-out-quart), background-color 120ms var(--ease-out-quart);
+  }
+
+  .sc-input--search {
+    padding-left: 32px;
+  }
+
+  .sc-input:hover,
+  .sc-select:hover {
+    border-color: var(--ink-secondary);
+  }
+
+  .sc-select {
+    min-height: 34px;
+    padding: 0 28px 0 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--ink-primary);
+    transition: border-color 120ms var(--ease-out-quart);
+  }
+
+  .sc-active-filters {
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-ground);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sc-active-filters[hidden] { display: none; }
+
+  .sc-chip-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sc-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 9px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--ink-primary);
+  }
+
+  .sc-reset-link {
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    min-height: 30px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .sc-reset-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Data Table */
+  .sc-table-wrap {
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  .sc-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .sc-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg-ground);
+    border-bottom: 1px solid var(--line);
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .sc-table thead th:first-child { padding-left: 20px; width: 30%; }
+  .sc-table thead th.col-tier { width: 12%; }
+  .sc-table thead th.col-status { width: 14%; }
+  .sc-table thead th.col-rate { width: 16%; text-align: right; }
+  .sc-table thead th.col-spend { width: 14%; text-align: right; }
+  .sc-table thead th.col-actions { width: 14%; text-align: right; padding-right: 20px; }
+
+  .sc-sort-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: left;
+  }
+
+  .sc-sort-btn:hover { color: var(--ink-primary); }
+
+  .sc-table tbody tr {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: background-color 110ms var(--ease-out-quart);
+  }
+
+  .sc-table tbody tr:hover {
+    background: var(--bg-row-hover);
+  }
+
+  .sc-table tbody tr[aria-selected="true"] {
+    background: var(--bg-row-selected);
+  }
+
+  .sc-table tbody td {
+    padding: 9px 12px;
+    vertical-align: middle;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sc-table tbody td:first-child { padding-left: 20px; }
+  .sc-table tbody td:last-child { padding-right: 20px; text-align: right; }
+
+  .sc-key-name {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .sc-key-prefix {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .sc-status-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .sc-status-inline--warn { color: var(--warning); }
+  .sc-status-inline--danger { color: var(--danger); }
+
+  .sc-cell-num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .sc-cell-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .sc-row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--ink-secondary);
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    transition: background-color 110ms var(--ease-out-quart), border-color 110ms var(--ease-out-quart), color 110ms var(--ease-out-quart);
+  }
+
+  .sc-row-action--mobile-only {
+    display: none;
+  }
+
+  .sc-row-revoked-dash {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .sc-row-action:hover {
+    background: var(--bg-surface);
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  /* =========================================================
+     OPERATIONAL STATES (Loading Skeleton / Empty / Error)
+     ========================================================= */
+  .sc-state-view {
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 520px;
+  }
+
+  .sc-state-view[hidden] { display: none; }
+
+  .sc-state-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sc-state-kicker--error {
+    color: var(--danger);
+  }
+
+  .sc-state-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    letter-spacing: -0.015em;
+  }
+
+  .sc-state-copy {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 54ch;
+  }
+
+  .sc-state-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  /* Compositor-Only Shimmer Skeleton */
+  .sc-skel-list {
+    padding: 0;
+  }
+
+  .sc-skel-list[hidden] { display: none; }
+
+  .sc-skel-row {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1fr 1fr 0.8fr;
+    gap: 16px;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sc-skel-bar {
+    position: relative;
+    overflow: hidden;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--bg-well);
+  }
+
+  .sc-skel-bar--short { width: 62%; margin-top: 6px; height: 11px; }
+
+  .sc-skel-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
+    animation: sc-shimmer 1550ms linear infinite;
+  }
+
+  @keyframes sc-shimmer {
+    to { transform: translate3d(100%, 0, 0); }
+  }
+
+  /* =========================================================
+     RIGHT SIDE INSPECTOR PANEL (Docked Desktop / Sheet Mobile)
+     ========================================================= */
+  .sc-inspector {
+    background: var(--bg-ground);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sc-ins-mobile-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sc-ins-body {
+    padding: 14px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sc-ins-body[hidden] { display: none; }
+
+  .sc-ins-header {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sc-ins-toprow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sc-ins-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .sc-ins-prefix-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .sc-ins-prefix-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .sc-copy-btn {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+    transition: background-color 110ms var(--ease-out-quart), color 110ms var(--ease-out-quart), transform 60ms var(--ease-detent);
+  }
+
+  .sc-copy-btn:hover {
+    background: var(--bg-well);
+    color: var(--ink-primary);
+  }
+
+  .sc-copy-btn:active { transform: scale(0.97); }
+
+  .sc-ins-meta-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    font-size: 12.5px;
+  }
+
+  .sc-ins-meta-label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .sc-ins-meta-val {
+    display: block;
+    color: var(--ink-primary);
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .sc-ins-section {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sc-ins-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .sc-ins-section-title {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  /* Quota Bullet Meters (5px crisp bars) */
+  .sc-quota-item {
+    margin-bottom: 10px;
+  }
+
+  .sc-quota-item:last-child { margin-bottom: 0; }
+
+  .sc-quota-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+
+  .sc-quota-head span:first-child { color: var(--ink-secondary); }
+  .sc-quota-head strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-bar-track {
+    height: 5px;
+    width: 100%;
+    background: var(--bg-well);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .sc-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-spatial);
+  }
+
+  .sc-bar-fill--warn { background: var(--warning-dot); }
+  .sc-bar-fill--danger { background: var(--danger); }
+
+  /* Invoice Breakdown Hairline Rows */
+  .sc-invoice-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .sc-invoice-row span:last-child {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .sc-invoice-total {
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .sc-invoice-total span:last-child {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Recent Usage Events List */
+  .sc-events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sc-event-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+    font-size: 12px;
+  }
+
+  .sc-event-row:last-child { border-bottom: 0; }
+
+  .sc-event-code {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--ok);
+  }
+
+  .sc-event-code--429 { color: var(--warning); }
+  .sc-event-code--401 { color: var(--danger); }
+
+  .sc-event-path {
+    font-family: var(--font-mono);
+    color: var(--ink-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sc-event-lat {
+    font-family: var(--font-mono);
+    color: var(--ink-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .sc-ins-danger-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .sc-ins-danger-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  /* =========================================================
+     OVERLAYS — Slide-Over Create Drawer & Revoke Modal (z-50)
+     ========================================================= */
+  .sc-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(17, 22, 30, 0.44);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+  }
+
+  .sc-scrim[data-open="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Slide-Over Create Key Drawer */
+  .sc-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    width: min(468px, 100vw);
+    height: 100dvh;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    transform: translate3d(100%, 0, 0);
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 175ms var(--ease-exit), visibility 0ms step-end 175ms;
+  }
+
+  .sc-drawer[data-open="true"] {
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    visibility: visible;
+    transition: transform 240ms var(--ease-spatial), visibility 0ms step-start 0ms;
+  }
+
+  .sc-drawer-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .sc-drawer-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .sc-icon-close {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    transition: background-color 110ms var(--ease-out-quart);
+  }
+
+  .sc-icon-close:hover { background: var(--bg-well); }
+
+  .sc-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sc-dirty-banner {
+    padding: 12px 14px;
+    background: #FFF9EB;
+    border: 1px solid rgba(138, 75, 8, 0.35);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-primary);
+  }
+
+  .sc-dirty-banner[hidden] { display: none; }
+
+  .sc-dirty-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sc-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .sc-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .sc-field .sc-input,
+  .sc-field .sc-select {
+    min-height: 40px;
+    font-size: 14px;
+    scroll-margin-bottom: 96px;
+  }
+
+  .sc-input[aria-invalid="true"],
+  .sc-select[aria-invalid="true"] {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .sc-error {
+    font-size: 12.5px;
+    color: var(--danger);
+    line-height: 1.4;
+  }
+
+  .sc-error:empty { display: none; }
+
+  .sc-fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sc-fieldset legend {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    margin-bottom: 8px;
+    padding: 0;
+  }
+
+  .sc-radio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sc-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    min-height: 44px;
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    cursor: pointer;
+  }
+
+  .sc-choice:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .sc-choice input {
+    margin-top: 2px;
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .sc-scope-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sc-drawer-foot {
+    padding: 14px 20px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--bg-ground);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Created Key Secret Reveal Panel inside Drawer */
+  .sc-secret-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sc-secret-panel[hidden] { display: none; }
+
+  .sc-secret-box {
+    padding: 12px;
+    background: var(--bg-ground);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* Destructive Revoke Modal Dialog (z-50) */
+  .sc-modal-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    pointer-events: none;
+  }
+
+  .sc-modal {
+    width: min(464px, 100%);
+    background: var(--bg-surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.965);
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 165ms var(--ease-exit), opacity 130ms ease-out, visibility 0ms step-end 165ms;
+    overflow: hidden;
+  }
+
+  .sc-modal[data-open="true"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+    visibility: visible;
+    transition: transform 230ms var(--ease-spatial), opacity 170ms ease-out, visibility 0ms step-start 0ms;
+  }
+
+  .sc-modal-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sc-modal-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .sc-modal-body {
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sc-modal-body p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.52;
+    color: var(--ink-secondary);
+  }
+
+  .sc-modal-target {
+    padding: 10px 12px;
+    background: var(--danger-soft);
+    border: 1px solid rgba(180, 35, 24, 0.28);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--danger);
+    overflow-wrap: anywhere;
+  }
+
+  .sc-modal-foot {
+    padding: 12px 20px max(14px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--bg-ground);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Validation Micro-Shake */
+  @keyframes sc-micro-shake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    22% { transform: translate3d(-5px, 0, 0); }
+    48% { transform: translate3d(4px, 0, 0); }
+    74% { transform: translate3d(-2px, 0, 0); }
+  }
+
+  .is-shaking {
+    animation: sc-micro-shake 220ms var(--ease-out-quart);
+  }
+
+  /* Live System Toast (z-60) */
+  .sc-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 60;
+    min-width: 280px;
+    max-width: calc(100vw - 32px);
+    padding: 12px 14px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    pointer-events: none;
+    transition: opacity 150ms var(--ease-exit), transform 150ms var(--ease-exit);
+  }
+
+  .sc-toast[data-open="true"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    transition: opacity 190ms var(--ease-out-quart), transform 220ms var(--ease-spatial);
+  }
+
+  .sc-toast-undo {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    border-radius: var(--radius-sm);
+    color: #FFFFFF;
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .sc-toast-undo[hidden] { display: none; }
+
+  /* =========================================================
+     REDUCED MOTION PARITY
+     ========================================================= */
+  @media (prefers-reduced-motion: reduce) {
+    .sc-skel-bar::after {
+      animation: none;
+      display: none;
+    }
+    .sc-drawer,
+    .sc-modal,
+    .sc-toast {
+      transform: none;
+      transition: opacity 100ms ease-out;
+    }
+    .sc-drawer:not([data-open="true"]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .sc-drawer[data-open="true"] {
+      opacity: 1;
+      visibility: visible;
+    }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  /* =========================================================
+     RESPONSIVE BREAKPOINTS (Tablet & Mobile 390px)
+     ========================================================= */
+  @media (max-width: 1180px) {
+    :root {
+      --rail-w: 200px;
+      --inspector-w: 340px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .sc-shell {
+      grid-template-columns: 1fr;
+    }
+
+    .sc-menu-btn {
+      display: inline-flex;
+    }
+
+    .sc-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(280px, 84vw);
+      z-index: 50;
+      transform: translate3d(-100%, 0, 0);
+      pointer-events: none;
+      visibility: hidden;
+      transition: transform 180ms var(--ease-exit), visibility 0ms step-end 180ms;
+    }
+
+    .sc-rail[data-open="true"] {
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+      visibility: visible;
+      transition: transform 240ms var(--ease-spatial), visibility 0ms step-start 0ms;
+    }
+
+    .sc-logo {
+      min-height: 44px;
+    }
+
+    .sc-nav-btn {
+      min-height: 44px;
+    }
+
+    .sc-rail-close {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+    }
+
+    .sc-workspace {
+      grid-template-columns: 1fr;
+    }
+
+    .sc-table-pane {
+      border-right: 0;
+    }
+
+    /* Mobile Inspector becomes crisp slide-over sheet */
+    .sc-inspector {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      height: 100dvh;
+      overflow-y: auto;
+      transform: translate3d(100%, 0, 0);
+      pointer-events: none;
+      visibility: hidden;
+      transition: transform 185ms var(--ease-exit), visibility 0ms step-end 185ms;
+    }
+
+    .sc-inspector[data-open="true"] {
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+      visibility: visible;
+      transition: transform 250ms var(--ease-spatial), visibility 0ms step-start 0ms;
+    }
+
+    .sc-ins-mobile-bar {
+      display: flex;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sc-topbar {
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .sc-live-count {
+      display: none;
+    }
+
+    .sc-topbar-right {
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sc-state-switcher {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .sc-state-pill { display: none; }
+
+    .sc-state-btn {
+      min-height: 42px;
+      padding: 6px 4px;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .sc-state-btn[aria-selected="true"] {
+      background: var(--bg-surface);
+      box-shadow: 0 1px 2px rgba(17, 22, 30, 0.08);
+    }
+
+    .sc-btn-primary,
+    .sc-btn-secondary,
+    .sc-btn-danger {
+      min-height: 44px;
+    }
+
+    .sc-topbar-right .sc-btn-primary {
+      width: 100%;
+    }
+
+    .sc-metric-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sc-metric-cell {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sc-metric-cell:nth-child(even) {
+      border-right: 0;
+    }
+
+    .sc-metric-cell:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
+
+    .sc-filter-bar {
+      padding: 10px 14px;
+    }
+
+    .sc-search-wrap {
+      min-width: 100%;
+    }
+
+    .sc-filter-bar .sc-input,
+    .sc-filter-bar .sc-select {
+      min-height: 44px;
+      flex: 1;
+    }
+
+    /* Stacked Hairline Operational Rows on 390px Mobile (Zero Horizontal Scroll) */
+    .sc-table thead {
+      display: none;
+    }
+
+    .sc-table,
+    .sc-table tbody,
+    .sc-table tbody tr,
+    .sc-table tbody td {
+      display: block;
+      width: 100%;
+    }
+
+    .sc-table tbody tr {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+      align-items: center;
+    }
+
+    .sc-table tbody td,
+    .sc-table tbody td:first-child,
+    .sc-table tbody td:last-child {
+      padding: 0;
+      text-align: left;
+    }
+
+    .sc-table tbody td[data-col="key"] {
+      grid-column: 1 / -1;
+    }
+
+    .sc-table tbody td[data-col="status"],
+    .sc-table tbody td[data-col="spend"] {
+      text-align: right;
+    }
+
+    .sc-table tbody td[data-col="rate"] {
+      text-align: left;
+    }
+
+    .sc-table tbody td[data-col="actions"] {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sc-row-action {
+      min-height: 44px;
+      flex: 1;
+    }
+
+    .sc-row-action--mobile-only {
+      display: inline-flex;
+    }
+
+    .sc-row-revoked-dash {
+      display: none;
+    }
+
+    .sc-skel-row {
+      grid-template-columns: 1fr 1fr;
+      padding: 14px;
+    }
+
+    .sc-radio-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sc-icon-close {
+      width: 44px;
+      height: 44px;
+    }
+
+    .sc-copy-btn {
+      min-height: 40px;
+      padding: 0 12px;
+    }
+
+    .sc-modal-wrap {
+      align-items: end;
+      padding: 0;
+    }
+
+    .sc-modal {
+      border-radius: 10px 10px 0 0;
+      transform: translate3d(0, 100%, 0);
+    }
+
+    .sc-modal[data-open="true"] {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .sc-toast {
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      min-width: 0;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="sc-shell">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside class="sc-rail" id="navRail" aria-label="Workspace navigation">
+      <div class="sc-rail-brand">
+        <a class="sc-logo" href="#top">
+          <svg class="sc-logo-mark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2" y="3" width="16" height="4" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="2" y="10" width="11" height="3.5" fill="currentColor"/>
+            <rect x="2" y="15.5" width="16" height="1.5" fill="currentColor"/>
+          </svg>
+          <span>Strata Cloud</span>
+        </a>
+        <button class="sc-rail-close" type="button" id="btnCloseNav" aria-label="Close navigation menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sc-env-bar">
+        <span class="sc-env-label">Cluster / Billing Org</span>
+        <span class="sc-env-name">
+          <span class="sc-dot sc-dot--ok" aria-hidden="true"></span>
+          <span>prod-us-east-1</span>
+        </span>
+      </div>
+
+      <nav class="sc-nav" aria-label="Operations sections">
+        <span class="sc-nav-group-label">Access &amp; Traffic</span>
+        <button class="sc-nav-btn" type="button" aria-current="page" data-nav="keys">
+          <span class="sc-nav-left">
+            <svg class="sc-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="5.5" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8.5 8H14.5M12 8V10.5M14 8V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+            </svg>
+            <span>API Keys &amp; Tiers</span>
+          </span>
+          <span class="sc-nav-count" id="navKeyCount">6</span>
+        </button>
+        <button class="sc-nav-btn" type="button" data-nav="rate-policies">
+          <span class="sc-nav-left">
+            <svg class="sc-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 12.5H14M3.5 10V6.5M8 10V3.5M12.5 10V5" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+            </svg>
+            <span>Rate-Limit Policies</span>
+          </span>
+          <span class="sc-nav-count">4</span>
+        </button>
+
+        <span class="sc-nav-group-label">Billing &amp; Ledger</span>
+        <button class="sc-nav-btn" type="button" data-nav="invoices">
+          <span class="sc-nav-left">
+            <svg class="sc-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2" width="11" height="12" rx="1" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M5 6H11M5 9H11M5 11.5H8.5" stroke="currentColor" stroke-width="1.3"/>
+            </svg>
+            <span>Cycle Invoices</span>
+          </span>
+          <span class="sc-nav-count mono">$4.8k</span>
+        </button>
+        <button class="sc-nav-btn" type="button" data-nav="audit">
+          <span class="sc-nav-left">
+            <svg class="sc-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8 5V8.2L10.3 9.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+            </svg>
+            <span>Security Audit Log</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sc-rail-footer">
+        <strong>Dec 2026 Cycle</strong>
+        <span class="mono">Reset in 11d 06h · UTC</span>
+      </div>
+    </aside>
+
+    <!-- Main Operations Workspace -->
+    <div class="sc-main" id="top">
+
+      <!-- 1-Line Compact Utility Header -->
+      <header class="sc-topbar">
+        <div class="sc-topbar-left">
+          <button class="sc-menu-btn" type="button" id="btnOpenNav" aria-label="Open navigation menu">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M3 5H15M3 9H15M3 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+            </svg>
+          </button>
+          <h1 class="sc-page-title">API Keys &amp; Rate-Limit Tiers</h1>
+          <span class="sc-live-count" id="headerKeyCount">5 active · 1 near limit</span>
+        </div>
+
+        <div class="sc-topbar-right">
+          <!-- Working View-State Switcher -->
+          <div class="sc-state-switcher" role="tablist" aria-label="Console view state" id="stateSwitcher">
+            <div class="sc-state-pill" id="statePill" aria-hidden="true"></div>
+            <button class="sc-state-btn" type="button" role="tab" aria-selected="true" data-view-state="live">Live</button>
+            <button class="sc-state-btn" type="button" role="tab" aria-selected="false" data-view-state="loading">Loading</button>
+            <button class="sc-state-btn" type="button" role="tab" aria-selected="false" data-view-state="empty">Empty</button>
+            <button class="sc-state-btn" type="button" role="tab" aria-selected="false" data-view-state="error">Error</button>
+          </div>
+
+          <button class="sc-btn-primary" type="button" id="btnOpenCreateDrawer">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+            </svg>
+            <span>Create Scoped Key</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Compact Hairline-Divided Operational Telemetry Strip -->
+      <section class="sc-metric-strip" aria-label="Current billing period usage summary">
+        <div class="sc-metric-cell">
+          <span class="sc-metric-label">Current Cycle Spend</span>
+          <div class="sc-metric-row">
+            <span class="sc-metric-val" id="mTotalSpend">$4,820.40</span>
+            <span class="sc-metric-sub">of $6,000 cap</span>
+          </div>
+        </div>
+        <div class="sc-metric-cell">
+          <span class="sc-metric-label">24h Authenticated Requests</span>
+          <div class="sc-metric-row">
+            <span class="sc-metric-val" id="mTotalReq">14.82M</span>
+            <span class="sc-metric-sub">99.94% 2xx</span>
+          </div>
+        </div>
+        <div class="sc-metric-cell">
+          <span class="sc-metric-label">Aggregate Peak Rate</span>
+          <div class="sc-metric-row">
+            <span class="sc-metric-val" id="mPeakRate">3,420 req/s</span>
+            <span class="sc-metric-sub">p99 41 ms</span>
+          </div>
+        </div>
+        <div class="sc-metric-cell">
+          <span class="sc-metric-label">Quota Pressure</span>
+          <div class="sc-metric-row">
+            <span class="sc-metric-val" id="mNearLimit">1 Key</span>
+            <span class="sc-metric-sub sc-metric-sub--warn" id="mPressureHint">&gt; 85% tier cap</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary Split Work Surface: Keys Queue + Docked Side Inspector -->
+      <main class="sc-workspace">
+
+        <!-- Left Pane: Filter Bar + Data Table / States -->
+        <section class="sc-table-pane" aria-label="API keys inventory">
+          <div class="sc-filter-bar">
+            <div class="sc-search-wrap">
+              <svg class="sc-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+              </svg>
+              <label class="sr-only" for="searchKeys">Search API keys by name, prefix, or owner</label>
+              <input
+                class="sc-input sc-input--search"
+                id="searchKeys"
+                type="search"
+                inputmode="search"
+                enterkeyhint="search"
+                autocapitalize="off"
+                autocomplete="off"
+                placeholder="Filter by key name, prefix, or owner..."
+              >
+            </div>
+
+            <label class="sr-only" for="filterTier">Filter by rate-limit tier</label>
+            <select class="sc-select" id="filterTier">
+              <option value="all">All Tiers</option>
+              <option value="Enterprise">Enterprise</option>
+              <option value="Scale">Scale</option>
+              <option value="Growth">Growth</option>
+              <option value="Sandbox">Sandbox</option>
+            </select>
+
+            <label class="sr-only" for="filterStatus">Filter by key status</label>
+            <select class="sc-select" id="filterStatus">
+              <option value="all">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Near Limit">Near Limit</option>
+              <option value="Revoked">Revoked</option>
+            </select>
+          </div>
+
+          <!-- Active Filter Chips Strip -->
+          <div class="sc-active-filters" id="activeFilterBar" hidden>
+            <div class="sc-chip-group" id="activeFilterChips"></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="mono" style="color:var(--ink-muted)" id="filteredCountLabel">Showing 6 of 6</span>
+              <button class="sc-reset-link" type="button" id="btnResetFilters">Reset all</button>
+            </div>
+          </div>
+
+          <!-- STATE 1: LIVE DATA TABLE -->
+          <div class="sc-table-wrap" id="liveTableWrap">
+            <table class="sc-table" aria-label="Scoped API keys and rate limits">
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="none">
+                    <button class="sc-sort-btn" type="button" data-sort="name">Key &amp; Prefix <span aria-hidden="true">↕</span></button>
+                  </th>
+                  <th scope="col" class="col-tier">Tier</th>
+                  <th scope="col" class="col-status">Status</th>
+                  <th scope="col" class="col-rate" aria-sort="none">
+                    <button class="sc-sort-btn" type="button" data-sort="peakRate">Rate Usage <span aria-hidden="true">↕</span></button>
+                  </th>
+                  <th scope="col" class="col-spend" aria-sort="descending">
+                    <button class="sc-sort-btn" type="button" data-sort="spend">Cycle Spend <span aria-hidden="true">↓</span></button>
+                  </th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="keysTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- STATE 2: LOADING SKELETON (Geometry-Matched, Compositor Shimmer) -->
+          <div class="sc-skel-list" id="loadingState" hidden aria-busy="true" aria-label="Loading API keys">
+            <div class="sc-skel-row">
+              <div><div class="sc-skel-bar" style="width:76%"></div><div class="sc-skel-bar sc-skel-bar--short"></div></div>
+              <div class="sc-skel-bar" style="width:70%"></div>
+              <div class="sc-skel-bar" style="width:65%"></div>
+              <div class="sc-skel-bar" style="width:82%"></div>
+              <div class="sc-skel-bar" style="width:75%"></div>
+            </div>
+            <div class="sc-skel-row">
+              <div><div class="sc-skel-bar" style="width:68%"></div><div class="sc-skel-bar sc-skel-bar--short"></div></div>
+              <div class="sc-skel-bar" style="width:58%"></div>
+              <div class="sc-skel-bar" style="width:74%"></div>
+              <div class="sc-skel-bar" style="width:78%"></div>
+              <div class="sc-skel-bar" style="width:66%"></div>
+            </div>
+            <div class="sc-skel-row">
+              <div><div class="sc-skel-bar" style="width:84%"></div><div class="sc-skel-bar sc-skel-bar--short"></div></div>
+              <div class="sc-skel-bar" style="width:64%"></div>
+              <div class="sc-skel-bar" style="width:60%"></div>
+              <div class="sc-skel-bar" style="width:70%"></div>
+              <div class="sc-skel-bar" style="width:72%"></div>
+            </div>
+            <div class="sc-skel-row">
+              <div><div class="sc-skel-bar" style="width:60%"></div><div class="sc-skel-bar sc-skel-bar--short"></div></div>
+              <div class="sc-skel-bar" style="width:72%"></div>
+              <div class="sc-skel-bar" style="width:68%"></div>
+              <div class="sc-skel-bar" style="width:80%"></div>
+              <div class="sc-skel-bar" style="width:64%"></div>
+            </div>
+            <div class="sc-skel-row">
+              <div><div class="sc-skel-bar" style="width:74%"></div><div class="sc-skel-bar sc-skel-bar--short"></div></div>
+              <div class="sc-skel-bar" style="width:66%"></div>
+              <div class="sc-skel-bar" style="width:55%"></div>
+              <div class="sc-skel-bar" style="width:76%"></div>
+              <div class="sc-skel-bar" style="width:70%"></div>
+            </div>
+          </div>
+
+          <!-- STATE 3A: FIRST-RUN EMPTY STATE -->
+          <div class="sc-state-view" id="emptyFirstRunState" hidden>
+            <span class="sc-state-kicker">PROD-US-EAST-1 · 0 CREDENTIALS</span>
+            <h2 class="sc-state-title">No scoped API keys provisioned</h2>
+            <p class="sc-state-copy">
+              Issue a least-privilege credential with explicit rate-limit tiers and monthly spend caps before routing production traffic through Strata Cloud endpoints.
+            </p>
+            <div class="sc-state-actions">
+              <button class="sc-btn-primary" type="button" id="btnEmptyCreate">Create Scoped Key</button>
+              <button class="sc-btn-secondary" type="button" id="btnRestoreLiveFromEmpty">Return to Live Inventory</button>
+            </div>
+          </div>
+
+          <!-- STATE 3B: ZERO SEARCH/FILTER RESULTS -->
+          <div class="sc-state-view" id="emptyFilterState" hidden>
+            <span class="sc-state-kicker">FILTERED VIEW · 0 MATCHES</span>
+            <h2 class="sc-state-title">No API keys match the active filters</h2>
+            <p class="sc-state-copy" id="emptyFilterCopy">
+              Adjust your search term or clear tier and status filters to restore the full credential ledger.
+            </p>
+            <div class="sc-state-actions">
+              <button class="sc-btn-secondary" type="button" id="btnEmptyResetFilters">Reset all filters</button>
+            </div>
+          </div>
+
+          <!-- STATE 4: ERROR & RECOVERY STATE -->
+          <div class="sc-state-view" id="errorState" hidden role="alert">
+            <span class="sc-state-kicker sc-state-kicker--error">HTTP 503 · BILLING LEDGER TIMEOUT</span>
+            <h2 class="sc-state-title">Unable to load API key telemetry</h2>
+            <p class="sc-state-copy">
+              The regional control plane in <strong>us-east-1</strong> timed out while aggregating live quota counters and invoice line items. Active edge API keys continue serving traffic normally using cached rate policies.
+            </p>
+            <span class="mono" style="color:var(--ink-muted)">Trace ID: req_01J9X7K2M4R8 · Last sync: 2 min ago</span>
+            <div class="sc-state-actions">
+              <button class="sc-btn-primary" type="button" id="btnRetryError">Retry Connection</button>
+              <button class="sc-btn-secondary" type="button" id="btnDismissError">Inspect Cached Keys</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Pane: Contextual Key Quota, Invoice Breakdown & Recent Usage Events -->
+        <aside class="sc-inspector" id="inspectorPane" aria-label="Selected API key inspector">
+          <div class="sc-ins-mobile-bar">
+            <button class="sc-btn-secondary" type="button" id="btnCloseInspectorMobile">← Back to Keys</button>
+            <span class="mono" style="color:var(--ink-muted)">KEY INSPECTOR</span>
+          </div>
+
+          <!-- Live Inspector Body -->
+          <div class="sc-ins-body" id="inspectorLive">
+            <div class="sc-ins-header">
+              <div class="sc-ins-toprow">
+                <h2 class="sc-ins-title" id="insName">—</h2>
+                <span class="sc-status-inline" id="insStatusBadge"></span>
+              </div>
+              <div class="sc-ins-prefix-row">
+                <span class="sc-ins-prefix-code" id="insPrefix">—</span>
+                <button class="sc-copy-btn" type="button" id="btnCopyPrefix">Copy</button>
+              </div>
+              <div class="sc-ins-meta-grid">
+                <div>
+                  <span class="sc-ins-meta-label">Rate-Limit Tier</span>
+                  <span class="sc-ins-meta-val" id="insTier">—</span>
+                </div>
+                <div>
+                  <span class="sc-ins-meta-label">Owner</span>
+                  <span class="sc-ins-meta-val" id="insOwner">—</span>
+                </div>
+                <div>
+                  <span class="sc-ins-meta-label">Scopes</span>
+                  <span class="sc-ins-meta-val mono" id="insScopes">—</span>
+                </div>
+                <div>
+                  <span class="sc-ins-meta-label">Last Used</span>
+                  <span class="sc-ins-meta-val mono" id="insLastUsed">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected Key Quota & Rate Utilization -->
+            <div class="sc-ins-section">
+              <h3 class="sc-ins-section-title">
+                <span>Quota &amp; Rate Utilization</span>
+                <span class="mono" id="insQuotaPct">—</span>
+              </h3>
+              <div class="sc-quota-item">
+                <div class="sc-quota-head">
+                  <span>Sustained Throughput</span>
+                  <strong id="insRateRatio">—</strong>
+                </div>
+                <div class="sc-bar-track" aria-hidden="true">
+                  <div class="sc-bar-fill" id="insRateBar"></div>
+                </div>
+              </div>
+              <div class="sc-quota-item">
+                <div class="sc-quota-head">
+                  <span>Monthly Spend Cap</span>
+                  <strong id="insSpendRatio">—</strong>
+                </div>
+                <div class="sc-bar-track" aria-hidden="true">
+                  <div class="sc-bar-fill" id="insSpendBar"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Current Period Invoice Breakdown -->
+            <div class="sc-ins-section">
+              <h3 class="sc-ins-section-title">
+                <span>Invoice Breakdown</span>
+                <span class="mono">DEC 2026</span>
+              </h3>
+              <div id="insInvoiceRows"></div>
+              <div class="sc-invoice-total">
+                <span>Key Cycle Subtotal</span>
+                <span id="insInvoiceTotal">$0.00</span>
+              </div>
+            </div>
+
+            <!-- Recent Usage Events -->
+            <div class="sc-ins-section">
+              <h3 class="sc-ins-section-title">
+                <span>Recent Usage Events</span>
+                <span class="mono">LIVE TAIL</span>
+              </h3>
+              <div class="sc-events-list" id="insEventsList"></div>
+            </div>
+
+            <!-- Isolated Destructive Control -->
+            <div class="sc-ins-danger-zone">
+              <p class="sc-ins-danger-note" id="insRevokeNote">Revoking immediately blocks HTTP auth for this key.</p>
+              <button class="sc-btn-danger" type="button" id="btnInspectorRevoke">Revoke Key</button>
+            </div>
+          </div>
+
+          <!-- Inspector Loading Skeleton -->
+          <div class="sc-ins-body" id="inspectorLoading" hidden aria-busy="true">
+            <div class="sc-skel-bar" style="width:68%;height:18px"></div>
+            <div class="sc-skel-bar" style="width:100%;height:34px"></div>
+            <div class="sc-skel-bar" style="width:45%"></div>
+            <div class="sc-skel-bar" style="width:100%;height:8px"></div>
+            <div class="sc-skel-bar" style="width:88%"></div>
+            <div class="sc-skel-bar" style="width:92%"></div>
+            <div class="sc-skel-bar" style="width:76%"></div>
+          </div>
+
+          <!-- Inspector Placeholder for Empty / Error States -->
+          <div class="sc-ins-body" id="inspectorInactive" hidden>
+            <span class="sc-state-kicker">INSPECTOR STANDBY</span>
+            <p class="sc-state-copy" id="inspectorInactiveCopy">
+              Select an active API key from the ledger to inspect live rate utilization, invoice allocation, and recent usage events.
+            </p>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Overlay Backdrop Scrim (z-50) -->
+  <div class="sc-scrim" id="overlayScrim" data-open="false" aria-hidden="true"></div>
+
+  <!-- Interactive "Create Scoped API Key" Slide-Over Drawer (z-50) -->
+  <aside
+    class="sc-drawer"
+    id="createDrawer"
+    data-open="false"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="createDrawerTitle"
+    aria-hidden="true"
+  >
+    <div class="sc-drawer-head">
+      <h2 class="sc-drawer-title" id="createDrawerTitle">Create Scoped API Key</h2>
+      <button class="sc-icon-close" type="button" id="btnCloseCreateDrawer" aria-label="Close drawer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sc-drawer-body">
+      <!-- Dirty-State Leave Guard Banner -->
+      <div class="sc-dirty-banner" id="dirtyGuardBanner" hidden role="alert">
+        <span>You have unsaved key configuration changes. Discard them?</span>
+        <div class="sc-dirty-actions">
+          <button class="sc-btn-secondary" type="button" id="btnKeepEditing">Keep editing</button>
+          <button class="sc-btn-danger" type="button" id="btnDiscardDraft">Discard changes</button>
+        </div>
+      </div>
+
+      <!-- Create Form -->
+      <form id="createKeyForm" novalidate>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="sc-field">
+            <label class="sc-label" for="newKeyName">Key Display Name</label>
+            <input
+              class="sc-input"
+              id="newKeyName"
+              name="newKeyName"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              enterkeyhint="next"
+              required
+              aria-describedby="newKeyNameHint newKeyNameError"
+              placeholder="e.g. prod-embeddings-worker"
+            >
+            <span class="sc-hint" id="newKeyNameHint">Use lowercase letters, numbers, or hyphens (3–48 characters).</span>
+            <div class="sc-error" id="newKeyNameError" role="alert"></div>
+          </div>
+
+          <div class="sc-field">
+            <label class="sc-label" for="newKeyOwner">Service Owner Email</label>
+            <input
+              class="sc-input"
+              id="newKeyOwner"
+              name="newKeyOwner"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              autocapitalize="off"
+              autocorrect="off"
+              enterkeyhint="next"
+              required
+              aria-describedby="newKeyOwnerError"
+              placeholder="platform-ops@company.io"
+            >
+            <div class="sc-error" id="newKeyOwnerError" role="alert"></div>
+          </div>
+
+          <fieldset class="sc-fieldset">
+            <legend>Environment Prefix</legend>
+            <div class="sc-radio-grid">
+              <label class="sc-choice">
+                <input type="radio" name="keyEnv" value="sk_live_" checked>
+                <span>
+                  <strong style="display:block;font-weight:500;font-size:13px">Production</strong>
+                  <span class="mono" style="color:var(--ink-muted)">sk_live_••••</span>
+                </span>
+              </label>
+              <label class="sc-choice">
+                <input type="radio" name="keyEnv" value="sk_test_">
+                <span>
+                  <strong style="display:block;font-weight:500;font-size:13px">Staging</strong>
+                  <span class="mono" style="color:var(--ink-muted)">sk_test_••••</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="sc-field">
+            <label class="sc-label" for="newKeyTier">Rate-Limit Tier</label>
+            <select class="sc-select" id="newKeyTier" name="newKeyTier" required aria-describedby="newKeyTierError">
+              <option value="Sandbox">Sandbox — 100 req/s ($0 base)</option>
+              <option value="Growth">Growth — 500 req/s ($120/mo base)</option>
+              <option value="Scale" selected>Scale — 2,500 req/s ($450/mo base)</option>
+              <option value="Enterprise">Enterprise — 10,000 req/s ($1,200/mo base)</option>
+            </select>
+            <div class="sc-error" id="newKeyTierError" role="alert"></div>
+          </div>
+
+          <div class="sc-field">
+            <label class="sc-label" for="newKeyCap">Monthly Spend Cap (USD)</label>
+            <input
+              class="sc-input tabular"
+              id="newKeyCap"
+              name="newKeyCap"
+              type="text"
+              inputmode="numeric"
+              enterkeyhint="done"
+              required
+              value="1500"
+              aria-describedby="newKeyCapHint newKeyCapError"
+            >
+            <span class="sc-hint" id="newKeyCapHint">Hard ceiling between $50 and $50,000 per billing cycle.</span>
+            <div class="sc-error" id="newKeyCapError" role="alert"></div>
+          </div>
+
+          <fieldset class="sc-fieldset" aria-describedby="newKeyScopesError">
+            <legend>Permission Scopes (select at least one)</legend>
+            <div class="sc-scope-list">
+              <label class="sc-choice">
+                <input type="checkbox" name="keyScope" value="inference:write" checked>
+                <span>
+                  <strong class="mono" style="display:block;font-weight:500">inference:write</strong>
+                  <span class="sc-hint">Execute synchronous and batch inference jobs</span>
+                </span>
+              </label>
+              <label class="sc-choice">
+                <input type="checkbox" name="keyScope" value="vectors:query" checked>
+                <span>
+                  <strong class="mono" style="display:block;font-weight:500">vectors:query</strong>
+                  <span class="sc-hint">Read embeddings and hybrid vector indices</span>
+                </span>
+              </label>
+              <label class="sc-choice">
+                <input type="checkbox" name="keyScope" value="billing:read">
+                <span>
+                  <strong class="mono" style="display:block;font-weight:500">billing:read</strong>
+                  <span class="sc-hint">Read usage ledgers and cycle cost estimates</span>
+                </span>
+              </label>
+            </div>
+            <div class="sc-error" id="newKeyScopesError" role="alert" style="margin-top:6px"></div>
+          </fieldset>
+        </div>
+      </form>
+
+      <!-- One-Time Secret Reveal After Provisioning -->
+      <div class="sc-secret-panel" id="createdSecretPanel" hidden>
+        <span class="sc-state-kicker" style="color:var(--ok)">CREDENTIAL PROVISIONED</span>
+        <h3 class="sc-state-title" style="font-size:16px">Store this secret key now</h3>
+        <p class="sc-state-copy">
+          For security, Strata Cloud only displays the unmasked key secret once. Copy it into your secrets vault before closing this drawer.
+        </p>
+        <div class="sc-secret-box" id="createdSecretValue">—</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="sc-btn-primary" type="button" id="btnCopyNewSecret">Copy Secret Key</button>
+          <button class="sc-btn-secondary" type="button" id="btnDoneNewSecret">Done &amp; Inspect Key</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-drawer-foot" id="createDrawerFoot">
+      <button class="sc-btn-secondary" type="button" id="btnCancelCreateDrawer">Cancel</button>
+      <button class="sc-btn-primary" type="submit" form="createKeyForm" id="btnSubmitCreateKey">Provision API Key</button>
+    </div>
+  </aside>
+
+  <!-- Safe Destructive "Revoke Key" Confirmation Modal (z-50) -->
+  <div class="sc-modal-wrap" id="revokeModalWrap">
+    <div
+      class="sc-modal"
+      id="revokeModal"
+      data-open="false"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="revokeModalTitle"
+      aria-describedby="revokeModalDesc"
+      aria-hidden="true"
+    >
+      <div class="sc-modal-head">
+        <h2 class="sc-modal-title" id="revokeModalTitle">Revoke API Key</h2>
+        <button class="sc-icon-close" type="button" id="btnCloseRevokeModal" aria-label="Cancel revocation">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sc-modal-body">
+        <p id="revokeModalDesc">
+          Revoking this credential immediately invalidates authentication across all edge regions with HTTP 401. Historical usage remains billed on the current cycle invoice.
+        </p>
+        <div class="sc-modal-target" id="revokeTargetSummary">—</div>
+        <div class="sc-field">
+          <label class="sc-label" for="revokeConfirmInput">
+            Type <span class="mono" id="revokeExpectedSlug">—</span> to confirm revocation
+          </label>
+          <input
+            class="sc-input mono"
+            id="revokeConfirmInput"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            placeholder="Enter exact key name"
+          >
+        </div>
+      </div>
+      <div class="sc-modal-foot">
+        <button class="sc-btn-secondary" type="button" id="btnCancelRevoke">Cancel</button>
+        <button class="sc-btn-danger sc-btn-danger--solid" type="button" id="btnConfirmRevoke" disabled>Revoke API Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live System Toast with Undo Escape Path (z-60) -->
+  <div class="sc-toast" id="liveToast" data-open="false" role="status" aria-live="polite">
+    <span id="toastMessage">Action completed.</span>
+    <button class="sc-toast-undo" type="button" id="toastUndoBtn" hidden>Undo</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isReducedMotion = () => reducedMotionQuery.matches;
+
+  /* =========================================================
+     1. Spring Physics Controller (Interruptible Sliding Pill)
+     ========================================================= */
+  function solveSpring(state, target, k, c, m, dt) {
+    const x0 = state.value - target;
+    const v0 = state.velocity;
+    const w0 = Math.sqrt(k / m);
+    const zeta = c / (2 * Math.sqrt(k * m));
+    let x, v;
+    if (zeta < 0.999999) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const decay = Math.exp(-zeta * w0 * dt);
+      const A = x0;
+      const B = (v0 + zeta * w0 * x0) / wd;
+      x = decay * (A * Math.cos(wd * dt) + B * Math.sin(wd * dt));
+      v = decay * ((B * wd - A * zeta * w0) * Math.cos(wd * dt) - (A * wd + B * zeta * w0) * Math.sin(wd * dt));
+    } else {
+      const decay = Math.exp(-w0 * dt);
+      const A = x0;
+      const B = v0 + w0 * x0;
+      x = decay * (A + B * dt);
+      v = decay * (B - w0 * (A + B * dt));
+    }
+    const settled = Math.abs(x) <= 0.05 && Math.abs(v) <= 0.1;
+    return { value: settled ? target : target + x, velocity: settled ? 0 : v, settled };
+  }
+
+  function makeSpring(init, onUpdate) {
+    let state = { value: init, velocity: 0 };
+    let target = init;
+    let raf = null;
+    let last = null;
+    function tick(now) {
+      if (last === null) last = now;
+      const dt = Math.min(Math.max((now - last) / 1000, 0), 0.064);
+      last = now;
+      const next = solveSpring(state, target, 520, 38, 0.85, dt);
+      state.value = next.value;
+      state.velocity = next.velocity;
+      onUpdate(state.value);
+      if (next.settled) { raf = null; last = null; return; }
+      raf = requestAnimationFrame(tick);
+    }
+    return {
+      set(val, instant = false) {
+        target = val;
+        if (instant || isReducedMotion()) {
+          if (raf !== null) cancelAnimationFrame(raf);
+          raf = null; last = null;
+          state = { value: target, velocity: 0 };
+          onUpdate(target);
+          return;
+        }
+        if (raf === null) { last = null; raf = requestAnimationFrame(tick); }
+      },
+    };
+  }
+
+  /* =========================================================
+     2. Realistic Domain Dataset
+     ========================================================= */
+  const TIER_CAPS = {
+    Enterprise: { limit: 10000, baseFee: 1200 },
+    Scale: { limit: 2500, baseFee: 450 },
+    Growth: { limit: 500, baseFee: 120 },
+    Sandbox: { limit: 100, baseFee: 0 },
+  };
+
+  let apiKeys = [
+    {
+      id: 'k_01',
+      name: 'prod-inference-gateway',
+      prefix: 'sk_live_9f4a••••8c2e',
+      tier: 'Scale',
+      status: 'Near Limit',
+      peakRate: 2210,
+      rateLimit: 2500,
+      spend: 1842.60,
+      spendCap: 2000,
+      owner: 'm.sato@strata-ops.io',
+      scopes: ['inference:write', 'vectors:query'],
+      lastUsed: '4s ago',
+      invoice: [
+        { label: 'Scale Tier Reservation', amount: 450.00 },
+        { label: 'Inference Compute (6.42M req)', amount: 1124.80 },
+        { label: 'Vector Index Reads (18.9M)', amount: 196.40 },
+        { label: 'Regional Egress (892 GB)', amount: 71.40 },
+      ],
+      events: [
+        { code: 429, path: 'POST /v2/inference/batch', lat: '12 ms' },
+        { code: 200, path: 'POST /v2/inference/stream', lat: '44 ms' },
+        { code: 200, path: 'POST /v2/vectors/hybrid', lat: '19 ms' },
+        { code: 200, path: 'POST /v2/inference/stream', lat: '38 ms' },
+      ],
+    },
+    {
+      id: 'k_02',
+      name: 'core-search-orchestrator',
+      prefix: 'sk_live_4b12••••71da',
+      tier: 'Enterprise',
+      status: 'Active',
+      peakRate: 4180,
+      rateLimit: 10000,
+      spend: 1620.00,
+      spendCap: 3000,
+      owner: 'a.lindqvist@strata-ops.io',
+      scopes: ['inference:write', 'vectors:query', 'billing:read'],
+      lastUsed: '1s ago',
+      invoice: [
+        { label: 'Enterprise Tier Reservation', amount: 1200.00 },
+        { label: 'Vector Index Reads (31.4M)', amount: 326.50 },
+        { label: 'Regional Egress (1.16 TB)', amount: 93.50 },
+      ],
+      events: [
+        { code: 200, path: 'POST /v2/vectors/hybrid', lat: '14 ms' },
+        { code: 200, path: 'POST /v2/vectors/hybrid', lat: '16 ms' },
+        { code: 200, path: 'GET /v2/billing/cycle', lat: '28 ms' },
+        { code: 200, path: 'POST /v2/inference/embed', lat: '23 ms' },
+      ],
+    },
+    {
+      id: 'k_03',
+      name: 'eu-settlement-reconciler',
+      prefix: 'sk_live_77ce••••3a90',
+      tier: 'Scale',
+      status: 'Active',
+      peakRate: 780,
+      rateLimit: 2500,
+      spend: 814.30,
+      spendCap: 1500,
+      owner: 'd.ferreira@strata-ops.io',
+      scopes: ['inference:write', 'billing:read'],
+      lastUsed: '18s ago',
+      invoice: [
+        { label: 'Scale Tier Reservation', amount: 450.00 },
+        { label: 'Inference Compute (1.91M req)', amount: 334.25 },
+        { label: 'Regional Egress (375 GB)', amount: 30.05 },
+      ],
+      events: [
+        { code: 200, path: 'POST /v2/inference/batch', lat: '51 ms' },
+        { code: 200, path: 'GET /v2/billing/usage', lat: '22 ms' },
+        { code: 200, path: 'POST /v2/inference/batch', lat: '48 ms' },
+      ],
+    },
+    {
+      id: 'k_04',
+      name: 'telemetry-digest-worker',
+      prefix: 'sk_live_2d09••••e41b',
+      tier: 'Growth',
+      status: 'Active',
+      peakRate: 295,
+      rateLimit: 500,
+      spend: 391.50,
+      spendCap: 750,
+      owner: 'r.patel@strata-ops.io',
+      scopes: ['vectors:query'],
+      lastUsed: '1m ago',
+      invoice: [
+        { label: 'Growth Tier Reservation', amount: 120.00 },
+        { label: 'Vector Index Reads (24.1M)', amount: 250.60 },
+        { label: 'Regional Egress (261 GB)', amount: 20.90 },
+      ],
+      events: [
+        { code: 200, path: 'POST /v2/vectors/query', lat: '17 ms' },
+        { code: 200, path: 'POST /v2/vectors/query', lat: '18 ms' },
+        { code: 200, path: 'POST /v2/vectors/query', lat: '21 ms' },
+      ],
+    },
+    {
+      id: 'k_05',
+      name: 'staging-eval-pipeline-ci',
+      prefix: 'sk_test_80f1••••0c74',
+      tier: 'Sandbox',
+      status: 'Active',
+      peakRate: 42,
+      rateLimit: 100,
+      spend: 152.00,
+      spendCap: 300,
+      owner: 'ci-bot@strata-ops.io',
+      scopes: ['inference:write', 'vectors:query'],
+      lastUsed: '14m ago',
+      invoice: [
+        { label: 'Sandbox Tier Reservation', amount: 0.00 },
+        { label: 'Inference Compute (840k req)', amount: 147.00 },
+        { label: 'Regional Egress (62 GB)', amount: 5.00 },
+      ],
+      events: [
+        { code: 200, path: 'POST /v2/inference/eval', lat: '63 ms' },
+        { code: 200, path: 'POST /v2/vectors/query', lat: '24 ms' },
+      ],
+    },
+    {
+      id: 'k_06',
+      name: 'legacy-webhook-forwarder',
+      prefix: 'sk_live_11a0••••99f2',
+      tier: 'Growth',
+      status: 'Revoked',
+      peakRate: 0,
+      rateLimit: 500,
+      spend: 0.00,
+      spendCap: 500,
+      owner: 'sec-ops@strata-ops.io',
+      scopes: ['billing:read'],
+      lastUsed: 'Revoked Dec 03',
+      invoice: [
+        { label: 'Prior Period Usage Settled', amount: 0.00 },
+      ],
+      events: [
+        { code: 401, path: 'GET /v2/billing/events', lat: '4 ms' },
+        { code: 401, path: 'GET /v2/billing/events', lat: '3 ms' },
+      ],
+    },
+  ];
+
+  /* =========================================================
+     3. App State & URL Query Synchronization
+     ========================================================= */
+  const urlParams = new URLSearchParams(window.location.search);
+  const state = {
+    viewState: ['live', 'loading', 'empty', 'error'].includes(urlParams.get('state')) ? urlParams.get('state') : 'live',
+    search: urlParams.get('q') || '',
+    tier: urlParams.get('tier') || 'all',
+    status: urlParams.get('status') || 'all',
+    sortBy: 'spend',
+    sortDir: 'desc',
+    selectedId: 'k_01',
+    mobileInspectorOpen: false,
+    drawerOpen: false,
+    drawerDirty: false,
+    revokeKeyId: null,
+    lastRevokedSnapshot: null,
+    lastFocusedBeforeOverlay: null,
+  };
+
+  function syncUrlParams() {
+    try {
+      const next = new URLSearchParams();
+      if (state.viewState !== 'live') next.set('state', state.viewState);
+      if (state.search) next.set('q', state.search);
+      if (state.tier !== 'all') next.set('tier', state.tier);
+      if (state.status !== 'all') next.set('status', state.status);
+      const qs = next.toString();
+      const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, '', url);
+    } catch (_) {
+      /* ignore restricted history contexts */
+    }
+  }
+
+  /* =========================================================
+     4. DOM References
+     ========================================================= */
+  const navRail = document.getElementById('navRail');
+  const overlayScrim = document.getElementById('overlayScrim');
+  const stateSwitcher = document.getElementById('stateSwitcher');
+  const statePill = document.getElementById('statePill');
+  const stateBtns = Array.from(stateSwitcher.querySelectorAll('.sc-state-btn'));
+
+  const searchInput = document.getElementById('searchKeys');
+  const filterTier = document.getElementById('filterTier');
+  const filterStatus = document.getElementById('filterStatus');
+  const activeFilterBar = document.getElementById('activeFilterBar');
+  const activeFilterChips = document.getElementById('activeFilterChips');
+  const filteredCountLabel = document.getElementById('filteredCountLabel');
+
+  const liveTableWrap = document.getElementById('liveTableWrap');
+  const keysTableBody = document.getElementById('keysTableBody');
+  const loadingState = document.getElementById('loadingState');
+  const emptyFirstRunState = document.getElementById('emptyFirstRunState');
+  const emptyFilterState = document.getElementById('emptyFilterState');
+  const errorState = document.getElementById('errorState');
+
+  const inspectorPane = document.getElementById('inspectorPane');
+  const inspectorLive = document.getElementById('inspectorLive');
+  const inspectorLoading = document.getElementById('inspectorLoading');
+  const inspectorInactive = document.getElementById('inspectorInactive');
+  const inspectorInactiveCopy = document.getElementById('inspectorInactiveCopy');
+
+  const createDrawer = document.getElementById('createDrawer');
+  const createKeyForm = document.getElementById('createKeyForm');
+  const createDrawerFoot = document.getElementById('createDrawerFoot');
+  const createdSecretPanel = document.getElementById('createdSecretPanel');
+  const dirtyGuardBanner = document.getElementById('dirtyGuardBanner');
+
+  const revokeModal = document.getElementById('revokeModal');
+  const revokeConfirmInput = document.getElementById('revokeConfirmInput');
+  const btnConfirmRevoke = document.getElementById('btnConfirmRevoke');
+
+  const liveToast = document.getElementById('liveToast');
+  const toastMessage = document.getElementById('toastMessage');
+  const toastUndoBtn = document.getElementById('toastUndoBtn');
+
+  /* =========================================================
+     5. Toast Notifications with Optional Undo
+     ========================================================= */
+  let toastTimer = null;
+  let toastUndoHandler = null;
+
+  function showToast(msg, undoLabel = null, onUndo = null) {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastMessage.textContent = msg;
+    toastUndoHandler = onUndo;
+    if (undoLabel && onUndo) {
+      toastUndoBtn.textContent = undoLabel;
+      toastUndoBtn.hidden = false;
+    } else {
+      toastUndoBtn.hidden = true;
+    }
+    liveToast.dataset.open = 'true';
+    toastTimer = setTimeout(() => {
+      liveToast.dataset.open = 'false';
+      toastUndoHandler = null;
+    }, onUndo ? 8500 : 4000);
+  }
+
+  toastUndoBtn.addEventListener('click', () => {
+    if (typeof toastUndoHandler === 'function') toastUndoHandler();
+    liveToast.dataset.open = 'false';
+    toastUndoHandler = null;
+  });
+
+  /* =========================================================
+     6. State Switcher Spring Pill
+     ========================================================= */
+  let pillX = 0;
+  let pillW = 1;
+  const renderPill = () => {
+    statePill.style.transform = `translate3d(${pillX.toFixed(2)}px, 0, 0) scaleX(${pillW.toFixed(4)})`;
+  };
+  const pillXSpring = makeSpring(0, (v) => { pillX = v; renderPill(); });
+  const pillWSpring = makeSpring(1, (v) => { pillW = v; renderPill(); });
+
+  function updateStatePill(instant = false) {
+    if (window.getComputedStyle(statePill).display === 'none') return;
+    const activeBtn = stateBtns.find((b) => b.dataset.viewState === state.viewState) || stateBtns[0];
+    const cr = stateSwitcher.getBoundingClientRect();
+    const br = activeBtn.getBoundingClientRect();
+    pillXSpring.set(br.left - cr.left - 2, instant);
+    pillWSpring.set(Math.max(1, br.width), instant);
+  }
+
+  /* =========================================================
+     7. Formatting & Filtering Helpers
+     ========================================================= */
+  const fmtCurrency = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtInt = (n) => Number(n).toLocaleString('en-US');
+
+  function getFilteredKeys() {
+    const q = state.search.trim().toLowerCase();
+    const list = apiKeys.filter((k) => {
+      if (state.tier !== 'all' && k.tier !== state.tier) return false;
+      if (state.status !== 'all' && k.status !== state.status) return false;
+      if (q) {
+        const hay = `${k.name} ${k.prefix} ${k.owner} ${k.tier}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      if (state.sortBy === 'name') return a.name.localeCompare(b.name) * dir;
+      return ((a[state.sortBy] || 0) - (b[state.sortBy] || 0)) * dir;
+    });
+
+    return list;
+  }
+
+  function statusMarkup(status) {
+    if (status === 'Near Limit') {
+      return '<span class="sc-status-inline sc-status-inline--warn"><span class="sc-dot sc-dot--warn" aria-hidden="true"></span><span>Near Limit</span></span>';
+    }
+    if (status === 'Revoked') {
+      return '<span class="sc-status-inline sc-status-inline--danger"><span class="sc-dot sc-dot--danger" aria-hidden="true"></span><span>Revoked</span></span>';
+    }
+    return '<span class="sc-status-inline"><span class="sc-dot sc-dot--ok" aria-hidden="true"></span><span>Active</span></span>';
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================
+     8. Primary Render Loop (Metrics, Table, Filter Chips, Inspector)
+     ========================================================= */
+  function renderMetrics() {
+    const activeCount = apiKeys.filter((k) => k.status !== 'Revoked').length;
+    const nearCount = apiKeys.filter((k) => k.status === 'Near Limit').length;
+    const totalSpend = apiKeys.reduce((acc, k) => acc + k.spend, 0);
+    const totalPeak = apiKeys.reduce((acc, k) => acc + (k.status === 'Revoked' ? 0 : k.peakRate), 0);
+
+    document.getElementById('navKeyCount').textContent = String(apiKeys.length);
+    document.getElementById('headerKeyCount').textContent = `${activeCount} active · ${nearCount} near limit`;
+    document.getElementById('mTotalSpend').textContent = fmtCurrency(totalSpend);
+    document.getElementById('mPeakRate').textContent = `${fmtInt(totalPeak)} req/s`;
+    document.getElementById('mNearLimit').textContent = `${nearCount} ${nearCount === 1 ? 'Key' : 'Keys'}`;
+    document.getElementById('mPressureHint').textContent = nearCount > 0 ? '> 85% tier cap' : 'All within cap';
+  }
+
+  function renderFilterChips(filteredCount) {
+    const chips = [];
+    if (state.search.trim()) chips.push({ key: 'search', label: `Search: "${state.search.trim()}"` });
+    if (state.tier !== 'all') chips.push({ key: 'tier', label: `Tier: ${state.tier}` });
+    if (state.status !== 'all') chips.push({ key: 'status', label: `Status: ${state.status}` });
+
+    if (chips.length === 0 || state.viewState !== 'live') {
+      activeFilterBar.hidden = true;
+      return;
+    }
+
+    activeFilterBar.hidden = false;
+    filteredCountLabel.textContent = `Showing ${filteredCount} of ${apiKeys.length}`;
+    activeFilterChips.innerHTML = chips.map((c) => `
+      <button class="sc-filter-chip" type="button" data-clear-chip="${c.key}">
+        <span>${escapeHtml(c.label)}</span>
+        <span aria-hidden="true">×</span>
+      </button>
+    `).join('');
+
+    activeFilterChips.querySelectorAll('[data-clear-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.clearChip;
+        if (k === 'search') { state.search = ''; searchInput.value = ''; }
+        if (k === 'tier') { state.tier = 'all'; filterTier.value = 'all'; }
+        if (k === 'status') { state.status = 'all'; filterStatus.value = 'all'; }
+        syncUrlParams();
+        renderAll();
+      });
+    });
+  }
+
+  function renderInspector(selectedKey) {
+    if (state.viewState === 'loading') {
+      inspectorLive.hidden = true;
+      inspectorLoading.hidden = false;
+      inspectorInactive.hidden = true;
+      return;
+    }
+
+    if (state.viewState !== 'live' || !selectedKey) {
+      inspectorLive.hidden = true;
+      inspectorLoading.hidden = true;
+      inspectorInactive.hidden = false;
+      inspectorInactiveCopy.textContent = state.viewState === 'error'
+        ? 'Live telemetry is temporarily unreachable. Retry the control plane connection to inspect quota and billing details.'
+        : 'Select an active API key from the ledger to inspect live rate utilization, invoice allocation, and recent usage events.';
+      return;
+    }
+
+    inspectorLive.hidden = false;
+    inspectorLoading.hidden = true;
+    inspectorInactive.hidden = true;
+
+    document.getElementById('insName').textContent = selectedKey.name;
+    document.getElementById('insStatusBadge').innerHTML = statusMarkup(selectedKey.status);
+    document.getElementById('insPrefix').textContent = selectedKey.prefix;
+    document.getElementById('insTier').textContent = `${selectedKey.tier} (${fmtInt(selectedKey.rateLimit)} req/s)`;
+    document.getElementById('insOwner').textContent = selectedKey.owner;
+    document.getElementById('insScopes').textContent = selectedKey.scopes.join(', ');
+    document.getElementById('insLastUsed').textContent = selectedKey.lastUsed;
+
+    const rateRatio = selectedKey.rateLimit > 0 ? Math.min(1, selectedKey.peakRate / selectedKey.rateLimit) : 0;
+    const spendRatio = selectedKey.spendCap > 0 ? Math.min(1, selectedKey.spend / selectedKey.spendCap) : 0;
+
+    document.getElementById('insQuotaPct').textContent = `${Math.round(rateRatio * 100)}% PEAK`;
+    document.getElementById('insRateRatio').textContent = `${fmtInt(selectedKey.peakRate)} / ${fmtInt(selectedKey.rateLimit)} req/s`;
+    document.getElementById('insSpendRatio').textContent = `${fmtCurrency(selectedKey.spend)} / ${fmtCurrency(selectedKey.spendCap)}`;
+
+    const rateBar = document.getElementById('insRateBar');
+    rateBar.style.transform = `scaleX(${rateRatio.toFixed(3)})`;
+    rateBar.className = 'sc-bar-fill' + (rateRatio >= 0.85 ? ' sc-bar-fill--warn' : '');
+
+    const spendBar = document.getElementById('insSpendBar');
+    spendBar.style.transform = `scaleX(${spendRatio.toFixed(3)})`;
+    spendBar.className = 'sc-bar-fill' + (spendRatio >= 0.85 ? ' sc-bar-fill--warn' : '');
+
+    document.getElementById('insInvoiceRows').innerHTML = selectedKey.invoice.map((row) => `
+      <div class="sc-invoice-row">
+        <span>${escapeHtml(row.label)}</span>
+        <span>${fmtCurrency(row.amount)}</span>
+      </div>
+    `).join('');
+    document.getElementById('insInvoiceTotal').textContent = fmtCurrency(selectedKey.spend);
+
+    document.getElementById('insEventsList').innerHTML = selectedKey.events.map((ev) => {
+      const cls = ev.code === 429 ? 'sc-event-code--429' : ev.code === 401 ? 'sc-event-code--401' : '';
+      return `
+        <div class="sc-event-row">
+          <span class="sc-event-code ${cls}">${ev.code}</span>
+          <span class="sc-event-path" title="${escapeHtml(ev.path)}">${escapeHtml(ev.path)}</span>
+          <span class="sc-event-lat">${escapeHtml(ev.lat)}</span>
+        </div>
+      `;
+    }).join('');
+
+    const revokeBtn = document.getElementById('btnInspectorRevoke');
+    const revokeNote = document.getElementById('insRevokeNote');
+    if (selectedKey.status === 'Revoked') {
+      revokeBtn.textContent = 'Revoked';
+      revokeBtn.disabled = true;
+      revokeBtn.setAttribute('aria-disabled', 'true');
+      revokeNote.textContent = 'This credential is permanently disabled across edge regions.';
+    } else {
+      revokeBtn.textContent = 'Revoke Key';
+      revokeBtn.disabled = false;
+      revokeBtn.removeAttribute('aria-disabled');
+      revokeNote.textContent = 'Revoking immediately blocks HTTP auth for this key.';
+    }
+  }
+
+  function renderAll() {
+    stateBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.viewState === state.viewState)));
+    updateStatePill(false);
+    renderMetrics();
+
+    liveTableWrap.hidden = true;
+    loadingState.hidden = true;
+    emptyFirstRunState.hidden = true;
+    emptyFilterState.hidden = true;
+    errorState.hidden = true;
+
+    if (state.viewState === 'loading') {
+      loadingState.hidden = false;
+      renderFilterChips(0);
+      renderInspector(null);
+      return;
+    }
+
+    if (state.viewState === 'empty') {
+      emptyFirstRunState.hidden = false;
+      renderFilterChips(0);
+      renderInspector(null);
+      return;
+    }
+
+    if (state.viewState === 'error') {
+      errorState.hidden = false;
+      renderFilterChips(0);
+      renderInspector(null);
+      return;
+    }
+
+    const filtered = getFilteredKeys();
+    renderFilterChips(filtered.length);
+
+    if (filtered.length === 0) {
+      emptyFilterState.hidden = false;
+      renderInspector(null);
+      return;
+    }
+
+    liveTableWrap.hidden = false;
+    if (!filtered.some((k) => k.id === state.selectedId)) {
+      state.selectedId = filtered[0].id;
+    }
+
+    keysTableBody.innerHTML = filtered.map((k) => {
+      const selected = k.id === state.selectedId;
+      const pct = k.rateLimit > 0 ? Math.round((k.peakRate / k.rateLimit) * 100) : 0;
+      return `
+        <tr tabindex="0" data-key-id="${k.id}" aria-selected="${selected}">
+          <td data-col="key">
+            <span class="sc-key-name">${escapeHtml(k.name)}</span>
+            <span class="sc-key-prefix">${escapeHtml(k.prefix)} · ${escapeHtml(k.owner)}</span>
+          </td>
+          <td data-col="tier">${escapeHtml(k.tier)}</td>
+          <td data-col="status">${statusMarkup(k.status)}</td>
+          <td data-col="rate" class="sc-cell-num">
+            <span>${fmtInt(k.peakRate)} / ${fmtInt(k.rateLimit)}</span>
+            <span class="sc-cell-sub">${pct}% req/s</span>
+          </td>
+          <td data-col="spend" class="sc-cell-num">
+            <span>${fmtCurrency(k.spend)}</span>
+            <span class="sc-cell-sub">cap ${fmtCurrency(k.spendCap)}</span>
+          </td>
+          <td data-col="actions">
+            <button class="sc-row-action sc-row-action--mobile-only" type="button" data-inspect-id="${k.id}">Inspect</button>
+            ${k.status !== 'Revoked'
+              ? `<button class="sc-row-action" type="button" data-revoke-id="${k.id}" style="color:var(--danger);border-color:rgba(180,35,24,0.3)">Revoke</button>`
+              : `<span class="sc-row-revoked-dash" aria-label="Revoked">—</span>`}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    keysTableBody.querySelectorAll('tr').forEach((tr) => {
+      const selectRow = (openMobileSheet) => {
+        state.selectedId = tr.dataset.keyId;
+        if (openMobileSheet && window.innerWidth <= 960) {
+          openMobileInspector();
+        }
+        renderAll();
+      };
+      tr.addEventListener('click', () => selectRow(true));
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectRow(true);
+        }
+      });
+    });
+
+    keysTableBody.querySelectorAll('[data-inspect-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.selectedId = btn.dataset.inspectId;
+        if (window.innerWidth <= 960) openMobileInspector();
+        renderAll();
+      });
+    });
+
+    keysTableBody.querySelectorAll('[data-revoke-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openRevokeModal(btn.dataset.revokeId, btn);
+      });
+    });
+
+    const selectedObj = filtered.find((k) => k.id === state.selectedId) || filtered[0];
+    renderInspector(selectedObj);
+  }
+
+  /* =========================================================
+     9. Overlay Mechanics (Focus Management, Scrim, Escape)
+     ========================================================= */
+  function updateBodyLock() {
+    const anyOverlay = state.drawerOpen || Boolean(state.revokeKeyId) || navRail.dataset.open === 'true' || state.mobileInspectorOpen;
+    document.body.classList.toggle('is-locked', anyOverlay);
+    const needScrim = state.drawerOpen || Boolean(state.revokeKeyId) || navRail.dataset.open === 'true';
+    overlayScrim.dataset.open = String(needScrim);
+  }
+
+  function openMobileInspector() {
+    state.mobileInspectorOpen = true;
+    inspectorPane.dataset.open = 'true';
+    updateBodyLock();
+    document.getElementById('btnCloseInspectorMobile').focus();
+  }
+
+  function closeMobileInspector() {
+    state.mobileInspectorOpen = false;
+    inspectorPane.dataset.open = 'false';
+    updateBodyLock();
+  }
+
+  function openNavMobile() {
+    state.lastFocusedBeforeOverlay = document.activeElement;
+    navRail.dataset.open = 'true';
+    updateBodyLock();
+    document.getElementById('btnCloseNav').focus();
+  }
+
+  function closeNavMobile() {
+    navRail.dataset.open = 'false';
+    updateBodyLock();
+    state.lastFocusedBeforeOverlay?.focus?.();
+  }
+
+  /* =========================================================
+     10. Create Scoped API Key Drawer + Dirty Guard + Validation
+     ========================================================= */
+  const drawerFields = {
+    newKeyName: {
+      el: document.getElementById('newKeyName'),
+      err: document.getElementById('newKeyNameError'),
+      touched: false,
+      validate(v) {
+        const t = v.trim();
+        if (!t) return 'Enter a descriptive display name for this API key.';
+        if (!/^[a-z0-9][a-z0-9-]{2,47}$/i.test(t)) return 'Use 3–48 letters, numbers, or hyphens with no spaces.';
+        return '';
+      },
+    },
+    newKeyOwner: {
+      el: document.getElementById('newKeyOwner'),
+      err: document.getElementById('newKeyOwnerError'),
+      touched: false,
+      validate(v) {
+        const t = v.trim();
+        if (!t) return 'Enter the service owner email address.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)) return 'Enter a valid email address (for example, ops@company.io).';
+        return '';
+      },
+    },
+    newKeyCap: {
+      el: document.getElementById('newKeyCap'),
+      err: document.getElementById('newKeyCapError'),
+      touched: false,
+      validate(v) {
+        const num = Number(String(v).replace(/[^0-9.]/g, ''));
+        if (!v.trim() || Number.isNaN(num)) return 'Enter a numeric monthly spend cap in USD.';
+        if (num < 50 || num > 50000) return 'Monthly spend cap must be between $50 and $50,000.';
+        return '';
+      },
+    },
+  };
+
+  function validateDrawerField(key, shake = false) {
+    const f = drawerFields[key];
+    const msg = f.validate(f.el.value);
+    f.err.textContent = msg;
+    if (msg) {
+      f.el.setAttribute('aria-invalid', 'true');
+      if (shake && !isReducedMotion()) {
+        f.el.classList.remove('is-shaking');
+        void f.el.offsetWidth;
+        f.el.classList.add('is-shaking');
+      }
+    } else {
+      f.el.removeAttribute('aria-invalid');
+    }
+    return !msg;
+  }
+
+  function validateScopes() {
+    const checked = Array.from(createKeyForm.querySelectorAll('input[name="keyScope"]:checked'));
+    const errEl = document.getElementById('newKeyScopesError');
+    if (checked.length === 0) {
+      errEl.textContent = 'Select at least one permission scope for this credential.';
+      return false;
+    }
+    errEl.textContent = '';
+    return true;
+  }
+
+  Object.keys(drawerFields).forEach((key) => {
+    const f = drawerFields[key];
+    f.el.addEventListener('blur', () => {
+      f.touched = true;
+      validateDrawerField(key, false);
+    });
+    f.el.addEventListener('input', () => {
+      state.drawerDirty = true;
+      dirtyGuardBanner.hidden = true;
+      if (f.touched || f.el.getAttribute('aria-invalid') === 'true') {
+        validateDrawerField(key, false);
+      }
+    });
+  });
+
+  createKeyForm.querySelectorAll('input[name="keyScope"]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      state.drawerDirty = true;
+      validateScopes();
+    });
+  });
+
+  function resetCreateDrawerForm() {
+    createKeyForm.reset();
+    createKeyForm.hidden = false;
+    createDrawerFoot.hidden = false;
+    createdSecretPanel.hidden = true;
+    dirtyGuardBanner.hidden = true;
+    state.drawerDirty = false;
+    Object.keys(drawerFields).forEach((k) => {
+      drawerFields[k].touched = false;
+      drawerFields[k].err.textContent = '';
+      drawerFields[k].el.removeAttribute('aria-invalid');
+    });
+    document.getElementById('newKeyScopesError').textContent = '';
+  }
+
+  function openCreateDrawer(trigger) {
+    state.lastFocusedBeforeOverlay = trigger || document.activeElement;
+    resetCreateDrawerForm();
+    state.drawerOpen = true;
+    createDrawer.dataset.open = 'true';
+    createDrawer.setAttribute('aria-hidden', 'false');
+    updateBodyLock();
+    setTimeout(() => drawerFields.newKeyName.el.focus(), 60);
+  }
+
+  function requestCloseCreateDrawer(force = false) {
+    if (!force && state.drawerDirty && !createKeyForm.hidden) {
+      dirtyGuardBanner.hidden = false;
+      document.getElementById('btnKeepEditing').focus();
+      return;
+    }
+    state.drawerOpen = false;
+    state.drawerDirty = false;
+    createDrawer.dataset.open = 'false';
+    createDrawer.setAttribute('aria-hidden', 'true');
+    dirtyGuardBanner.hidden = true;
+    updateBodyLock();
+    state.lastFocusedBeforeOverlay?.focus?.();
+  }
+
+  createKeyForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let firstBad = null;
+    Object.keys(drawerFields).forEach((k) => {
+      drawerFields[k].touched = true;
+      if (!validateDrawerField(k, true) && !firstBad) firstBad = drawerFields[k].el;
+    });
+    const scopesOk = validateScopes();
+    if (!scopesOk && !firstBad) {
+      firstBad = createKeyForm.querySelector('input[name="keyScope"]');
+    }
+    if (firstBad) {
+      firstBad.focus();
+      return;
+    }
+
+    const name = drawerFields.newKeyName.el.value.trim();
+    const owner = drawerFields.newKeyOwner.el.value.trim();
+    const envPrefix = createKeyForm.querySelector('input[name="keyEnv"]:checked')?.value || 'sk_live_';
+    const tier = document.getElementById('newKeyTier').value;
+    const cap = Number(drawerFields.newKeyCap.el.value.replace(/[^0-9.]/g, ''));
+    const scopes = Array.from(createKeyForm.querySelectorAll('input[name="keyScope"]:checked')).map((i) => i.value);
+    const tierInfo = TIER_CAPS[tier] || TIER_CAPS.Scale;
+
+    const hex = () => Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+    const head = hex();
+    const tail = hex();
+    const fullSecret = `${envPrefix}${head}${hex()}${hex()}${hex()}${tail}`;
+
+    const newRecord = {
+      id: `k_${Date.now()}`,
+      name,
+      prefix: `${envPrefix}${head}••••${tail}`,
+      tier,
+      status: 'Active',
+      peakRate: 0,
+      rateLimit: tierInfo.limit,
+      spend: tierInfo.baseFee,
+      spendCap: cap,
+      owner,
+      scopes,
+      lastUsed: 'Just created',
+      invoice: [
+        { label: `${tier} Tier Reservation`, amount: tierInfo.baseFee },
+        { label: 'Metered Usage (0 req)', amount: 0 },
+      ],
+      events: [
+        { code: 200, path: 'POST /v2/keys/provision', lat: '18 ms' },
+      ],
+    };
+
+    apiKeys.unshift(newRecord);
+    state.viewState = 'live';
+    state.selectedId = newRecord.id;
+    state.drawerDirty = false;
+    syncUrlParams();
+    renderAll();
+
+    document.getElementById('createdSecretValue').textContent = fullSecret;
+    createKeyForm.hidden = true;
+    createDrawerFoot.hidden = true;
+    createdSecretPanel.hidden = false;
+    document.getElementById('btnCopyNewSecret').focus();
+    showToast(`Scoped key "${name}" provisioned in ${tier} tier.`);
+  });
+
+  /* =========================================================
+     11. Safe Destructive "Revoke Key" Confirmation Modal
+     ========================================================= */
+  function openRevokeModal(keyId, trigger) {
+    const keyObj = apiKeys.find((k) => k.id === keyId);
+    if (!keyObj || keyObj.status === 'Revoked') return;
+    state.lastFocusedBeforeOverlay = trigger || document.activeElement;
+    state.revokeKeyId = keyId;
+    document.getElementById('revokeTargetSummary').textContent = `${keyObj.name} (${keyObj.prefix})`;
+    document.getElementById('revokeExpectedSlug').textContent = keyObj.name;
+    revokeConfirmInput.value = '';
+    btnConfirmRevoke.disabled = true;
+
+    revokeModal.dataset.open = 'true';
+    revokeModal.setAttribute('aria-hidden', 'false');
+    updateBodyLock();
+    // Safe focus default: focus cancel button or input, never the destructive danger CTA
+    setTimeout(() => document.getElementById('btnCancelRevoke').focus(), 50);
+  }
+
+  function closeRevokeModal() {
+    state.revokeKeyId = null;
+    revokeModal.dataset.open = 'false';
+    revokeModal.setAttribute('aria-hidden', 'true');
+    updateBodyLock();
+    state.lastFocusedBeforeOverlay?.focus?.();
+  }
+
+  revokeConfirmInput.addEventListener('input', () => {
+    const keyObj = apiKeys.find((k) => k.id === state.revokeKeyId);
+    btnConfirmRevoke.disabled = !keyObj || revokeConfirmInput.value.trim() !== keyObj.name;
+  });
+
+  btnConfirmRevoke.addEventListener('click', () => {
+    const keyObj = apiKeys.find((k) => k.id === state.revokeKeyId);
+    if (!keyObj) return;
+    const prevSnapshot = {
+      id: keyObj.id,
+      status: keyObj.status,
+      peakRate: keyObj.peakRate,
+      lastUsed: keyObj.lastUsed,
+    };
+    keyObj.status = 'Revoked';
+    keyObj.peakRate = 0;
+    keyObj.lastUsed = 'Revoked just now';
+    keyObj.events.unshift({ code: 401, path: 'POST /v2/keys/revoke', lat: '5 ms' });
+
+    closeRevokeModal();
+    renderAll();
+
+    showToast(`Key "${keyObj.name}" revoked.`, 'Undo', () => {
+      const target = apiKeys.find((k) => k.id === prevSnapshot.id);
+      if (target) {
+        target.status = prevSnapshot.status;
+        target.peakRate = prevSnapshot.peakRate;
+        target.lastUsed = prevSnapshot.lastUsed;
+        target.events.shift();
+        renderAll();
+        showToast(`Restored key "${target.name}".`);
+      }
+    });
+  });
+
+  /* =========================================================
+     12. Event Wiring (Controls, Sorting, Keyboard Traps)
+     ========================================================= */
+  stateBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.viewState = btn.dataset.viewState;
+      syncUrlParams();
+      renderAll();
+    });
+  });
+
+  searchInput.value = state.search;
+  filterTier.value = state.tier;
+  filterStatus.value = state.status;
+
+  searchInput.addEventListener('input', () => {
+    state.search = searchInput.value;
+    syncUrlParams();
+    renderAll();
+  });
+
+  filterTier.addEventListener('change', () => {
+    state.tier = filterTier.value;
+    syncUrlParams();
+    renderAll();
+  });
+
+  filterStatus.addEventListener('change', () => {
+    state.status = filterStatus.value;
+    syncUrlParams();
+    renderAll();
+  });
+
+  const resetAllFilters = () => {
+    state.search = '';
+    state.tier = 'all';
+    state.status = 'all';
+    searchInput.value = '';
+    filterTier.value = 'all';
+    filterStatus.value = 'all';
+    syncUrlParams();
+    renderAll();
+  };
+
+  document.getElementById('btnResetFilters').addEventListener('click', resetAllFilters);
+  document.getElementById('btnEmptyResetFilters').addEventListener('click', resetAllFilters);
+
+  document.getElementById('btnEmptyCreate').addEventListener('click', (e) => openCreateDrawer(e.currentTarget));
+  document.getElementById('btnRestoreLiveFromEmpty').addEventListener('click', () => {
+    state.viewState = 'live';
+    syncUrlParams();
+    renderAll();
+  });
+
+  document.getElementById('btnRetryError').addEventListener('click', () => {
+    state.viewState = 'loading';
+    renderAll();
+    setTimeout(() => {
+      state.viewState = 'live';
+      syncUrlParams();
+      renderAll();
+      showToast('Reconnected to us-east-1 billing ledger.');
+    }, 360);
+  });
+
+  document.getElementById('btnDismissError').addEventListener('click', () => {
+    state.viewState = 'live';
+    syncUrlParams();
+    renderAll();
+  });
+
+  document.querySelectorAll('[data-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const col = btn.dataset.sort;
+      if (state.sortBy === col) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortBy = col;
+        state.sortDir = col === 'name' ? 'asc' : 'desc';
+      }
+      document.querySelectorAll('.sc-table thead th').forEach((th) => th.setAttribute('aria-sort', 'none'));
+      btn.closest('th').setAttribute('aria-sort', state.sortDir === 'asc' ? 'ascending' : 'descending');
+      renderAll();
+    });
+  });
+
+  document.getElementById('btnOpenCreateDrawer').addEventListener('click', (e) => openCreateDrawer(e.currentTarget));
+  document.getElementById('btnCloseCreateDrawer').addEventListener('click', () => requestCloseCreateDrawer(false));
+  document.getElementById('btnCancelCreateDrawer').addEventListener('click', () => requestCloseCreateDrawer(false));
+  document.getElementById('btnKeepEditing').addEventListener('click', () => {
+    dirtyGuardBanner.hidden = true;
+    drawerFields.newKeyName.el.focus();
+  });
+  document.getElementById('btnDiscardDraft').addEventListener('click', () => requestCloseCreateDrawer(true));
+  document.getElementById('btnDoneNewSecret').addEventListener('click', () => requestCloseCreateDrawer(true));
+
+  document.getElementById('btnCopyNewSecret').addEventListener('click', (e) => {
+    const val = document.getElementById('createdSecretValue').textContent;
+    navigator.clipboard?.writeText?.(val).catch(() => {});
+    e.currentTarget.textContent = 'Copied to Clipboard';
+    setTimeout(() => { e.currentTarget.textContent = 'Copy Secret Key'; }, 1800);
+  });
+
+  document.getElementById('btnCopyPrefix').addEventListener('click', (e) => {
+    const val = document.getElementById('insPrefix').textContent;
+    navigator.clipboard?.writeText?.(val).catch(() => {});
+    e.currentTarget.textContent = 'Copied';
+    setTimeout(() => { e.currentTarget.textContent = 'Copy'; }, 1400);
+  });
+
+  document.getElementById('btnInspectorRevoke').addEventListener('click', (e) => {
+    openRevokeModal(state.selectedId, e.currentTarget);
+  });
+  document.getElementById('btnCloseRevokeModal').addEventListener('click', closeRevokeModal);
+  document.getElementById('btnCancelRevoke').addEventListener('click', closeRevokeModal);
+
+  document.getElementById('btnOpenNav').addEventListener('click', openNavMobile);
+  document.getElementById('btnCloseNav').addEventListener('click', closeNavMobile);
+  document.getElementById('btnCloseInspectorMobile').addEventListener('click', closeMobileInspector);
+
+  document.querySelectorAll('.sc-nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sc-nav-btn').forEach((b) => b.removeAttribute('aria-current'));
+      btn.setAttribute('aria-current', 'page');
+      if (btn.dataset.nav !== 'keys') {
+        showToast(`Showing active API keys linked to ${btn.textContent.trim()}.`);
+      }
+      if (window.innerWidth <= 960) closeNavMobile();
+    });
+  });
+
+  overlayScrim.addEventListener('click', () => {
+    if (state.revokeKeyId) closeRevokeModal();
+    else if (state.drawerOpen) requestCloseCreateDrawer(false);
+    else if (navRail.dataset.open === 'true') closeNavMobile();
+  });
+
+  // Topmost-Layer Escape Dismissal + Modal Focus Trap
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.revokeKeyId) { closeRevokeModal(); return; }
+      if (state.drawerOpen) { requestCloseCreateDrawer(false); return; }
+      if (navRail.dataset.open === 'true') { closeNavMobile(); return; }
+      if (state.mobileInspectorOpen) { closeMobileInspector(); return; }
+    }
+
+    if (e.key === 'Tab') {
+      const container = state.revokeKeyId ? revokeModal : state.drawerOpen ? createDrawer : null;
+      if (!container) return;
+      const focusables = Array.from(container.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]'))
+        .filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    updateStatePill(true);
+    if (window.innerWidth > 960 && state.mobileInspectorOpen) {
+      closeMobileInspector();
+    }
+  }, { passive: true });
+
+  renderAll();
+  updateStatePill(true);
+})();
+</script>
+</body>
+</html>

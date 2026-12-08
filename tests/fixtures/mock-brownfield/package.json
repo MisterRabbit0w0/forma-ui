@@ -1,0 +1,17 @@
+{
+  "name": "mock-brownfield-app",
+  "version": "1.2.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.3.1",
+    "next": "^14.2.5",
+    "@mui/material": "^5.16.0",
+    "antd": "^5.20.0",
+    "@radix-ui/react-dialog": "^1.1.1",
+    "framer-motion": "^11.3.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.5.4"
+  }
+}

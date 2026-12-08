@@ -1,0 +1,14 @@
+{
+  "name": "forma-ui",
+  "displayName": "Forma UI",
+  "version": "3.1.0",
+  "description": "Surface-gated 4-layer UI/UX engineering suite combining bundled OFL editorial typography, pixel-sampled Dual-Plane photography, functional workspace craft, brownfield governance, zero-accident runtime motion QA, and real-browser blind review.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Bootstrap an editorial atmospheric launch page with init_editorial_stack.mjs, pixel-sampled Dual-Plane foreground occlusion, GSAP+Lenis one-take scroll choreography, and full Chrome visual + motion QA to a 9/10 studio buyout bar.",
+    "Build a high-density functional SaaS operations workspace opening directly on live objects and controls (zero hero bloat), verified across desktop 1440, mobile 390, and extreme copy stress.",
+    "Scan this brownfield codebase for token drift and conflicting style docs, consolidate a canonical DESIGN.md, and run a logic-safe UI renovation with before/after verification."
+  ],
+  "author": "Forma UI Contributors",
+  "repository": "https://github.com/MisterRabbit0w0/forma-ui"
+}

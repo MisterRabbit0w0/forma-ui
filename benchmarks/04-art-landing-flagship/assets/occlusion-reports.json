@@ -1,0 +1,281 @@
+{
+  "solstice-grid": {
+    "input": "assets/generated/solstice_fg_v2_1796720245178.jpg",
+    "out": "assets/solstice-fg-alpha.png",
+    "analyzeOnly": false,
+    "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "dimensions": {
+      "width": 1376,
+      "height": 768,
+      "aspectRatio": 1.7917
+    },
+    "mode": {
+      "requested": "white-key",
+      "resolved": "white-key",
+      "threshold": 242,
+      "feather": 24,
+      "edgeDecontaminate": true,
+      "meanBorderLuminance": 185.8,
+      "existingAlphaRatio": 0
+    },
+    "coverage": {
+      "opaqueRatio": 0.3558,
+      "semiTransparentRatio": 0.0053,
+      "transparentRatio": 0.6388,
+      "foregroundBBox": {
+        "x": 0,
+        "y": 168,
+        "width": 1376,
+        "height": 600,
+        "xPct": 0,
+        "yPct": 21.9,
+        "widthPct": 100,
+        "heightPct": 78.1
+      }
+    },
+    "airZones": {
+      "largestClearRect": {
+        "x": 0,
+        "y": 0,
+        "width": 922,
+        "height": 411,
+        "xPct": 0,
+        "yPct": 0,
+        "widthPct": 67,
+        "heightPct": 53.6,
+        "areaRatio": 0.359
+      },
+      "quadrants": {
+        "topHalf": 0.936,
+        "bottomHalf": 0.337,
+        "leftHalf": 0.688,
+        "rightHalf": 0.585,
+        "upperThird": 0.955,
+        "centerStage": 0.681
+      },
+      "recommendedTypographyZone": "upper-third",
+      "recommendedUiStageZone": "center-stage"
+    },
+    "dominantEdgeColors": [
+      {
+        "hex": "#fefffe",
+        "ratio": 0.581
+      },
+      {
+        "hex": "#193705",
+        "ratio": 0.031
+      },
+      {
+        "hex": "#274706",
+        "ratio": 0.029
+      }
+    ],
+    "dominantForegroundColors": [
+      {
+        "hex": "#173706",
+        "ratio": 0.062
+      },
+      {
+        "hex": "#0b2602",
+        "ratio": 0.045
+      },
+      {
+        "hex": "#274706",
+        "ratio": 0.039
+      }
+    ],
+    "recommendedCss": {
+      "mixBlendMode": "normal",
+      "zIndex": 20,
+      "parallaxMultiplier": 1.12,
+      "snippet": ".occlusion-fg-overlay {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  pointer-events: none;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  mix-blend-mode: normal;\n  transform: translate3d(0, calc(var(--scroll-p, 0) * -12%), 0);\n  will-change: transform;\n}"
+    },
+    "outputBytes": 1184471
+  },
+  "vespera-bio": {
+    "input": "assets/generated/vespera_fg_1796720266189.jpg",
+    "out": "assets/vespera-fg-alpha.png",
+    "analyzeOnly": false,
+    "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "dimensions": {
+      "width": 1376,
+      "height": 768,
+      "aspectRatio": 1.7917
+    },
+    "mode": {
+      "requested": "black-key",
+      "resolved": "black-key",
+      "threshold": 16,
+      "feather": 28,
+      "edgeDecontaminate": true,
+      "meanBorderLuminance": 30.4,
+      "existingAlphaRatio": 0
+    },
+    "coverage": {
+      "opaqueRatio": 0.2374,
+      "semiTransparentRatio": 0.0194,
+      "transparentRatio": 0.7431,
+      "foregroundBBox": {
+        "x": 0,
+        "y": 230,
+        "width": 1376,
+        "height": 538,
+        "xPct": 0,
+        "yPct": 29.9,
+        "widthPct": 100,
+        "heightPct": 70.1
+      }
+    },
+    "airZones": {
+      "largestClearRect": {
+        "x": 413,
+        "y": 0,
+        "width": 963,
+        "height": 494,
+        "xPct": 30,
+        "yPct": 0,
+        "widthPct": 70,
+        "heightPct": 64.3,
+        "areaRatio": 0.45
+      },
+      "quadrants": {
+        "topHalf": 0.961,
+        "bottomHalf": 0.526,
+        "leftHalf": 0.686,
+        "rightHalf": 0.802,
+        "upperThird": 0.991,
+        "centerStage": 0.875
+      },
+      "recommendedTypographyZone": "upper-third",
+      "recommendedUiStageZone": "center-stage"
+    },
+    "dominantEdgeColors": [
+      {
+        "hex": "#010101",
+        "ratio": 0.697
+      },
+      {
+        "hex": "#295965",
+        "ratio": 0.024
+      },
+      {
+        "hex": "#386a75",
+        "ratio": 0.017
+      }
+    ],
+    "dominantForegroundColors": [
+      {
+        "hex": "#163a43",
+        "ratio": 0.077
+      },
+      {
+        "hex": "#295a65",
+        "ratio": 0.058
+      },
+      {
+        "hex": "#1a434b",
+        "ratio": 0.047
+      }
+    ],
+    "recommendedCss": {
+      "mixBlendMode": "screen",
+      "zIndex": 20,
+      "parallaxMultiplier": 1.12,
+      "snippet": ".occlusion-fg-overlay {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  pointer-events: none;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  mix-blend-mode: screen;\n  transform: translate3d(0, calc(var(--scroll-p, 0) * -12%), 0);\n  will-change: transform;\n}"
+    },
+    "outputBytes": 901991
+  },
+  "aurelia": {
+    "input": "assets/generated/aurelia_fg_final_1796720309688.jpg",
+    "out": "assets/aurelia-fg-alpha.png",
+    "analyzeOnly": false,
+    "chromeBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "dimensions": {
+      "width": 1376,
+      "height": 768,
+      "aspectRatio": 1.7917
+    },
+    "mode": {
+      "requested": "white-key",
+      "resolved": "white-key",
+      "threshold": 242,
+      "feather": 22,
+      "edgeDecontaminate": true,
+      "meanBorderLuminance": 204.6,
+      "existingAlphaRatio": 0
+    },
+    "coverage": {
+      "opaqueRatio": 0.3564,
+      "semiTransparentRatio": 0.0019,
+      "transparentRatio": 0.6417,
+      "foregroundBBox": {
+        "x": 0,
+        "y": 429,
+        "width": 1376,
+        "height": 339,
+        "xPct": 0,
+        "yPct": 55.9,
+        "widthPct": 100,
+        "heightPct": 44.1
+      }
+    },
+    "airZones": {
+      "largestClearRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1362,
+        "height": 439,
+        "xPct": 0,
+        "yPct": 0,
+        "widthPct": 99,
+        "heightPct": 57.1,
+        "areaRatio": 0.566
+      },
+      "quadrants": {
+        "topHalf": 1,
+        "bottomHalf": 0.285,
+        "leftHalf": 0.602,
+        "rightHalf": 0.683,
+        "upperThird": 1,
+        "centerStage": 0.727
+      },
+      "recommendedTypographyZone": "upper-third",
+      "recommendedUiStageZone": "center-stage"
+    },
+    "dominantEdgeColors": [
+      {
+        "hex": "#ffffff",
+        "ratio": 0.574
+      },
+      {
+        "hex": "#f69703",
+        "ratio": 0.074
+      },
+      {
+        "hex": "#e78702",
+        "ratio": 0.072
+      }
+    ],
+    "dominantForegroundColors": [
+      {
+        "hex": "#f89802",
+        "ratio": 0.117
+      },
+      {
+        "hex": "#fba702",
+        "ratio": 0.1
+      },
+      {
+        "hex": "#fbb702",
+        "ratio": 0.086
+      }
+    ],
+    "recommendedCss": {
+      "mixBlendMode": "normal",
+      "zIndex": 20,
+      "parallaxMultiplier": 1.12,
+      "snippet": ".occlusion-fg-overlay {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  pointer-events: none;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  mix-blend-mode: normal;\n  transform: translate3d(0, calc(var(--scroll-p, 0) * -12%), 0);\n  will-change: transform;\n}"
+    },
+    "outputBytes": 863267
+  }
+}

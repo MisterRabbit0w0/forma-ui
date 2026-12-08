@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veloce Chronométrie — Caliber V-09 | Geneva</title>
+  <style>
+    :root {
+      --bg-obsidian: #0a0b0d;
+      --bg-surface: #111317;
+      --bg-elevated: #171a20;
+      --bg-card: #14171c;
+      --border-subtle: rgba(212, 180, 131, 0.14);
+      --border-strong: rgba(212, 180, 131, 0.34);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --gold: #d4b483;
+      --gold-light: #e8cfa4;
+      --gold-dim: #9e8156;
+      --gold-glow: rgba(212, 180, 131, 0.16);
+      --blued-steel: #5882b8;
+      --ruby: #b83b52;
+      --text-primary: #f4f1ea;
+      --text-secondary: #aba69c;
+      --text-muted: #76726a;
+      --status-ok: #5ea37a;
+      --status-err: #d66868;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --container-max: 1280px;
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-med: 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .section-lead {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 620px;
+    }
+
+    /* Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 11, 13, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .brand-origin {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--gold-light);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .edition-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: rgba(212, 180, 131, 0.06);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 14px 26px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0d0e11;
+      border: 1px solid var(--gold);
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+      border-color: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 180, 131, 0.07);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 11px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+    }
+
+    .mobile-nav-drawer {
+      display: none;
+      position: fixed;
+      top: 76px;
+      left: 0;
+      right: 0;
+      background: rgba(12, 14, 18, 0.98);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 20px 24px 28px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    .mobile-nav-drawer.open {
+      display: flex;
+    }
+
+    .mobile-nav-drawer a {
+      padding: 14px 4px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .mobile-nav-drawer .btn {
+      margin-top: 16px;
+      width: 100%;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 64px 0 88px;
+      background:
+        radial-gradient(circle at 74% 38%, rgba(212, 180, 131, 0.09) 0%, rgba(10, 11, 13, 0) 52%),
+        radial-gradient(circle at 18% 80%, rgba(88, 130, 184, 0.05) 0%, rgba(10, 11, 13, 0) 45%),
+        var(--bg-obsidian);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 56px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(42px, 5.2vw, 68px);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--gold-light);
+      font-style: italic;
+      font-size: 0.76em;
+      margin-top: 8px;
+    }
+
+    .hero-description {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 540px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Watch Stage */
+    .watch-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(160deg, rgba(25, 29, 36, 0.72), rgba(13, 15, 19, 0.92));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 32px 28px 24px;
+      overflow: hidden;
+    }
+
+    .watch-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 180, 131, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 180, 131, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .stage-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+    }
+
+    .stage-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--gold-light);
+    }
+
+    .stage-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .watch-svg-wrap {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 1.06;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .watch-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.65));
+    }
+
+    .chrono-panel {
+      width: 100%;
+      position: relative;
+      z-index: 2;
+      margin-top: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chrono-readout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chrono-time {
+      color: var(--text-primary);
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+
+    .chrono-split-display {
+      color: var(--blued-steel);
+      font-size: 12px;
+    }
+
+    .chrono-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chrono-btn {
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .chrono-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 180, 131, 0.08);
+    }
+
+    .chrono-btn.active {
+      background: rgba(212, 180, 131, 0.16);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .chrono-btn.split-active {
+      background: rgba(88, 130, 184, 0.18);
+      border-color: var(--blued-steel);
+      color: #a4c4ee;
+    }
+
+    /* Editorial Band */
+    .atelier-band {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 44px 0;
+    }
+
+    .atelier-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .pillar {
+      padding-left: 20px;
+      border-left: 1px solid var(--border-strong);
+    }
+
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.18em;
+      margin-bottom: 8px;
+    }
+
+    .pillar h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .pillar p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Section Spacing */
+    .section {
+      padding: 96px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-bottom: 44px;
+      flex-wrap: wrap;
+    }
+
+    .section-header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Architecture Inspection Section */
+    .arch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .layer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layer-tab {
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .layer-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .layer-tab[aria-selected="true"] {
+      background: rgba(212, 180, 131, 0.14);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .render-mode-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .mode-btn {
+      padding: 7px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-radius: 3px;
+      transition: all var(--transition-fast);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-elevated);
+      color: var(--gold-light);
+    }
+
+    .arch-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .caliber-viewport {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+      overflow: hidden;
+    }
+
+    .caliber-viewport.blueprint-mode {
+      background: #0b1320;
+      border-color: rgba(88, 130, 184, 0.35);
+    }
+
+    .caliber-viewport::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(212, 180, 131, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .caliber-viewport.blueprint-mode::before {
+      background-image:
+        linear-gradient(rgba(88, 130, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88, 130, 184, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.7;
+    }
+
+    .caliber-diagram-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 1 / 1;
+      z-index: 2;
+    }
+
+    .caliber-diagram-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .movement-layer {
+      transition: opacity 320ms ease, filter 320ms ease;
+    }
+
+    .movement-layer.dimmed {
+      opacity: 0.16;
+    }
+
+    .blueprint-mode .caliber-svg-main {
+      filter: hue-rotate(175deg) saturate(1.15) brightness(1.06);
+    }
+
+    .hotspot-btn {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 11, 13, 0.9);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+      z-index: 4;
+      box-shadow: 0 0 0 4px rgba(212, 180, 131, 0.14);
+    }
+
+    .hotspot-btn:hover,
+    .hotspot-btn.active {
+      background: var(--gold);
+      color: #0a0b0d;
+      transform: translate(-50%, -50%) scale(1.14);
+      box-shadow: 0 0 0 7px rgba(212, 180, 131, 0.24);
+    }
+
+    .hotspot-btn.muted {
+      opacity: 0.35;
+    }
+
+    .viewport-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 2;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Inspector Card */
+    .caliber-inspector {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .callout-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .callout-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .callout-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 25px;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .callout-layer-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    .callout-desc {
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      margin-top: 16px;
+    }
+
+    .callout-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .callout-spec-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .callout-spec-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .callout-spec-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .callout-selector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .callout-list-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .callout-item-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.015);
+      transition: all var(--transition-fast);
+    }
+
+    .callout-item-btn:hover {
+      background: rgba(212, 180, 131, 0.06);
+      border-color: var(--border-subtle);
+    }
+
+    .callout-item-btn.active {
+      background: rgba(212, 180, 131, 0.12);
+      border-color: var(--gold);
+    }
+
+    .callout-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .callout-item-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .callout-item-name {
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .callout-item-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Horological Specification Ledger */
+    .spec-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .spec-filter-btn {
+      padding: 8px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      transition: all var(--transition-fast);
+    }
+
+    .spec-filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .spec-filter-btn.active {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 180, 131, 0.12);
+    }
+
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .ledger-group {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .ledger-group.hidden {
+      display: none;
+    }
+
+    .ledger-group-header {
+      padding: 18px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ledger-group-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .ledger-group-ref {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+
+    .ledger-rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 0.44fr) minmax(0, 0.56fr);
+      gap: 16px;
+      padding: 15px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      align-items: baseline;
+    }
+
+    .ledger-row:last-child {
+      border-bottom: none;
+    }
+
+    .ledger-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ledger-val {
+      font-size: 14px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+
+    .ledger-val-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Private Allocation Inquiry */
+    .allocation-section {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(212, 180, 131, 0.07) 0%, transparent 45%),
+        var(--bg-obsidian);
+    }
+
+    .allocation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .allocation-dossier {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .edition-status-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .edition-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .edition-bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .edition-bar-fill {
+      width: 76%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+    }
+
+    .dossier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 18px;
+    }
+
+    .dossier-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .dossier-line span:first-child {
+      color: var(--text-muted);
+    }
+
+    .dossier-line span:last-child {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      text-align: right;
+    }
+
+    .salon-note {
+      background: rgba(212, 180, 131, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .salon-note strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 17px;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 34px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field label .req {
+      color: var(--gold);
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg-obsidian);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .field select {
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 36px;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 180, 131, 0.14);
+    }
+
+    .field.has-error input,
+    .field.has-error select,
+    .field.has-error textarea {
+      border-color: var(--status-err);
+      box-shadow: 0 0 0 3px rgba(214, 104, 104, 0.14);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--status-err);
+      min-height: 16px;
+      display: none;
+    }
+
+    .field.has-error .field-error {
+      display: block;
+    }
+
+    .metal-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metal-option {
+      position: relative;
+    }
+
+    .metal-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .metal-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      background: var(--bg-obsidian);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .metal-option input:checked + .metal-card {
+      border-color: var(--gold);
+      background: rgba(212, 180, 131, 0.1);
+    }
+
+    .metal-option input:focus-visible + .metal-card {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .metal-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      margin-bottom: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .swatch-titanium {
+      background: linear-gradient(135deg, #9ba2aa, #4e545c);
+    }
+
+    .swatch-gold {
+      background: linear-gradient(135deg, #e7c29e, #a57249);
+    }
+
+    .swatch-platinum {
+      background: linear-gradient(135deg, #eceff2, #8e969e);
+    }
+
+    .metal-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .metal-price {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .checkbox-row input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .form-summary-error {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(214, 104, 104, 0.12);
+      border: 1px solid rgba(214, 104, 104, 0.4);
+      color: #f3b1b1;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .form-summary-error.visible {
+      display: block;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-privacy-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Confirmation Panel */
+    .confirmation-panel {
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .confirmation-panel.visible {
+      display: flex;
+    }
+
+    .confirmation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--status-ok);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(94, 163, 122, 0.12);
+      border: 1px solid rgba(94, 163, 122, 0.35);
+      align-self: flex-start;
+    }
+
+    .confirmation-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 30px;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .confirmation-dossier {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .conf-field-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .conf-field-val {
+      font-size: 14px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg-obsidian);
+      padding: 56px 0 44px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .footer-col p, .footer-col li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      list-style: none;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Balance Wheel Animation */
+    @keyframes balanceOscillate {
+      0% { transform: rotate(-28deg); }
+      50% { transform: rotate(28deg); }
+      100% { transform: rotate(-28deg); }
+    }
+
+    .balance-osc {
+      transform-origin: 200px 264px;
+      animation: balanceOscillate 0.42s ease-in-out infinite;
+    }
+
+    .caliber-balance-osc {
+      transform-origin: 250px 338px;
+      animation: balanceOscillate 0.42s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .balance-osc, .caliber-balance-osc {
+        animation: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .arch-workspace {
+        grid-template-columns: 1fr;
+      }
+      .allocation-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .nav-links,
+      .header-actions .edition-pill,
+      .header-actions .btn {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .atelier-pillars {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .ledger-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 20px;
+      }
+      .header-inner {
+        height: 68px;
+      }
+      .mobile-nav-drawer {
+        top: 68px;
+      }
+      .brand-name {
+        font-size: 14px;
+        letter-spacing: 0.12em;
+      }
+      .hero {
+        padding: 36px 0 56px;
+      }
+      .hero-title {
+        font-size: 38px;
+      }
+      .hero-cta-row {
+        flex-direction: column;
+      }
+      .hero-cta-row .btn {
+        width: 100%;
+      }
+      .hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 14px;
+      }
+      .watch-stage {
+        padding: 20px 16px 18px;
+      }
+      .section {
+        padding: 64px 0;
+      }
+      .section-header {
+        margin-bottom: 28px;
+      }
+      .caliber-viewport {
+        padding: 18px 14px;
+        min-height: 360px;
+      }
+      .caliber-inspector {
+        padding: 20px;
+      }
+      .callout-specs {
+        grid-template-columns: 1fr;
+      }
+      .ledger-group-header {
+        padding: 16px 18px;
+      }
+      .ledger-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 14px 18px;
+      }
+      .form-card {
+        padding: 22px 18px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .metal-options {
+        grid-template-columns: 1fr;
+      }
+      .confirmation-dossier {
+        grid-template-columns: 1fr;
+      }
+      .form-actions .btn {
+        width: 100%;
+      }
+      .layer-tabs {
+        width: 100%;
+      }
+      .layer-tab {
+        flex: 1 1 calc(50% - 4px);
+        text-align: center;
+        padding: 9px 10px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Veloce Chronométrie Geneva">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="#d4b483" stroke-width="1.6" stroke-linecap="square"/>
+            <circle cx="12" cy="8.5" r="2.1" stroke="#e8cfa4" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Veloce Chronométrie</span>
+          <span class="brand-origin">Genève · Atelier Indépendant</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#caliber-v09">Caliber V-09</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#specifications">Specifications</a>
+        <a href="#allocation">Allocation</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="edition-pill">Edition of 88 Pieces</span>
+        <a href="#allocation" class="btn btn-primary btn-sm">Inquire</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Mobile navigation">
+      <a href="#caliber-v09">Caliber V-09</a>
+      <a href="#architecture">Movement Architecture</a>
+      <a href="#specifications">Specification Ledger</a>
+      <a href="#allocation">Private Allocation</a>
+      <a href="#allocation" class="btn btn-primary">Request Private Allocation</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Launch Stage -->
+    <section class="hero" id="caliber-v09">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Geneva Launch · Limited to 88 Numbered Pieces</span>
+          <h1 class="hero-title">
+            Caliber V-09
+            <span>Rattrapante Chronographe</span>
+          </h1>
+          <p class="hero-description">
+            Conceived, machined, and hand-finished under one roof on Rue du Rhône. The Caliber V-09 pairs a 5 Hz high-frequency escapement with a twin-column-wheel split-seconds architecture—measuring tenth-of-a-second intervals without amplitude drop during lap capture.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#allocation" class="btn btn-primary">Request Private Allocation</a>
+            <a href="#architecture" class="btn btn-secondary">Inspect Caliber V-09</a>
+          </div>
+          <div class="hero-metrics" aria-label="Key technical figures">
+            <div class="metric-cell">
+              <span class="metric-value">88</span>
+              <span class="metric-label">Numbered Pieces</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-value">5 Hz</span>
+              <span class="metric-label">36,000 vph</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-value">72 h</span>
+              <span class="metric-label">Twin-Barrel Reserve</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-value">39.5 mm</span>
+              <span class="metric-label">Case Diameter</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Watch Showcase -->
+        <div class="watch-stage" aria-label="Caliber V-09 interactive split-seconds watch">
+          <div class="stage-topbar">
+            <span>REF. VC-09-TI · NO. 01/88</span>
+            <span class="stage-live-badge"><span class="stage-live-dot"></span> LIVE RATTRAPANTE</span>
+          </div>
+
+          <div class="watch-svg-wrap">
+            <svg viewBox="0 0 400 424" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Veloce Chronométrie Caliber V-09 timepiece dial">
+              <defs>
+                <linearGradient id="caseMetal" x1="40" y1="30" x2="360" y2="390" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e9d2ac"/>
+                  <stop offset="32%" stop-color="#b89463"/>
+                  <stop offset="68%" stop-color="#6e5638"/>
+                  <stop offset="100%" stop-color="#d7b684"/>
+                </linearGradient>
+                <linearGradient id="bezelRing" x1="80" y1="60" x2="320" y2="350" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2b303a"/>
+                  <stop offset="50%" stop-color="#14171d"/>
+                  <stop offset="100%" stop-color="#242933"/>
+                </linearGradient>
+                <radialGradient id="dialFace" cx="50%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#1c2028"/>
+                  <stop offset="65%" stop-color="#111419"/>
+                  <stop offset="100%" stop-color="#0a0c10"/>
+                </radialGradient>
+                <linearGradient id="strapGrad" x1="140" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#141312"/>
+                  <stop offset="50%" stop-color="#23201d"/>
+                  <stop offset="100%" stop-color="#11100f"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Strap Top & Bottom -->
+              <path d="M138 14 L262 14 L254 92 L146 92 Z" fill="url(#strapGrad)" stroke="#2c2925" stroke-width="1"/>
+              <path d="M146 332 L254 332 L262 410 L138 410 Z" fill="url(#strapGrad)" stroke="#2c2925" stroke-width="1"/>
+              <line x1="152" y1="18" x2="156" y2="86" stroke="#856b47" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+              <line x1="248" y1="18" x2="244" y2="86" stroke="#856b47" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+              <line x1="156" y1="338" x2="152" y2="406" stroke="#856b47" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+              <line x1="244" y1="338" x2="248" y2="406" stroke="#856b47" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+
+              <!-- Lugs -->
+              <path d="M116 48 L148 48 L156 106 L112 126 Z" fill="url(#caseMetal)"/>
+              <path d="M284 48 L252 48 L244 106 L288 126 Z" fill="url(#caseMetal)"/>
+              <path d="M116 376 L148 376 L156 318 L112 298 Z" fill="url(#caseMetal)"/>
+              <path d="M284 376 L252 376 L244 318 L288 298 Z" fill="url(#caseMetal)"/>
+
+              <!-- Chronograph Pushers & Coaxial Rattrapante Crown -->
+              <g id="pusherStart" style="cursor:pointer;">
+                <rect x="333" y="114" width="22" height="18" rx="3" transform="rotate(30 333 114)" fill="url(#caseMetal)" stroke="#4c3b24" stroke-width="1"/>
+              </g>
+              <g id="pusherReset" style="cursor:pointer;">
+                <rect x="342" y="286" width="22" height="18" rx="3" transform="rotate(-30 342 286)" fill="url(#caseMetal)" stroke="#4c3b24" stroke-width="1"/>
+              </g>
+              <!-- Crown + Coaxial Split Pusher -->
+              <g id="pusherSplit" style="cursor:pointer;">
+                <rect x="352" y="196" width="18" height="32" rx="4" fill="url(#caseMetal)" stroke="#4c3b24" stroke-width="1"/>
+                <rect x="369" y="203" width="8" height="18" rx="3" fill="#5882b8" stroke="#9ec0ea" stroke-width="0.8"/>
+              </g>
+
+              <!-- Outer Case & Stepped Bezel -->
+              <circle cx="200" cy="212" r="156" fill="url(#caseMetal)"/>
+              <circle cx="200" cy="212" r="147" fill="url(#bezelRing)" stroke="#d4b483" stroke-width="1.2"/>
+              <circle cx="200" cy="212" r="139" fill="url(#dialFace)" stroke="rgba(212,180,131,0.35)" stroke-width="1"/>
+
+              <!-- Tachymeter & 1/5th Second Track -->
+              <circle cx="200" cy="212" r="127" stroke="rgba(212,180,131,0.22)" stroke-width="0.75"/>
+              <circle cx="200" cy="212" r="118" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+              <g id="dialTicks"></g>
+
+              <!-- Openworked Balance Aperture at 6 o'clock -->
+              <circle cx="200" cy="264" r="30" fill="#090b0e" stroke="rgba(212,180,131,0.45)" stroke-width="1"/>
+              <g class="balance-osc">
+                <circle cx="200" cy="264" r="21" stroke="#d4b483" stroke-width="2" stroke-dasharray="18 5"/>
+                <line x1="200" y1="243" x2="200" y2="285" stroke="#c4a26e" stroke-width="1.2"/>
+                <line x1="179" y1="264" x2="221" y2="264" stroke="#c4a26e" stroke-width="1.2"/>
+                <circle cx="200" cy="264" r="4" fill="#b83b52" stroke="#f4d4a4" stroke-width="1"/>
+              </g>
+              <!-- Balance Bridge -->
+              <path d="M174 264 Q200 255 226 264" stroke="#8a919c" stroke-width="2.2" fill="none" opacity="0.85"/>
+              <circle cx="176" cy="264" r="2" fill="#5882b8"/>
+              <circle cx="224" cy="264" r="2" fill="#5882b8"/>
+
+              <!-- Subdial Left: Small Seconds (9 o'clock) -->
+              <circle cx="136" cy="212" r="31" fill="#0d1015" stroke="rgba(212,180,131,0.38)" stroke-width="0.9"/>
+              <circle cx="136" cy="212" r="25" stroke="rgba(255,255,255,0.12)" stroke-width="0.6" stroke-dasharray="2 3.23"/>
+              <text x="136" y="196" text-anchor="middle" fill="#8f8b82" font-family="ui-monospace, monospace" font-size="7">60</text>
+              <text x="136" y="234" text-anchor="middle" fill="#8f8b82" font-family="ui-monospace, monospace" font-size="7">30</text>
+              <g id="smallSecHand" transform="rotate(0 136 212)">
+                <line x1="136" y1="220" x2="136" y2="188" stroke="#d4b483" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="136" cy="212" r="2.5" fill="#e8cfa4"/>
+              </g>
+
+              <!-- Subdial Right: 30-Minute Counter (3 o'clock) -->
+              <circle cx="264" cy="212" r="31" fill="#0d1015" stroke="rgba(212,180,131,0.38)" stroke-width="0.9"/>
+              <circle cx="264" cy="212" r="25" stroke="rgba(255,255,255,0.12)" stroke-width="0.6" stroke-dasharray="2 3.23"/>
+              <text x="264" y="196" text-anchor="middle" fill="#8f8b82" font-family="ui-monospace, monospace" font-size="7">30</text>
+              <text x="264" y="234" text-anchor="middle" fill="#8f8b82" font-family="ui-monospace, monospace" font-size="7">15</text>
+              <g id="chronoMinHand" transform="rotate(0 264 212)">
+                <line x1="264" y1="220" x2="264" y2="188" stroke="#e8cfa4" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="264" cy="212" r="2.5" fill="#e8cfa4"/>
+              </g>
+
+              <!-- Dial Typography -->
+              <text x="200" y="142" text-anchor="middle" fill="#f4f1ea" font-family="Georgia, serif" font-size="11.5" letter-spacing="3.2">VELOCE</text>
+              <text x="200" y="155" text-anchor="middle" fill="#d4b483" font-family="ui-monospace, monospace" font-size="6.8" letter-spacing="2.4">CHRONOMÉTRIE · GENÈVE</text>
+              <text x="200" y="170" text-anchor="middle" fill="#7c7972" font-family="ui-monospace, monospace" font-size="6.4" letter-spacing="1.8">CAL. V-09 · 36,000 VPH</text>
+
+              <!-- Hour & Minute Hands (10:10 aesthetic default, live updated subtly) -->
+              <g id="hourHand" transform="rotate(-55 200 212)">
+                <polygon points="196.5,212 198.5,146 200,138 201.5,146 203.5,212" fill="#e8cfa4" stroke="#7c5f38" stroke-width="0.6"/>
+              </g>
+              <g id="minuteHand" transform="rotate(62 200 212)">
+                <polygon points="197.5,212 199,112 200,103 201,112 202.5,212" fill="#f4f1ea" stroke="#8a857c" stroke-width="0.5"/>
+              </g>
+
+              <!-- Rattrapante Split-Seconds Hand (Blued Steel) -->
+              <g id="splitSecHand" transform="rotate(0 200 212)">
+                <line x1="200" y1="242" x2="200" y2="96" stroke="#5882b8" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="200" cy="236" r="4" fill="none" stroke="#5882b8" stroke-width="1.4"/>
+              </g>
+
+              <!-- Primary Chronograph Sweep Hand (Gold) -->
+              <g id="chronoSecHand" transform="rotate(0 200 212)">
+                <line x1="200" y1="246" x2="200" y2="93" stroke="#e8cfa4" stroke-width="1.6" stroke-linecap="round"/>
+                <polygon points="197,104 200,90 203,104" fill="#e8cfa4"/>
+                <circle cx="200" cy="240" r="3.5" fill="#d4b483"/>
+              </g>
+
+              <!-- Central Pinion Cap -->
+              <circle cx="200" cy="212" r="5.5" fill="#d4b483" stroke="#181a1f" stroke-width="1.2"/>
+              <circle cx="200" cy="212" r="2" fill="#14171c"/>
+            </svg>
+          </div>
+
+          <!-- Interactive Chronograph Mechanism Bar -->
+          <div class="chrono-panel">
+            <div class="chrono-readout-row">
+              <div>
+                <span style="color:var(--text-muted);font-size:10px;display:block;letter-spacing:0.14em;">ELAPSED CHRONOGRAPH</span>
+                <span class="chrono-time" id="chronoReadout">00:00.0</span>
+              </div>
+              <div style="text-align:right;">
+                <span style="color:var(--text-muted);font-size:10px;display:block;letter-spacing:0.14em;">SPLIT LAP (BLUED HAND)</span>
+                <span class="chrono-split-display" id="splitReadout">SYNCHRONIZED</span>
+              </div>
+            </div>
+            <div class="chrono-buttons">
+              <button type="button" class="chrono-btn active" id="btnChronoStart">Stop</button>
+              <button type="button" class="chrono-btn" id="btnChronoSplit">Split Lap</button>
+              <button type="button" class="chrono-btn" id="btnChronoReset">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Atelier Philosophy Pillars -->
+    <section class="atelier-band" aria-label="Workshop distinctions">
+      <div class="container atelier-pillars">
+        <div class="pillar">
+          <div class="pillar-num">01 · ISOLATOR PATENT</div>
+          <h3>Zero-Drag Split Capture</h3>
+          <p>A ruby-jeweled isolating lever lifts the rattrapante heart-cam follower clear the moment a split lap is clamped, keeping balance amplitude stable within 4 degrees.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">02 · 5 HZ CHRONOMETRY</div>
+          <h3>Tenth-Second Resolution</h3>
+          <p>Operating at 36,000 vibrations per hour with a free-sprung Grade 5 titanium balance and Breguet overcoil, each Caliber V-09 is regulated in six positions over 21 days.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">03 · HAND FINISHING</div>
+          <h3>386 Hand-Finished Parts</h3>
+          <p>German silver mainplate and bridges receive interior inward angles, specular black polish on all steel levers, and 18k gold chatons secured with thermally blued screws.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Caliber Architecture Inspection -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="eyebrow">Movement Architecture</span>
+            <h2 class="section-title">Inspect Caliber V-09</h2>
+            <p class="section-lead">
+              Isolate mechanical subsystems or click any numbered callout on the movement plate to examine materials, hand-finishing, and mechanical tolerances.
+            </p>
+          </div>
+        </div>
+
+        <div class="arch-controls">
+          <div class="layer-tabs" role="tablist" aria-label="Caliber mechanical layers">
+            <button type="button" class="layer-tab" role="tab" aria-selected="true" data-layer="all">Full Caliber</button>
+            <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="rattrapante">Rattrapante</button>
+            <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="escapement">5 Hz Escapement</button>
+            <button type="button" class="layer-tab" role="tab" aria-selected="false" data-layer="geartrain">Twin-Barrel Train</button>
+          </div>
+
+          <div class="render-mode-toggle" role="group" aria-label="Diagram rendering mode">
+            <button type="button" class="mode-btn active" id="modeAtelier" aria-pressed="true">Atelier Finish</button>
+            <button type="button" class="mode-btn" id="modeBlueprint" aria-pressed="false">Blueprint X-Ray</button>
+          </div>
+        </div>
+
+        <div class="arch-workspace">
+          <!-- Interactive SVG Movement Viewport -->
+          <div class="caliber-viewport" id="caliberViewport">
+            <div class="caliber-diagram-wrap">
+              <svg class="caliber-svg-main" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Caliber V-09 technical movement diagram">
+                <defs>
+                  <radialGradient id="mainplateGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#2c2a27"/>
+                    <stop offset="70%" stop-color="#1d1c1b"/>
+                    <stop offset="100%" stop-color="#131315"/>
+                  </radialGradient>
+                  <pattern id="genevaStripes" width="16" height="500" patternUnits="userSpaceOnUse">
+                    <rect width="16" height="500" fill="#23262d"/>
+                    <rect x="0" width="8" height="500" fill="#2a2e36"/>
+                    <line x1="16" y1="0" x2="16" y2="500" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                  </pattern>
+                  <linearGradient id="steelPolish" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#d8dee8"/>
+                    <stop offset="50%" stop-color="#8b95a3"/>
+                    <stop offset="100%" stop-color="#eff3f8"/>
+                  </linearGradient>
+                  <linearGradient id="brassWheel" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#efd7ae"/>
+                    <stop offset="50%" stop-color="#bc9762"/>
+                    <stop offset="100%" stop-color="#e2c38f"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Outer Caseback Caliber Ring -->
+                <circle cx="250" cy="250" r="228" fill="#0d0f13" stroke="rgba(212,180,131,0.32)" stroke-width="1.5"/>
+                <circle cx="250" cy="250" r="214" fill="url(#mainplateGrad)" stroke="#d4b483" stroke-width="1" stroke-dasharray="3 5" opacity="0.9"/>
+                <circle cx="250" cy="250" r="204" fill="url(#mainplateGrad)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+                <!-- LAYER: Twin-Barrel Gear Train -->
+                <g class="movement-layer" data-layer-group="geartrain">
+                  <!-- Barrel Bridge with Geneva Stripes -->
+                  <path d="M98 158 C122 88, 224 52, 314 78 C350 90, 382 122, 396 158 L352 198 C306 168, 198 168, 146 202 Z" fill="url(#genevaStripes)" stroke="#d4b483" stroke-width="1.3"/>
+                  <!-- Twin Mainspring Barrels -->
+                  <g>
+                    <circle cx="176" cy="148" r="46" fill="#181b21" stroke="url(#brassWheel)" stroke-width="3"/>
+                    <circle cx="176" cy="148" r="34" stroke="rgba(212,180,131,0.35)" stroke-width="1" stroke-dasharray="4 3"/>
+                    <circle cx="176" cy="148" r="10" fill="url(#steelPolish)" stroke="#5882b8" stroke-width="1.5"/>
+                    <line x1="176" y1="112" x2="176" y2="184" stroke="rgba(212,180,131,0.28)" stroke-width="1"/>
+                    <line x1="140" y1="148" x2="212" y2="148" stroke="rgba(212,180,131,0.28)" stroke-width="1"/>
+                  </g>
+                  <g>
+                    <circle cx="322" cy="148" r="46" fill="#181b21" stroke="url(#brassWheel)" stroke-width="3"/>
+                    <circle cx="322" cy="148" r="34" stroke="rgba(212,180,131,0.35)" stroke-width="1" stroke-dasharray="4 3"/>
+                    <circle cx="322" cy="148" r="10" fill="url(#steelPolish)" stroke="#5882b8" stroke-width="1.5"/>
+                    <line x1="322" y1="112" x2="322" y2="184" stroke="rgba(212,180,131,0.28)" stroke-width="1"/>
+                    <line x1="286" y1="148" x2="358" y2="148" stroke="rgba(212,180,131,0.28)" stroke-width="1"/>
+                  </g>
+                  <!-- Center & Third Wheel Train -->
+                  <circle cx="250" cy="238" r="32" fill="none" stroke="url(#brassWheel)" stroke-width="2.4" stroke-dasharray="6 3"/>
+                  <circle cx="152" cy="254" r="24" fill="none" stroke="url(#brassWheel)" stroke-width="2" stroke-dasharray="5 2.5"/>
+                  <circle cx="152" cy="254" r="6" fill="#b83b52" stroke="#e8cfa4" stroke-width="1.5"/>
+                  <!-- Blued Bridge Screws -->
+                  <circle cx="118" cy="152" r="4" fill="#5882b8" stroke="#a6c8f2" stroke-width="0.8"/>
+                  <circle cx="250" cy="84" r="4" fill="#5882b8" stroke="#a6c8f2" stroke-width="0.8"/>
+                  <circle cx="378" cy="152" r="4" fill="#5882b8" stroke="#a6c8f2" stroke-width="0.8"/>
+                </g>
+
+                <!-- LAYER: 5 Hz Escapement & Balance -->
+                <g class="movement-layer" data-layer-group="escapement">
+                  <!-- Sculpted Balance Cock -->
+                  <path d="M174 378 C206 398, 294 398, 326 378 L302 332 C276 340, 224 340, 198 332 Z" fill="url(#genevaStripes)" stroke="#d4b483" stroke-width="1.3"/>
+                  <!-- Free-Sprung Balance Wheel -->
+                  <g class="caliber-balance-osc">
+                    <circle cx="250" cy="338" r="48" fill="rgba(10,11,13,0.45)" stroke="url(#brassWheel)" stroke-width="4.2"/>
+                    <circle cx="250" cy="338" r="38" stroke="rgba(212,180,131,0.35)" stroke-width="1"/>
+                    <!-- Inertia Timing Weights -->
+                    <circle cx="250" cy="290" r="3.4" fill="#f4f1ea"/>
+                    <circle cx="298" cy="338" r="3.4" fill="#f4f1ea"/>
+                    <circle cx="250" cy="386" r="3.4" fill="#f4f1ea"/>
+                    <circle cx="202" cy="338" r="3.4" fill="#f4f1ea"/>
+                    <!-- Spokes -->
+                    <line x1="250" y1="292" x2="250" y2="384" stroke="#d4b483" stroke-width="2"/>
+                    <line x1="204" y1="338" x2="296" y2="338" stroke="#d4b483" stroke-width="2"/>
+                    <!-- Breguet Overcoil Spiral -->
+                    <path d="M250 338 m-14 0 a14 14 0 1 0 28 0 a11 11 0 1 0 -22 0 a8 8 0 1 0 16 0" stroke="#76a6e0" stroke-width="1.1" fill="none"/>
+                  </g>
+                  <!-- Escape Wheel & Pallet Fork -->
+                  <circle cx="182" cy="322" r="18" fill="none" stroke="url(#brassWheel)" stroke-width="1.8" stroke-dasharray="3 3"/>
+                  <circle cx="182" cy="322" r="4.5" fill="#b83b52" stroke="#e8cfa4" stroke-width="1"/>
+                  <path d="M196 326 L224 334 L218 342 L194 333 Z" fill="url(#steelPolish)"/>
+                  <!-- Shock Absorber Ruby Chaton -->
+                  <circle cx="250" cy="338" r="8.5" fill="#d4b483"/>
+                  <circle cx="250" cy="338" r="5" fill="#b83b52"/>
+                </g>
+
+                <!-- LAYER: Rattrapante Split-Seconds Architecture -->
+                <g class="movement-layer" data-layer-group="rattrapante">
+                  <!-- Twin Column Wheels (Primary + Split-Seconds) -->
+                  <g>
+                    <circle cx="352" cy="244" r="22" fill="#171a20" stroke="url(#steelPolish)" stroke-width="2.2"/>
+                    <circle cx="352" cy="244" r="14" stroke="#d4b483" stroke-width="4" stroke-dasharray="4.5 6.5"/>
+                    <circle cx="352" cy="244" r="5" fill="#5882b8"/>
+                  </g>
+                  <g>
+                    <circle cx="250" cy="184" r="18" fill="#171a20" stroke="url(#steelPolish)" stroke-width="2"/>
+                    <circle cx="250" cy="184" r="11" stroke="#5882b8" stroke-width="3.6" stroke-dasharray="3.5 5.1"/>
+                    <circle cx="250" cy="184" r="4.2" fill="#e8cfa4"/>
+                  </g>
+
+                  <!-- Rattrapante Pincer Clamps (Mirror Polished Steel) -->
+                  <path d="M250 198 C204 202, 184 226, 200 258 C210 274, 232 280, 245 276 L243 266 C232 269, 217 264, 211 252 C202 234, 215 214, 250 210 Z" fill="url(#steelPolish)" stroke="#111317" stroke-width="1"/>
+                  <path d="M250 198 C296 202, 316 226, 300 258 C290 274, 268 280, 255 276 L257 266 C268 269, 283 264, 289 252 C298 234, 285 214, 250 210 Z" fill="url(#steelPolish)" stroke="#111317" stroke-width="1"/>
+
+                  <!-- Horizontal Clutch & Isolator Arm -->
+                  <path d="M250 238 L342 244 L338 254 L250 248 Z" fill="url(#steelPolish)" stroke="#232730" stroke-width="0.8"/>
+                  <path d="M168 228 L234 236 L232 244 L164 236 Z" fill="url(#steelPolish)" stroke="#232730" stroke-width="0.8"/>
+
+                  <!-- Ruby-Jeweled Central Heart Cam & Isolator -->
+                  <circle cx="250" cy="242" r="22" fill="#13161b" stroke="#d4b483" stroke-width="1.6"/>
+                  <path d="M250 228 C258 228, 262 237, 250 254 C238 237, 242 228, 250 228 Z" fill="url(#steelPolish)"/>
+                  <circle cx="250" cy="242" r="5" fill="#b83b52" stroke="#f0d9b2" stroke-width="1.2"/>
+
+                  <!-- Return Spring -->
+                  <path d="M294 268 Q326 286 350 264" stroke="#76a6e0" stroke-width="1.6" fill="none"/>
+                </g>
+
+                <!-- Engraved Movement Identification -->
+                <text x="250" y="62" text-anchor="middle" fill="#d4b483" font-family="ui-monospace, monospace" font-size="9" letter-spacing="3.5">VELOCE CHRONOMÉTRIE · GENÈVE</text>
+                <text x="250" y="446" text-anchor="middle" fill="#8b877e" font-family="ui-monospace, monospace" font-size="8.5" letter-spacing="2.8">CALIBER V-09 · 42 JEWELS · SWISS MADE</text>
+              </svg>
+
+              <!-- Interactive Numbered Hotspots -->
+              <button type="button" class="hotspot-btn active" data-callout="0" style="left:50%;top:48.4%;" aria-label="Callout 1: Rattrapante Ruby Isolator & Pincers">1</button>
+              <button type="button" class="hotspot-btn" data-callout="1" style="left:70.4%;top:48.8%;" aria-label="Callout 2: Dual Column-Wheel Architecture">2</button>
+              <button type="button" class="hotspot-btn" data-callout="2" style="left:50%;top:67.6%;" aria-label="Callout 3: 5 Hz Free-Sprung Titanium Balance">3</button>
+              <button type="button" class="hotspot-btn" data-callout="3" style="left:35.2%;top:29.6%;" aria-label="Callout 4: Twin Series-Coupled Mainspring Barrels">4</button>
+              <button type="button" class="hotspot-btn" data-callout="4" style="left:30.4%;top:50.8%;" aria-label="Callout 5: German Silver Bridges & Gold Chatons">5</button>
+            </div>
+
+            <div class="viewport-footer">
+              <span id="activeLayerStatus">VIEWING: FULL CALIBER V-09 ASSEMBLY</span>
+              <span>Ø 32.40 MM · HEIGHT 6.85 MM · 386 COMPONENTS</span>
+            </div>
+          </div>
+
+          <!-- Technical Callout Detail Panel -->
+          <aside class="caliber-inspector" aria-live="polite">
+            <div>
+              <div class="callout-header">
+                <div>
+                  <div class="callout-index" id="calloutIndex">CALLOUT 01 / 05</div>
+                  <h3 class="callout-title" id="calloutTitle">Rattrapante Ruby Isolator &amp; Pincers</h3>
+                </div>
+                <span class="callout-layer-tag" id="calloutLayerTag">Rattrapante</span>
+              </div>
+
+              <p class="callout-desc" id="calloutDesc">
+                Twin bevelled steel pincers clamp the split-seconds wheel with calibrated 18 mN tension upon actuation. Simultaneously, an eccentric ruby isolator lifts the heart-cam lever off the arbor, eliminating parasitic friction so timekeeping amplitude remains unaltered throughout extended lap measurement.
+              </p>
+
+              <div class="callout-specs">
+                <div class="callout-spec-box">
+                  <div class="callout-spec-label">Material</div>
+                  <div class="callout-spec-val" id="calloutMaterial">Hardened 20AP Steel &amp; Ruby</div>
+                </div>
+                <div class="callout-spec-box">
+                  <div class="callout-spec-label">Hand Finishing</div>
+                  <div class="callout-spec-val" id="calloutFinish">Black Polish &amp; 45° Anglage</div>
+                </div>
+                <div class="callout-spec-box">
+                  <div class="callout-spec-label">Tolerance</div>
+                  <div class="callout-spec-val" id="calloutTolerance">±0.002 mm Clamp Axis</div>
+                </div>
+                <div class="callout-spec-box">
+                  <div class="callout-spec-label">Jeweling</div>
+                  <div class="callout-spec-val" id="calloutJewels">7 Synthetic Rubies</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout-selector-list">
+              <div class="callout-list-label">Select Mechanical Assembly</div>
+              <button type="button" class="callout-item-btn active" data-callout="0">
+                <span class="callout-item-left">
+                  <span class="callout-item-num">01</span>
+                  <span class="callout-item-name">Rattrapante Ruby Isolator &amp; Pincers</span>
+                </span>
+                <span class="callout-item-code">V09-RT</span>
+              </button>
+              <button type="button" class="callout-item-btn" data-callout="1">
+                <span class="callout-item-left">
+                  <span class="callout-item-num">02</span>
+                  <span class="callout-item-name">Dual Column-Wheel Control</span>
+                </span>
+                <span class="callout-item-code">V09-CW</span>
+              </button>
+              <button type="button" class="callout-item-btn" data-callout="2">
+                <span class="callout-item-left">
+                  <span class="callout-item-num">03</span>
+                  <span class="callout-item-name">5 Hz Free-Sprung Titanium Balance</span>
+                </span>
+                <span class="callout-item-code">V09-ES</span>
+              </button>
+              <button type="button" class="callout-item-btn" data-callout="3">
+                <span class="callout-item-left">
+                  <span class="callout-item-num">04</span>
+                  <span class="callout-item-name">Twin Series-Coupled Barrels</span>
+                </span>
+                <span class="callout-item-code">V09-TB</span>
+              </button>
+              <button type="button" class="callout-item-btn" data-callout="4">
+                <span class="callout-item-left">
+                  <span class="callout-item-num">05</span>
+                  <span class="callout-item-name">German Silver Bridges &amp; Chatons</span>
+                </span>
+                <span class="callout-item-code">V09-BR</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Horological Specification Ledger -->
+    <section class="section" id="specifications">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="eyebrow">Technical Dossier</span>
+            <h2 class="section-title">Horological Specification Ledger</h2>
+            <p class="section-lead">
+              Verified dimensional, chronometric, and finishing specifications for all 88 numbered Caliber V-09 timepieces.
+            </p>
+          </div>
+          <div class="spec-filter-bar" role="group" aria-label="Filter specification categories">
+            <button type="button" class="spec-filter-btn active" data-spec-filter="all">All Specifications</button>
+            <button type="button" class="spec-filter-btn" data-spec-filter="caliber">Caliber &amp; Functions</button>
+            <button type="button" class="spec-filter-btn" data-spec-filter="exterior">Case, Dial &amp; Strap</button>
+            <button type="button" class="spec-filter-btn" data-spec-filter="provenance">Finishing &amp; Edition</button>
+          </div>
+        </div>
+
+        <div class="ledger-grid" id="ledgerGrid">
+          <!-- Group 1 -->
+          <article class="ledger-group" data-spec-cat="caliber">
+            <div class="ledger-group-header">
+              <h3 class="ledger-group-title">Caliber &amp; Chronometry</h3>
+              <span class="ledger-group-ref">SEC. 01</span>
+            </div>
+            <div class="ledger-rows">
+              <div class="ledger-row">
+                <span class="ledger-key">Caliber Reference</span>
+                <span class="ledger-val">In-House Veloce Caliber V-09<span class="ledger-val-sub">Manual-winding mechanical rattrapante chronograph</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Movement Dimensions</span>
+                <span class="ledger-val">Ø 32.40 mm × 6.85 mm height</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Oscillation Frequency</span>
+                <span class="ledger-val">36,000 vph (5 Hz)<span class="ledger-val-sub">1/10th-second chronograph resolution</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Power Reserve</span>
+                <span class="ledger-val">72 hours (twin series-coupled fast barrels)</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Components &amp; Jewels</span>
+                <span class="ledger-val">386 components · 42 jewels (6 in 18k gold chatons)</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Regulating Organ</span>
+                <span class="ledger-val">Free-sprung Grade 5 titanium balance<span class="ledger-val-sub">4 gold inertia weights · hand-formed Breguet overcoil</span></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Group 2 -->
+          <article class="ledger-group" data-spec-cat="caliber">
+            <div class="ledger-group-header">
+              <h3 class="ledger-group-title">Rattrapante Functions</h3>
+              <span class="ledger-group-ref">SEC. 02</span>
+            </div>
+            <div class="ledger-rows">
+              <div class="ledger-row">
+                <span class="ledger-key">Time Indication</span>
+                <span class="ledger-val">Central hours &amp; minutes · small seconds at 9 o'clock</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Chronograph Mechanism</span>
+                <span class="ledger-val">Dual column wheels (8-pillar primary, 6-pillar split)<span class="ledger-val-sub">Lateral clutch with zero-backlash engagement pinion</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Split-Seconds Isolation</span>
+                <span class="ledger-val">Ruby-jeweled eccentric isolator system<span class="ledger-val-sub">Decouples split heart-cam while pincers are clamped</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Minute Counter</span>
+                <span class="ledger-val">Instantaneous jumping 30-minute counter at 3 o'clock</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Actuation Layout</span>
+                <span class="ledger-val">Start/Stop at 2 o'clock · Reset at 4 o'clock<span class="ledger-val-sub">Coaxial split-seconds pusher integrated in crown</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Rate Precision</span>
+                <span class="ledger-val">−1 / +2 seconds per day across 6 positions</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Group 3 -->
+          <article class="ledger-group" data-spec-cat="exterior">
+            <div class="ledger-group-header">
+              <h3 class="ledger-group-title">Case, Dial &amp; Architecture</h3>
+              <span class="ledger-group-ref">SEC. 03</span>
+            </div>
+            <div class="ledger-rows">
+              <div class="ledger-row">
+                <span class="ledger-key">Case Dimensions</span>
+                <span class="ledger-val">Ø 39.50 mm · 11.40 mm total height · 46.8 mm lug-to-lug</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Case Executions</span>
+                <span class="ledger-val">Grade 5 Titanium · 18k 5N Rose Gold · Platinum 950</span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Crystals</span>
+                <span class="ledger-val">Domed box sapphire front &amp; exhibition sapphire caseback<span class="ledger-val-sub">Multi-layer interior anti-reflective treatment</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Dial Construction</span>
+                <span class="ledger-val">Anthracite galvanic solid silver with openworked 6 o'clock balance aperture<span class="ledger-val-sub">Applied 18k gold faceted indices · circular-grained subdials</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Hands</span>
+                <span class="ledger-val">Diamond-faceted 18k gold lance hands<span class="ledger-val-sub">Flame-blued steel rattrapante split-seconds hand</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Water Resistance</span>
+                <span class="ledger-val">5 ATM / 50 meters (individually pressure tested)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Group 4 -->
+          <article class="ledger-group" data-spec-cat="provenance">
+            <div class="ledger-group-header">
+              <h3 class="ledger-group-title">Finishing, Strap &amp; Provenance</h3>
+              <span class="ledger-group-ref">SEC. 04</span>
+            </div>
+            <div class="ledger-rows">
+              <div class="ledger-row">
+                <span class="ledger-key">Bridge Material</span>
+                <span class="ledger-val">Untreated German silver (Maillechort)<span class="ledger-val-sub">Hand-drawn Côtes de Genève &amp; 14 interior inward angles</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Steelwork Finishing</span>
+                <span class="ledger-val">Specular black polish (poli noir) on pincers, clamps &amp; column caps<span class="ledger-val-sub">Straight-grained flanks and countersunk jewel sinks</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Strap &amp; Buckle</span>
+                <span class="ledger-val">Hand-stitched matte anthracite calfskin, calfskin-lined<span class="ledger-val-sub">Matching tang buckle or optional deployant clasp</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Edition Limitation</span>
+                <span class="ledger-val">Strictly limited to 88 individually numbered pieces<span class="ledger-val-sub">Engraved 01/88 – 88/88 on the barrel bridge</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Certification</span>
+                <span class="ledger-val">Atelier Chronometry Observatory Certificate (21-day test)<span class="ledger-val-sub">Signed by the watchmaker who assembled the piece</span></span>
+              </div>
+              <div class="ledger-row">
+                <span class="ledger-key">Atelier Warranty</span>
+                <span class="ledger-val">10-year mechanical warranty &amp; complimentary 5-year regulation</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private Allocation Inquiry Section -->
+    <section class="section allocation-section" id="allocation">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-copy">
+            <span class="eyebrow">Private Subscription</span>
+            <h2 class="section-title">Request Allocation Dossier</h2>
+            <p class="section-lead">
+              Each Caliber V-09 is allocated directly through our Geneva workshop. Submit your collector preferences below to reserve a private consultation and confirm piece availability.
+            </p>
+          </div>
+        </div>
+
+        <div class="allocation-grid">
+          <!-- Left Dossier Summary -->
+          <div class="allocation-dossier">
+            <div class="edition-status-card">
+              <div>
+                <div class="edition-bar-header">
+                  <span style="color:var(--gold);letter-spacing:0.12em;">SUBSCRIPTION STATUS</span>
+                  <span style="color:var(--text-primary);">67 / 88 RESERVED</span>
+                </div>
+                <div class="edition-bar-track" style="margin-top:10px;" role="progressbar" aria-valuenow="67" aria-valuemin="0" aria-valuemax="88" aria-label="67 of 88 pieces reserved">
+                  <div class="edition-bar-fill"></div>
+                </div>
+              </div>
+
+              <div class="dossier-list">
+                <div class="dossier-line">
+                  <span>Remaining Tranche</span>
+                  <span>21 Numbered Pieces</span>
+                </div>
+                <div class="dossier-line">
+                  <span>Next Delivery Window</span>
+                  <span>Q4 2026 – Q2 2027</span>
+                </div>
+                <div class="dossier-line">
+                  <span>Allocation Deposit</span>
+                  <span>30% Upon Confirmation</span>
+                </div>
+                <div class="dossier-line">
+                  <span>Indication Price (Excl. VAT)</span>
+                  <span>From CHF 94,000</span>
+                </div>
+                <div class="dossier-line">
+                  <span>Workshop Location</span>
+                  <span>Rue du Rhône 42, Geneva</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="salon-note">
+              <strong>One Watchmaker, One Movement</strong>
+              From raw German silver blanks through final six-position regulation, a single master watchmaker signs and delivers your Caliber V-09. Private viewings of working prototypes are hosted in Geneva by appointment.
+            </div>
+          </div>
+
+          <!-- Right Interactive Validated Form -->
+          <div class="form-card">
+            <div class="form-summary-error" id="formSummaryError" role="alert"></div>
+
+            <form id="allocationForm" novalidate>
+              <div class="form-grid">
+                <div class="field" data-field="fullName">
+                  <label for="fullName">Full Name <span class="req">*</span></label>
+                  <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="e.g. Henri Laurent" required aria-describedby="err-fullName">
+                  <span class="field-error" id="err-fullName">Please enter your full name (at least 2 characters).</span>
+                </div>
+
+                <div class="field" data-field="email">
+                  <label for="email">Email Address <span class="req">*</span></label>
+                  <input type="email" id="email" name="email" autocomplete="email" placeholder="collector@domain.ch" required aria-describedby="err-email">
+                  <span class="field-error" id="err-email">Please provide a valid email address.</span>
+                </div>
+
+                <div class="field" data-field="phone">
+                  <label for="phone">Telephone <span style="color:var(--text-muted);font-size:10px;">Optional</span></label>
+                  <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+41 22 555 01 88" aria-describedby="err-phone">
+                  <span class="field-error" id="err-phone">Enter a valid international phone number (7–20 digits).</span>
+                </div>
+
+                <div class="field" data-field="location">
+                  <label for="location">City &amp; Country <span class="req">*</span></label>
+                  <input type="text" id="location" name="location" placeholder="e.g. Zurich, Switzerland" required aria-describedby="err-location">
+                  <span class="field-error" id="err-location">Please enter your city and country.</span>
+                </div>
+
+                <!-- Case Execution Radio Cards -->
+                <div class="field full" data-field="caseMetal">
+                  <label>Preferred Case Execution <span class="req">*</span></label>
+                  <div class="metal-options" role="radiogroup" aria-label="Preferred case metal">
+                    <label class="metal-option">
+                      <input type="radio" name="caseMetal" value="Grade 5 Titanium (CHF 94,000)" checked>
+                      <span class="metal-card">
+                        <span class="metal-swatch swatch-titanium"></span>
+                        <span class="metal-name">Grade 5 Titanium</span>
+                        <span class="metal-price">CHF 94,000</span>
+                      </span>
+                    </label>
+                    <label class="metal-option">
+                      <input type="radio" name="caseMetal" value="18k 5N Rose Gold (CHF 108,000)">
+                      <span class="metal-card">
+                        <span class="metal-swatch swatch-gold"></span>
+                        <span class="metal-name">18k 5N Rose Gold</span>
+                        <span class="metal-price">CHF 108,000</span>
+                      </span>
+                    </label>
+                    <label class="metal-option">
+                      <input type="radio" name="caseMetal" value="Platinum 950 (CHF 122,000)">
+                      <span class="metal-card">
+                        <span class="metal-swatch swatch-platinum"></span>
+                        <span class="metal-name">Platinum 950</span>
+                        <span class="metal-price">CHF 122,000</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field" data-field="editionNumber">
+                  <label for="editionNumber">Requested Piece Number</label>
+                  <select id="editionNumber" name="editionNumber">
+                    <option value="Atelier Assignment (Next Available)">Atelier Assignment (Next Available)</option>
+                    <option value="No. 68 / 88">No. 68 / 88 — Available</option>
+                    <option value="No. 71 / 88">No. 71 / 88 — Available</option>
+                    <option value="No. 74 / 88">No. 74 / 88 — Available</option>
+                    <option value="No. 79 / 88">No. 79 / 88 — Available</option>
+                    <option value="No. 82 / 88">No. 82 / 88 — Available</option>
+                    <option value="No. 86 / 88">No. 86 / 88 — Available</option>
+                  </select>
+                </div>
+
+                <div class="field" data-field="consultation">
+                  <label for="consultation">Consultation Format <span class="req">*</span></label>
+                  <select id="consultation" name="consultation" required aria-describedby="err-consultation">
+                    <option value="">Select preferred format…</option>
+                    <option value="Geneva Atelier Viewing">Private Viewing — Geneva Atelier</option>
+                    <option value="Watchmaker Video Session">Live Watchmaker Video Consultation</option>
+                    <option value="Regional Collector Concierge">Regional Collector Representative</option>
+                  </select>
+                  <span class="field-error" id="err-consultation">Please select your preferred consultation format.</span>
+                </div>
+
+                <div class="field full" data-field="notes">
+                  <label for="notes">Personalization or Horological Note <span style="color:var(--text-muted);font-size:10px;">Optional</span></label>
+                  <textarea id="notes" name="notes" placeholder="Caseback engraving request, strap sizing preference, or existing pieces in your collection…"></textarea>
+                </div>
+
+                <div class="field full" data-field="consent">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="consent" name="consent" required aria-describedby="err-consent">
+                    <span>I understand this inquiry initiates a non-binding private allocation review with Veloce Chronométrie Geneva and consent to direct atelier correspondence.</span>
+                  </label>
+                  <span class="field-error" id="err-consent">Please confirm consent to proceed with your allocation inquiry.</span>
+                </div>
+
+                <div class="field full">
+                  <div class="form-actions">
+                    <span class="form-privacy-note">Direct atelier handling · Response within 24 hours</span>
+                    <button type="submit" class="btn btn-primary">Submit Allocation Inquiry</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- Confirmation Feedback Panel -->
+            <div class="confirmation-panel" id="confirmationPanel" role="status" aria-live="polite">
+              <span class="confirmation-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Dossier Registered
+              </span>
+              <h3 class="confirmation-title">Your Private Allocation Inquiry Is Confirmed</h3>
+              <p style="font-size:14px;color:var(--text-secondary);line-height:1.7;">
+                Our Geneva client director has logged your Caliber V-09 allocation request. You will receive a private technical portfolio and consultation scheduling link within one business day.
+              </p>
+
+              <div class="confirmation-dossier" id="confirmationDossier"></div>
+
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnNewInquiry">Modify or Submit Another Inquiry</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-col" style="max-width:340px;">
+          <div class="brand" style="margin-bottom:14px;">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="#d4b483" stroke-width="1.6" stroke-linecap="square"/>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">Veloce Chronométrie</span>
+              <span class="brand-origin">Genève</span>
+            </span>
+          </div>
+          <p>Independent mechanical chronograph workshop dedicated to high-frequency split-seconds horology. Hand-built in strictly limited numbered series.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Geneva Salon</h4>
+          <ul>
+            <li>Rue du Rhône 42, 1204 Genève</li>
+            <li>Monday – Saturday · By Private Appointment</li>
+            <li>atelier@veloce-chronometrie.ch</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Caliber V-09 Edition</h4>
+          <ul>
+            <li>88 Numbered Pieces Worldwide</li>
+            <li>Observatory Six-Position Certified</li>
+            <li>10-Year Mechanical Atelier Warranty</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Veloce Chronométrie SA · Genève</span>
+        <span>SWISS INDEPENDENT HOROLOGY</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------
+         1. Mobile Navigation Drawer
+      ----------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+
+      mobileMenuBtn.addEventListener('click', function () {
+        const isOpen = mobileNavDrawer.classList.toggle('open');
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      mobileNavDrawer.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileNavDrawer.classList.remove('open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      /* -----------------------------------------------------------
+         2. Dial Graduation Ticks & Live Rattrapante Watch Engine
+      ----------------------------------------------------------- */
+      const dialTicksGroup = document.getElementById('dialTicks');
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6) * (Math.PI / 180);
+        const isHour = i % 5 === 0;
+        const rOuter = 126;
+        const rInner = isHour ? 115 : 121;
+        const x1 = 200 + rInner * Math.sin(angle);
+        const y1 = 212 - rInner * Math.cos(angle);
+        const x2 = 200 + rOuter * Math.sin(angle);
+        const y2 = 212 - rOuter * Math.cos(angle);
+
+        const tick = document.createElementNS(svgNS, 'line');
+        tick.setAttribute('x1', x1.toFixed(2));
+        tick.setAttribute('y1', y1.toFixed(2));
+        tick.setAttribute('x2', x2.toFixed(2));
+        tick.setAttribute('y2', y2.toFixed(2));
+        tick.setAttribute('stroke', isHour ? '#e8cfa4' : 'rgba(244,241,234,0.34)');
+        tick.setAttribute('stroke-width', isHour ? '1.8' : '0.8');
+        dialTicksGroup.appendChild(tick);
+
+        if (isHour && i % 15 !== 0) {
+          const rLabel = 133;
+          const lx = 200 + rLabel * Math.sin(angle);
+          const ly = 212 - rLabel * Math.cos(angle) + 2.5;
+          const numText = document.createElementNS(svgNS, 'text');
+          numText.setAttribute('x', lx.toFixed(1));
+          numText.setAttribute('y', ly.toFixed(1));
+          numText.setAttribute('text-anchor', 'middle');
+          numText.setAttribute('fill', '#9e998f');
+          numText.setAttribute('font-family', 'ui-monospace, monospace');
+          numText.setAttribute('font-size', '6.5');
+          numText.textContent = String(i === 0 ? 60 : i).padStart(2, '0');
+          dialTicksGroup.appendChild(numText);
+        }
+      }
+
+      const chronoSecHand = document.getElementById('chronoSecHand');
+      const splitSecHand = document.getElementById('splitSecHand');
+      const chronoMinHand = document.getElementById('chronoMinHand');
+      const smallSecHand = document.getElementById('smallSecHand');
+      const chronoReadout = document.getElementById('chronoReadout');
+      const splitReadout = document.getElementById('splitReadout');
+      const btnStart = document.getElementById('btnChronoStart');
+      const btnSplit = document.getElementById('btnChronoSplit');
+      const btnReset = document.getElementById('btnChronoReset');
+
+      let running = true;
+      let isSplit = false;
+      let elapsedMs = 14200; // Start hero watch with pleasing initial sweep
+      let splitMs = 14200;
+      let lastFrame = performance.now();
+
+      function formatChrono(ms) {
+        const totalTenths = Math.floor(ms / 100);
+        const tenths = totalTenths % 10;
+        const totalSec = Math.floor(totalTenths / 10);
+        const secs = totalSec % 60;
+        const mins = Math.floor(totalSec / 60) % 30;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0') + '.' + tenths;
+      }
+
+      function updateWatch(now) {
+        const dt = now - lastFrame;
+        lastFrame = now;
+
+        if (running) {
+          elapsedMs += dt;
+          if (!isSplit) {
+            splitMs = elapsedMs;
+          }
+        }
+
+        // Small seconds runs continuously at 5Hz
+        const wallSec = (now / 1000) % 60;
+        const smallDeg = wallSec * 6;
+        smallSecHand.setAttribute('transform', 'rotate(' + smallDeg.toFixed(2) + ' 136 212)');
+
+        // Quantize sweep to 1/10th second (5Hz visual feel)
+        const secDeg = ((Math.floor(elapsedMs / 100) / 10) % 60) * 6;
+        const splitDeg = ((Math.floor(splitMs / 100) / 10) % 60) * 6;
+        const minDeg = Math.floor(elapsedMs / 60000) * 12;
+
+        chronoSecHand.setAttribute('transform', 'rotate(' + secDeg.toFixed(2) + ' 200 212)');
+        splitSecHand.setAttribute('transform', 'rotate(' + splitDeg.toFixed(2) + ' 200 212)');
+        chronoMinHand.setAttribute('transform', 'rotate(' + minDeg.toFixed(2) + ' 264 212)');
+
+        chronoReadout.textContent = formatChrono(elapsedMs);
+        if (isSplit) {
+          splitReadout.textContent = 'CLAMPED ' + formatChrono(splitMs);
+        } else {
+          splitReadout.textContent = running ? 'SYNCHRONIZED' : 'READY';
+        }
+
+        requestAnimationFrame(updateWatch);
+      }
+
+      requestAnimationFrame(updateWatch);
+
+      function toggleStart() {
+        running = !running;
+        btnStart.textContent = running ? 'Stop' : 'Start';
+        btnStart.classList.toggle('active', running);
+      }
+
+      function toggleSplit() {
+        if (!running && !isSplit) return;
+        isSplit = !isSplit;
+        if (!isSplit) {
+          splitMs = elapsedMs;
+        } else {
+          splitMs = elapsedMs;
+        }
+        btnSplit.textContent = isSplit ? 'Catch Up' : 'Split Lap';
+        btnSplit.classList.toggle('split-active', isSplit);
+      }
+
+      function resetChrono() {
+        running = false;
+        isSplit = false;
+        elapsedMs = 0;
+        splitMs = 0;
+        btnStart.textContent = 'Start';
+        btnStart.classList.remove('active');
+        btnSplit.textContent = 'Split Lap';
+        btnSplit.classList.remove('split-active');
+      }
+
+      btnStart.addEventListener('click', toggleStart);
+      btnSplit.addEventListener('click', toggleSplit);
+      btnReset.addEventListener('click', resetChrono);
+      document.getElementById('pusherStart').addEventListener('click', toggleStart);
+      document.getElementById('pusherSplit').addEventListener('click', toggleSplit);
+      document.getElementById('pusherReset').addEventListener('click', resetChrono);
+
+      /* -----------------------------------------------------------
+         3. Interactive Caliber Architecture Inspector
+      ----------------------------------------------------------- */
+      const callouts = [
+        {
+          index: 'CALLOUT 01 / 05',
+          title: 'Rattrapante Ruby Isolator & Pincers',
+          layer: 'rattrapante',
+          layerLabel: 'Rattrapante',
+          desc: 'Twin bevelled steel pincers clamp the split-seconds wheel with calibrated 18 mN tension upon actuation. Simultaneously, an eccentric ruby isolator lifts the heart-cam lever off the arbor, eliminating parasitic friction so timekeeping amplitude remains unaltered throughout extended lap measurement.',
+          material: 'Hardened 20AP Steel & Ruby',
+          finish: 'Black Polish & 45° Anglage',
+          tolerance: '±0.002 mm Clamp Axis',
+          jewels: '7 Synthetic Rubies'
+        },
+        {
+          index: 'CALLOUT 02 / 05',
+          title: 'Dual Column-Wheel Mechanism',
+          layer: 'rattrapante',
+          layerLabel: 'Rattrapante',
+          desc: 'Two dedicated solid-milled column wheels—an 8-pillar primary wheel for start/stop/reset and a 6-pillar coaxial wheel for split actuation—ensure crisp, low-force pusher tactility with zero hand stutter on engagement.',
+          material: 'Milled High-Carbon Steel',
+          finish: 'Radial Satin & Specular Cap',
+          tolerance: '±0.003 mm Pillar Pitch',
+          jewels: '2 Cap-Jeweled Pivots'
+        },
+        {
+          index: 'CALLOUT 03 / 05',
+          title: '5 Hz Free-Sprung Titanium Balance',
+          layer: 'escapement',
+          layerLabel: '5 Hz Escapement',
+          desc: 'Beating at 36,000 vibrations per hour, the lightweight Grade 5 titanium balance features four recessed 18k gold inertia screws and a hand-formed Breguet overcoil hairspring for superior isochronism across vertical and horizontal positions.',
+          material: 'Grade 5 Ti & 18k Gold Weights',
+          finish: 'Mirror-Polished Rim & Arms',
+          tolerance: '−1 / +2 sec/day (6 Pos.)',
+          jewels: 'Incabloc Double-Cone Ruby'
+        },
+        {
+          index: 'CALLOUT 04 / 05',
+          title: 'Twin Series-Coupled Mainspring Barrels',
+          layer: 'geartrain',
+          layerLabel: 'Twin-Barrel Train',
+          desc: 'Two rapid-rotating barrels wound in series deliver linear torque across 72 hours of autonomy—specifically engineered to feed the high energy demand of a 5 Hz escapement even with the split-seconds chronograph running continuously.',
+          material: 'Nivaflex Springs & Brass',
+          finish: 'Circular Snailing & Beveled Teeth',
+          tolerance: '72 h Linear Torque Curve',
+          jewels: '4 Arbor Ruby Bushings'
+        },
+        {
+          index: 'CALLOUT 05 / 05',
+          title: 'German Silver Bridges & Gold Chatons',
+          layer: 'geartrain',
+          layerLabel: 'Twin-Barrel Train',
+          desc: 'Crafted from untreated Maillechort that develops a warm champagne patina over decades. Each bridge exhibits hand-filed interior inward angles, Geneva striping, and six screw-set 18k gold chatons.',
+          material: 'Untreated Maillechort & 18k Gold',
+          finish: 'Côtes de Genève · 14 Inward Angles',
+          tolerance: 'Hand-Beveled to 0.35 mm',
+          jewels: '6 Gold-Chaton Rubies'
+        }
+      ];
+
+      const layerNames = {
+        all: 'FULL CALIBER V-09 ASSEMBLY',
+        rattrapante: 'RATTRAPANTE SPLIT-SECONDS SUBSYSTEM',
+        escapement: '5 HZ FREE-SPRUNG ESCAPEMENT',
+        geartrain: 'TWIN-BARREL GEAR TRAIN & BRIDGES'
+      };
+
+      const layerTabs = document.querySelectorAll('.layer-tab');
+      const movementLayers = document.querySelectorAll('.movement-layer');
+      const hotspotBtns = document.querySelectorAll('.hotspot-btn');
+      const calloutListBtns = document.querySelectorAll('.callout-item-btn');
+      const activeLayerStatus = document.getElementById('activeLayerStatus');
+
+      let activeLayer = 'all';
+      let activeCalloutIdx = 0;
+
+      function renderCallout(idx) {
+        activeCalloutIdx = idx;
+        const c = callouts[idx];
+        document.getElementById('calloutIndex').textContent = c.index;
+        document.getElementById('calloutTitle').textContent = c.title;
+        document.getElementById('calloutLayerTag').textContent = c.layerLabel;
+        document.getElementById('calloutDesc').textContent = c.desc;
+        document.getElementById('calloutMaterial').textContent = c.material;
+        document.getElementById('calloutFinish').textContent = c.finish;
+        document.getElementById('calloutTolerance').textContent = c.tolerance;
+        document.getElementById('calloutJewels').textContent = c.jewels;
+
+        hotspotBtns.forEach(function (btn, i) {
+          btn.classList.toggle('active', i === idx);
+        });
+        calloutListBtns.forEach(function (btn, i) {
+          btn.classList.toggle('active', i === idx);
+        });
+      }
+
+      function applyLayer(layer) {
+        activeLayer = layer;
+        layerTabs.forEach(function (tab) {
+          tab.setAttribute('aria-selected', String(tab.dataset.layer === layer));
+        });
+
+        movementLayers.forEach(function (group) {
+          const match = layer === 'all' || group.dataset.layerGroup === layer;
+          group.classList.toggle('dimmed', !match);
+        });
+
+        hotspotBtns.forEach(function (btn, i) {
+          const matchesLayer = layer === 'all' || callouts[i].layer === layer;
+          btn.classList.toggle('muted', !matchesLayer);
+        });
+
+        activeLayerStatus.textContent = 'VIEWING: ' + layerNames[layer];
+
+        // Auto-select first matching callout if current callout isn't in selected layer
+        if (layer !== 'all' && callouts[activeCalloutIdx].layer !== layer) {
+          const firstMatch = callouts.findIndex(function (item) { return item.layer === layer; });
+          if (firstMatch !== -1) renderCallout(firstMatch);
+        }
+      }
+
+      layerTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          applyLayer(tab.dataset.layer);
+        });
+      });
+
+      hotspotBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const idx = Number(btn.dataset.callout);
+          if (activeLayer !== 'all' && callouts[idx].layer !== activeLayer) {
+            applyLayer('all');
+          }
+          renderCallout(idx);
+        });
+      });
+
+      calloutListBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const idx = Number(btn.dataset.callout);
+          if (activeLayer !== 'all' && callouts[idx].layer !== activeLayer) {
+            applyLayer(callouts[idx].layer);
+          }
+          renderCallout(idx);
+        });
+      });
+
+      // Render Mode Toggle (Atelier vs Blueprint X-Ray)
+      const caliberViewport = document.getElementById('caliberViewport');
+      const modeAtelier = document.getElementById('modeAtelier');
+      const modeBlueprint = document.getElementById('modeBlueprint');
+
+      modeAtelier.addEventListener('click', function () {
+        caliberViewport.classList.remove('blueprint-mode');
+        modeAtelier.classList.add('active');
+        modeAtelier.setAttribute('aria-pressed', 'true');
+        modeBlueprint.classList.remove('active');
+        modeBlueprint.setAttribute('aria-pressed', 'false');
+      });
+
+      modeBlueprint.addEventListener('click', function () {
+        caliberViewport.classList.add('blueprint-mode');
+        modeBlueprint.classList.add('active');
+        modeBlueprint.setAttribute('aria-pressed', 'true');
+        modeAtelier.classList.remove('active');
+        modeAtelier.setAttribute('aria-pressed', 'false');
+      });
+
+      /* -----------------------------------------------------------
+         4. Horological Specification Ledger Filter
+      ----------------------------------------------------------- */
+      const specFilterBtns = document.querySelectorAll('.spec-filter-btn');
+      const ledgerGroups = document.querySelectorAll('.ledger-group');
+
+      specFilterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cat = btn.dataset.specFilter;
+          specFilterBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          ledgerGroups.forEach(function (group) {
+            const visible = cat === 'all' || group.dataset.specCat === cat;
+            group.classList.toggle('hidden', !visible);
+          });
+        });
+      });
+
+      /* -----------------------------------------------------------
+         5. Private Allocation Inquiry Validation & Confirmation
+      ----------------------------------------------------------- */
+      const form = document.getElementById('allocationForm');
+      const summaryError = document.getElementById('formSummaryError');
+      const confirmationPanel = document.getElementById('confirmationPanel');
+      const confirmationDossier = document.getElementById('confirmationDossier');
+      const btnNewInquiry = document.getElementById('btnNewInquiry');
+
+      const validators = {
+        fullName: function (val) {
+          return val.trim().length >= 2;
+        },
+        email: function (val) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
+        },
+        phone: function (val) {
+          const trimmed = val.trim();
+          if (!trimmed) return true;
+          const digits = trimmed.replace(/\D/g, '');
+          return digits.length >= 7 && digits.length <= 20 && /^[+\d\s().-]+$/.test(trimmed);
+        },
+        location: function (val) {
+          return val.trim().length >= 2;
+        },
+        consultation: function (val) {
+          return val.trim().length > 0;
+        },
+        consent: function () {
+          return document.getElementById('consent').checked;
+        }
+      };
+
+      function validateField(name) {
+        const wrapper = form.querySelector('[data-field="' + name + '"]');
+        if (!wrapper || !validators[name]) return true;
+        const input = wrapper.querySelector('input, select, textarea');
+        const valid = validators[name](input ? input.value : '');
+        wrapper.classList.toggle('has-error', !valid);
+        if (input) {
+          input.setAttribute('aria-invalid', String(!valid));
+        }
+        return valid;
+      }
+
+      Object.keys(validators).forEach(function (fieldName) {
+        const el = document.getElementById(fieldName);
+        if (!el) return;
+        const evt = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'blur';
+        el.addEventListener(evt, function () {
+          validateField(fieldName);
+        });
+        if (el.tagName === 'INPUT' && el.type !== 'checkbox') {
+          el.addEventListener('input', function () {
+            const wrapper = form.querySelector('[data-field="' + fieldName + '"]');
+            if (wrapper.classList.contains('has-error')) {
+              validateField(fieldName);
+            }
+          });
+        }
+      });
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const failed = [];
+
+        Object.keys(validators).forEach(function (fieldName) {
+          if (!validateField(fieldName)) {
+            failed.push(fieldName);
+          }
+        });
+
+        if (failed.length > 0) {
+          summaryError.textContent = 'Please review the ' + failed.length + ' highlighted field' + (failed.length > 1 ? 's' : '') + ' before submitting your private allocation inquiry.';
+          summaryError.classList.add('visible');
+          const firstInvalid = document.getElementById(failed[0]);
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        summaryError.classList.remove('visible');
+
+        const selectedMetal = form.querySelector('input[name="caseMetal"]:checked').value;
+        const dossierId = 'VC-V09-' + String(Math.floor(1000 + Math.random() * 9000));
+        const submitted = {
+          reference: dossierId,
+          collector: document.getElementById('fullName').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          location: document.getElementById('location').value.trim(),
+          execution: selectedMetal,
+          pieceNumber: document.getElementById('editionNumber').value,
+          consultation: document.getElementById('consultation').value,
+          phone: document.getElementById('phone').value.trim() || 'Not provided'
+        };
+
+        confirmationDossier.innerHTML = [
+          ['Dossier Reference', submitted.reference],
+          ['Collector', submitted.collector],
+          ['Email', submitted.email],
+          ['Location', submitted.location],
+          ['Case Execution', submitted.execution],
+          ['Piece Number', submitted.pieceNumber],
+          ['Consultation', submitted.consultation],
+          ['Telephone', submitted.phone]
+        ].map(function (pair) {
+          return '<div><div class="conf-field-label">' + escapeHtml(pair[0]) + '</div><div class="conf-field-val">' + escapeHtml(pair[1]) + '</div></div>';
+        }).join('');
+
+        form.style.display = 'none';
+        confirmationPanel.classList.add('visible');
+        confirmationPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      btnNewInquiry.addEventListener('click', function () {
+        confirmationPanel.classList.remove('visible');
+        form.style.display = 'block';
+        document.getElementById('fullName').focus();
+      });
+    })();
+  </script>
+</body>
+</html>
