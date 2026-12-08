@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Forma UI — Motion Primitives (motion.css)
+   Canonical OR physics profiles (crisp | spica | jelly), automatically
+   upgraded to exact CSS linear() samples of 2nd-order damped oscillators.
+   ========================================================================== */
+
+:root {
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-base: 260ms;
+  --dur-exit: 170ms;
+  --dur-spring: 420ms;
+
+  /* Cubic-bezier fallbacks */
+  --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spica: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-jelly: cubic-bezier(0.34, 1.48, 0.64, 1);
+
+  /* Active profile defaults to Spica (balanced lively spring) */
+  --ease-active: var(--ease-spica);
+  --dur-active: var(--dur-spring);
+  --press-scale: 0.96;
+}
+
+/* Exact mathematical samples of 2nd-order spring equations (ω / ζ) */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Crisp: ζ ≈ 0.88 — utilitarian tools, fast settle, minimal overshoot */
+    --ease-crisp: linear(
+      0, 0.141 6%, 0.382 12%, 0.614 19%, 0.789 27%, 0.902 36%,
+      0.962 46%, 0.990 58%, 1.001 72%, 1.002 86%, 1
+    );
+    /* Spica: ω = 19, ζ = 0.62 — lively tactile character */
+    --ease-spica: linear(
+      0, 0.0908 5.6%, 0.2888 11.1%, 0.5148 16.7%, 0.7199 22.2%,
+      0.8801 27.8%, 0.9892 33.3%, 1.052 38.9%, 1.0788 44.4%,
+      1.081 50%, 1.0691 55.6%, 1.0513 61.1%, 1.033 66.7%,
+      1.0174 72.2%, 1.0059 77.8%, 0.9985 83.3%, 0.9946 88.9%,
+      0.9933 94.4%, 1
+    );
+    /* Jelly: ω = 18, ζ = 0.44 — expressive playful bounce */
+    --ease-jelly: linear(
+      0, 0.0723 4.5%, 0.2444 9.1%, 0.4615 13.6%, 0.6803 18.2%,
+      0.8712 22.7%, 1.0179 27.3%, 1.115 31.8%, 1.1657 36.4%,
+      1.1781 40.9%, 1.1629 45.5%, 1.1309 50%, 1.0919 54.5%,
+      1.0532 59.1%, 1.0199 63.6%, 0.9946 68.2%, 0.9782 72.7%,
+      0.9699 77.3%, 0.9683 81.8%, 0.9714 86.4%, 0.9773 90.9%,
+      0.9843 95.5%, 1
+    );
+  }
+}
+
+/* ── Motion Profile OR Switches ── */
+[data-motion="crisp"] {
+  --ease-active: var(--ease-crisp);
+  --dur-active: 280ms;
+  --press-scale: 0.975;
+}
+
+[data-motion="spica"] {
+  --ease-active: var(--ease-spica);
+  --dur-active: 420ms;
+  --press-scale: 0.955;
+}
+
+[data-motion="jelly"] {
+  --ease-active: var(--ease-jelly);
+  --dur-active: 520ms;
+  --press-scale: 0.935;
+}
+
+/* Tactile Press Utility */
+.f-pressable {
+  transition: transform var(--dur-active) var(--ease-active);
+}
+
+.f-pressable:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-press);
+}
+
+/* Intent-Revealed Control Base */
+.f-intent-target {
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-calm),
+    transform var(--dur-base) var(--ease-active);
+}
+
+.f-intent-zone:hover .f-intent-target,
+.f-intent-zone:focus-within .f-intent-target,
+.f-intent-zone[data-intent="active"] .f-intent-target {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Touch devices without hover always reveal essential actions cleanly */
+@media (hover: none) {
+  .f-intent-target {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+/* Respectful Reduced Motion (gentle opacity fades, never 0.01ms !important) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+  }
+
+  .f-pressable,
+  .f-intent-target,
+  .f-control,
+  .f-overlay,
+  .f-lens {
+    transform: none !important;
+    transition-property: opacity, background-color, color, box-shadow;
+    transition-duration: 140ms;
+    transition-timing-function: ease-out;
+  }
+
+  ::view-transition-new(root) {
+    animation-duration: 140ms;
+    animation-name: none;
+  }
+}

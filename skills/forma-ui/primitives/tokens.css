@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Forma UI — Core Design Primitives (tokens.css)
+   Composable OR tokens:
+   - Color Ratio: 90% neutral + 10% single OKLCH accent
+   - Palette (OR): data-palette="neutral" (Apple #181818/#6A6A6A) | "warm" (OKLCH Paper / Obsidian)
+   - Theme   (OR): data-theme="light" | "dark"
+   - Accent  (OR): data-accent="ink" | "sakura" | "cobalt" | "jade" | "amber" (or set --accent-h)
+   - Type    (OR): data-type="geist" (proportional UI) | "maple" (Maple Mono CN voice)
+   - Grid: strict 4px spacing scale, 1.5x generous whitespace, 8px-40px scaled radii
+   ========================================================================== */
+
+@font-face {
+  font-family: "Maple Mono CN Fallback";
+  src: local("SF Mono"), local("Menlo"), local("PingFang SC"), local("Consolas");
+  size-adjust: 100%;
+  ascent-override: 96%;
+  descent-override: 24%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* ── Strict 4px Spacing Grid (zero exceptions) ── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-9: 36px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-15: 60px;
+  --sp-16: 64px;
+  --sp-18: 72px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* ── 1.5x Generous Whitespace Presets (multiples of 4px) ── */
+  --space-control-x: 24px;
+  --space-control-y: 12px;
+  --space-group: 36px;
+  --space-stage: 72px;
+
+  /* ── Scaled Corner Radii (8px -> 40px + pill) ── */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-overlay: 28px;
+  --r-xl: 32px;
+  --r-2xl: 40px;
+  --r-pill: 999px;
+
+  /* ── Typography (OR: Geist default | Maple Mono CN) ── */
+  --font-geist: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --font-maple: "Maple Mono CN", "Maple Mono CN Fallback", "SF Mono", "PingFang SC", ui-monospace, monospace;
+  --font-maple-medium: "Maple Mono CN Medium", "Maple Mono CN", "Maple Mono CN Fallback", "PingFang SC", ui-monospace, monospace;
+  --font-maple-semibold: "Maple Mono CN SemiBold", "Maple Mono CN", "Maple Mono CN Fallback", "PingFang SC", ui-monospace, monospace;
+
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-maple);
+
+  /* Type Scale: 18px Bold title | 16px / 14px Regular-Medium body */
+  --text-title: 18px;
+  --text-body: 16px;
+  --text-ui: 14px;
+  --text-meta: 13px;
+  --leading-title: 1.35;
+  --leading-body: 1.7;
+  --leading-ui: 1.5;
+
+  /* ── Parameterized 10% Single OKLCH Accent ── */
+  --accent-l: 0.535;
+  --accent-c: 0.188;
+  --accent-h: 355;
+
+  /* ── Default Palette: Apple Pure Neutral Light (90% Neutral) ── */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f5f5f7;
+  --surface-hover: oklch(0.20 0 0 / 0.045);
+  --hairline: oklch(0.20 0 0 / 0.085);
+  --ink: #181818;
+  --ink-soft: #424245;
+  --ink-muted: #6a6a6a;
+
+  /* Derived 10% Single Accent */
+  --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+  --accent-hover: oklch(calc(var(--accent-l) - 0.05) var(--accent-c) var(--accent-h));
+  --accent-soft: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.10);
+  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.24);
+  --on-accent: oklch(0.99 0.004 75);
+}
+
+/* ── Palette OR: Spica Warm Paper Light (OKLCH perceptually tinted neutral) ── */
+[data-palette="warm"] {
+  --bg: oklch(0.980 0.006 75);
+  --surface: oklch(0.980 0.006 75);
+  --surface-subtle: oklch(0.953 0.008 75);
+  --surface-hover: oklch(0.205 0.004 290 / 0.048);
+  --hairline: oklch(0.205 0.004 290 / 0.09);
+  --ink: oklch(0.205 0.004 290);
+  --ink-soft: oklch(0.355 0.010 296);
+  --ink-muted: oklch(0.515 0.010 296);
+}
+
+/* ── Theme OR: Dark Neutral ── */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.145 0.004 260);
+  --surface: oklch(0.175 0.005 260);
+  --surface-subtle: oklch(0.215 0.006 260);
+  --surface-hover: oklch(0.96 0.004 260 / 0.07);
+  --hairline: oklch(0.96 0.004 260 / 0.10);
+  --ink: oklch(0.960 0.004 260);
+  --ink-soft: oklch(0.840 0.006 260);
+  --ink-muted: oklch(0.680 0.008 260);
+
+  --accent-l: 0.785;
+  --accent-c: 0.128;
+  --accent-hover: oklch(calc(var(--accent-l) + 0.05) var(--accent-c) var(--accent-h));
+  --accent-soft: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.15);
+  --accent-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h) / 0.30);
+  --on-accent: oklch(0.16 0.015 296);
+}
+
+/* ── Theme + Palette OR: Spica Obsidian Night ── */
+[data-theme="dark"][data-palette="warm"] {
+  --bg: oklch(0.165 0.022 296);
+  --surface: oklch(0.185 0.022 296);
+  --surface-subtle: oklch(0.222 0.026 296);
+  --surface-hover: oklch(0.958 0.008 300 / 0.07);
+  --hairline: oklch(0.958 0.008 300 / 0.10);
+  --ink: oklch(0.958 0.008 300);
+  --ink-soft: oklch(0.862 0.014 298);
+  --ink-muted: oklch(0.750 0.018 296);
+}
+
+/* ── Accent Hue OR Presets (strictly 10% single accent) ── */
+[data-accent="sakura"] { --accent-h: 355; --accent-c: 0.188; --accent-l: 0.535; }
+[data-accent="cobalt"] { --accent-h: 256; --accent-c: 0.195; --accent-l: 0.510; }
+[data-accent="jade"]   { --accent-h: 162; --accent-c: 0.135; --accent-l: 0.495; }
+[data-accent="amber"]  { --accent-h: 58;  --accent-c: 0.155; --accent-l: 0.560; }
+[data-accent="ink"]    { --accent-h: 260; --accent-c: 0.004; --accent-l: 0.210; }
+
+[data-theme="dark"][data-accent="sakura"] { --accent-h: 352; --accent-c: 0.118; --accent-l: 0.805; }
+[data-theme="dark"][data-accent="cobalt"] { --accent-h: 252; --accent-c: 0.145; --accent-l: 0.745; }
+[data-theme="dark"][data-accent="jade"]   { --accent-h: 162; --accent-c: 0.125; --accent-l: 0.775; }
+[data-theme="dark"][data-accent="amber"]  { --accent-h: 72;  --accent-c: 0.135; --accent-l: 0.805; }
+[data-theme="dark"][data-accent="ink"]    { --accent-h: 260; --accent-c: 0.004; --accent-l: 0.940; }
+
+/* ── Typography OR Switch ── */
+[data-type="geist"] {
+  --font-sans: var(--font-geist);
+  --tracking-title: -0.02em;
+  --tracking-body: -0.005em;
+}
+
+[data-type="maple"] {
+  --font-sans: var(--font-maple);
+  --tracking-title: -0.02em;
+  --tracking-body: 0;
+}
+
+/* ── Circular View Transition Theme Ripple ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: forma-theme-reveal 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes forma-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* ── Reicon Standard Container (18px glyph / 1.5px stroke in 24x24 transparent box) ── */
+.f-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.f-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

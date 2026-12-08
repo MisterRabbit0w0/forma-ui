@@ -1,82 +1,88 @@
 ---
 name: forma-ui
-description: "UI/UX design and front-end craft for AI coding agents: new screens and apps, dashboards and tools, redesigns of existing codebases, DESIGN.md governance, multi-direction exploration, and real-browser review with automated layout, contrast, font, slop-pattern and ship-readiness checks. Routes landing/brand/launch pages to forma-landing and motion work to forma-motion. 界面与交互设计：新页面与应用、后台与工具、存量项目改造、DESIGN.md 规范治理、多方向对比，以及基于真实浏览器截图的评审与自动检查。落地页/品牌页交给 forma-landing，动效交给 forma-motion。Do NOT use for backend/API work, non-visual refactors, or explicit one-line copy/colour edits."
+description: >-
+  Composable UI primitives and real-browser visual craft for AI coding agents:
+  Apple-minimal 90/10 neutral & OKLCH color system, Geist or Maple Mono
+  typography, 4px grid, 8–40px scaled radii, Reicon 18px/1.5px icons, optional
+  Liquid Glass optical surfaces, ω/ζ spring physics (crisp / spica / jelly),
+  intent-revealed controls, Safe Triangle desktop menus, and pragmatic
+  real-Chrome visual verification. Every primitive is OR-composable — combine
+  only what serves the interface. 可复用的前端设计原语与真实浏览器视觉验收：
+  90/10 中性色与 OKLCH 色阶、Geist 或 Maple Mono 排版、4px 栅格、Reicon 图标、
+  可选 Liquid Glass 光学表面、ω/ζ 弹簧物理、按意图显隐控件、安全三角多级菜单与
+  真实渲染目检（全部原语按 OR 按需组合，不堆砌）。
 metadata:
-  version: "4.0.0"
-  compatibility: "Any SKILL.md host (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ with local Chrome/Chromium/Edge for screenshots and checks; Python 3.9+ for compare/token/asset scripts. No npm or pip installs."
+  version: "5.0.0"
+  compatibility: "Any SKILL.md host (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ and local Chrome for check_visual.mjs. Zero npm or pip dependencies."
 ---
 
 # Forma UI
 
-Decide before decorating, build the real thing, look at it in a real browser, have someone with fresh eyes review it, then remove what isn't earning its place.
+Code primitives first, quiet interfaces second, real pixels last.
 
-Read little: for most tasks, this file, [fast-path.md](references/fast-path.md) and **one** file matched to the surface below. Open other references only when their situation comes up.
+Every primitive in this skill is an **OR ingredient**, not a mandatory checklist. Pick the smallest coherent combination that fits the product, copy or import the ready-to-run files from `primitives/` instead of reinventing tokens from prose, and verify the actual rendered screen in Chrome.
 
 ---
 
-## 1. What kind of surface is it?
+## 1. Use the executable primitives directly
 
-Classify first. The surface decides what good looks like.
+Before writing custom CSS variables, easing curves, or menu timers, reuse the files in [primitives/](primitives/):
 
-| Surface | Examples | Go to | Good looks like | Don't |
-| --- | --- | --- | --- | --- |
-| **Persuasion page** | Landing, product marketing, brand site, launch, campaign, waitlist, exhibition | [forma-landing](../forma-landing/SKILL.md) + [forma-motion](../forma-motion/SKILL.md), with this skill's visual language, type and review | A concept that belongs to the product, copy that sells, honest proof, verified motion, shippable details | Ship a template look; invent proof |
-| **Tool / workspace** | Dashboard, admin, CRM, editor, queue, docs, settings, forms, catalogue | [workspaces-and-dashboards.md](references/workspaces-and-dashboards.md), [usability-depth.md](references/usability-depth.md) | Opens on the work itself; dense but calm; every state designed | Marketing heroes, smooth-scroll hijacking, decorative WebGL, display-type theatrics |
-| **Existing codebase** | UI refresh, flow fix, new feature in an existing app | [brownfield-renovation.md](references/brownfield-renovation.md) + `scan_tokens.py` | Better without breaking brand, contracts or muscle memory | Replace brand assets, add a second CSS/UI library, rename form fields or routes |
-| **Small edit** | "Make this button green", "fix this typo", "more space here" | — | Done in one step, checked in the viewport if layout can shift | Read manuals, create `.forma-ui/`, explore directions, run reviews |
-
-A request like "this looks off, make it better" is not a small edit; treat it as a refresh.
-
-## 2. What kind of task is it?
-
-| Task | Do | Read |
+| Primitive | File | What it locks in code |
 | --- | --- | --- |
-| New screen or flow, direction clear | Decision card → build → check → review → subtract → deliver | [fast-path.md](references/fast-path.md) + 1 surface file |
-| Persuasion page | The full engagement: position, copy, concept, build, wire-up, ship, hand off | [forma-landing](../forma-landing/SKILL.md) |
-| Compare directions (default 3) | Different concepts; any two share at most one of layout/type/colour/image; `compare.html` | [design-direction.md](references/design-direction.md) |
-| Redesign in an existing repo | Pick one track (refresh / flow fix / new feature); scan tokens; capture before-shots | [brownfield-renovation.md](references/brownfield-renovation.md) |
-| Conflicting design docs, or write `DESIGN.md` | Scan, show conflicts to the user before rewriting anything | [design-system-governance.md](references/design-system-governance.md) |
-| Approved prototype → production code | Map to repo components; no iframes or pasted prototype CSS; check parity side by side | [prototype-to-code.md](references/prototype-to-code.md) |
-| One component to its best / many pages consistently | Component: one protagonist, all states. Pages: lock shell and tokens first | [multipage-and-component-polish.md](references/multipage-and-component-polish.md) |
-| Recreate from a screenshot | Measure grid, type, colour, media; compare side by side | [media-and-ideation.md](references/media-and-ideation.md) |
-| Review only, no edits | Real screenshots, blind visual review, UX probe; report findings, change nothing | [review-protocols.md](references/review-protocols.md) |
-| Animation, transitions, interaction feel | Hand to [forma-motion](../forma-motion/SKILL.md) | — |
+| Color, Grid, Type, Radii | [tokens.css](primitives/tokens.css) | 90/10 neutral + OKLCH `--accent-h`, `neutral` OR `warm` palette, `light` OR `dark`, `geist` OR `maple`, strict 4px grid, 8–40px radii, Reicon 24×24 / 18px container, circular View Transition theme ripple |
+| Surface Finish | [surface.css](primitives/surface.css) | `matte` (flat Apple neutral) **OR** `glass` (Liquid Glass top specular lip, bottom accent caustic, Fresnel rim, dual shadow, blur & pointer glint) |
+| Spring Curves | [motion.css](primitives/motion.css) | CSS `linear()` sampled 2nd-order springs: `crisp` (`ζ=0.88`) **OR** `spica` (`ζ=0.62`) **OR** `jelly` (`ζ=0.44`), tactile press scale, intent-reveal utility, respectful reduced motion |
+| Runtime Physics | [physics.js](primitives/physics.js) | Analytical `stepSpring`, sliding tactile lens (`attachTactileLens`), velocity-handoff drag (`attachDragSpring`), pointer glint (`attachPointerGlint`) |
+| Multi-Level Menu | [safe-triangle.js](primitives/safe-triangle.js) | Open delay (`110ms`) + close delay (`220ms`) + geometric Safe Triangle keeping submenu B open while sweeping diagonally from parent A |
+| Intent & Theme | [intent.js](primitives/intent.js) | Scroll/hover/focus intent zones (`initIntentZones`) + click-origin circular View Transition theme switcher (`createThemeController`) |
+| Icons | [icons.js](primitives/icons.js) | Reicon-spec (`18px` glyph, `1.5px` stroke, `24×24` transparent frame) minimal SVG helpers |
 
-## 3. References
+---
 
-Craft
-- [fast-path.md](references/fast-path.md) — the default loop and the decision card.
-- [visual-language.md](references/visual-language.md) — type, colour, space, controls, example data, the three generations of slop.
-- [type-pairings.md](references/type-pairings.md) — typefaces by voice, pairing rules, CJK, overused faces.
-- [design-direction.md](references/design-direction.md) — exploring several directions without recolouring one.
-- [media-and-ideation.md](references/media-and-ideation.md) — images, generation, screenshot recreation, 3D/video budgets.
+## 2. Composable OR rules
 
-Surfaces and engineering
-- [workspaces-and-dashboards.md](references/workspaces-and-dashboards.md) — object-first screens, density, tables, filters, bulk actions.
-- [usability-depth.md](references/usability-depth.md) — forms, the eight states, overlays, keyboard and mobile.
-- [brownfield-renovation.md](references/brownfield-renovation.md) — three tracks, invariants that must not break, before/after.
-- [design-system-governance.md](references/design-system-governance.md) — token inventory, conflict matrix, canonical `DESIGN.md`.
-- [prototype-to-code.md](references/prototype-to-code.md) — component mapping, parity checks.
-- [multipage-and-component-polish.md](references/multipage-and-component-polish.md) — shells, parallel work, revision limits.
+Choose the branches that belong to the task — never force every technique onto one screen, and never dump primitives into dry separated demo boxes:
 
-Review and tools
-- [review-protocols.md](references/review-protocols.md) — review modes and handoff templates.
-- [blind-visual-reviewer.md](references/blind-visual-reviewer.md) — **for the isolated reviewer only.**
-- [ux-risk-prober.md](references/ux-risk-prober.md) — **for the isolated prober only.**
-- [tools.md](references/tools.md) — script usage: `inspect_page.mjs`, `build_compare.py`, `scan_tokens.py`, `curate_assets.py`, `init_editorial_stack.mjs`.
-- [workdir.md](references/workdir.md) — where intermediate files go (`.forma-ui/<task>/`), and where they must not.
+1. **Layout & information restraint**
+   - No box-in-box, no nested cards, no redundant divider lines.
+   - No marketing slogans, subtitles, eyebrow tags, or prose paragraphs explaining the interface.
+   - Establish hierarchy through alignment, weight contrast, lightness contrast, and **1.5× generous whitespace** — leave space open rather than filling it.
 
-## 4. Host capabilities
+2. **Visual, color & surface (OR)**
+   - Apple-minimal restraint: **90% neutral** (black / white / grey, or subtly tinted OKLCH neutral) + **10% single accent** marking the primary action or active datum.
+   - No gradients, neon glow, high-saturation clutter, or heavy shadowed card stacks.
+   - Pick **Matte** (`data-surface="matte"`) **OR** **Liquid Glass** (`data-surface="glass"`, inspired by [Liquid Glass](https://liquidglass.onemorethink.dev/docs)) — use Liquid Glass sparingly on tactile controls, sliding lenses, docks, and overlays, never as a wrapper around every text block.
+   - Pick **Pure Neutral** (`#FFFFFF`, `#181818`, `#6A6A6A`) **OR** **OKLCH Warm Paper / Obsidian Night** (`data-palette="warm"`).
 
-| Need | Antigravity | Other hosts |
-| --- | --- | --- |
-| Images | `image-generator` subagent | `curate_assets.py` for open-licence images; the host's image tool; or design without imagery |
-| Screenshots and checks | `inspect_page.mjs` (deterministic checks) + `browser` subagent for complex flows | `inspect_page.mjs` with local Chrome; without a browser, run static checks and say visual QA was not done |
-| Independent review | `invoke_subagent` with no history | The host's isolated subagent; otherwise self-review from screenshots, disclosed as such |
+3. **Typography, grid & icons (OR)**
+   - **Geist** (default proportional UI) **OR** **Maple Mono CN** (monospaced indie-tech / code / calm reading voice) **OR** **Geist for UI + Maple Mono CN for code & tabular metrics** ([references/primitives.md](references/primitives.md)).
+   - Default UI scale: **18px Bold (600/700)** titles (`#181818`), **16px / 14px Regular or Medium (400/500)** body (`#6A6A6A` for secondary text). Increase scale only when a composition calls for a clear focal anchor.
+   - **Strict 4px spacing grid** with zero exceptions.
+   - **Scaled radii from 8px to 40px** by component size and elevation (small controls 8–16px, panels/overlays 24–40px, pills 999px).
+   - **Reicon** ([reicon.dev/docs](https://reicon.dev/docs)): 18px icon body, 1.5px stroke, centered inside a 24px × 24px transparent box.
 
-## 5. Delivery
+4. **Interaction & desktop menus (OR)**
+   - **Intent-revealed controls**: keep secondary actions invisible/quiet at rest; reveal smoothly on hover, keyboard focus, scroll proximity, or active manipulation.
+   - **Desktop multi-level menus**: combine open delay + close delay + geometric Safe Triangle (`safe-triangle.js`) so diagonal travel from parent A toward submenu B never misfires on sibling items.
+   - **Motion profile (OR)**: `crisp` for high-frequency tools, `spica` for lively balanced interfaces, `jelly` for playful tactile surfaces.
 
-1. **What changed**, with clickable paths, and the direction in one sentence.
-2. **What was verified** — only checks that actually ran: viewports, `inspect_page` summary, motion audit, review score and what was fixed. Never describe a screenshot you didn't look at. If something wasn't verified, say so.
-3. **What wasn't done** and why.
-4. **Up to three next steps**, numbered, each with its cost (time, files touched, image credits). Skip for small edits.
+---
+
+## 3. Real-browser visual verification
+
+Never judge layout from source code or computed styles alone. After building, render in real Chrome at `1440×900` and `390×844` and **inspect the screenshots with your own eyes** for alignment, line breaks, whitespace, and occlusion ([references/render-verify.md](references/render-verify.md)):
+
+```bash
+node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
+  --out .forma-ui/shots
+```
+
+Fix only real visual/runtime defects (broken renders, console errors, horizontal overflow, overlapping/occluded controls, silent font fallback, unreadable contrast, awkward wrapping or cramped spacing). Do not distort good design to satisfy artificial corner-case thresholds.
+
+---
+
+## 4. Deep references (open only when needed)
+
+- [references/primitives.md](references/primitives.md) — full OR decision guide, Geist vs. Maple Mono criteria, Liquid Glass & Safe Triangle anatomy, Reicon usage.
+- [references/render-verify.md](references/render-verify.md) — `check_visual.mjs` flags, interactive `--steps` capture, and visual eye-check checklist.

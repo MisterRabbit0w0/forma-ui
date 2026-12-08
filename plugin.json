@@ -1,14 +1,14 @@
 {
   "name": "forma-ui",
   "displayName": "Forma UI",
-  "version": "4.0.0",
-  "description": "UI/UX design suite for AI coding agents: landing pages delivered end-to-end (positioning, copy, concept, build, wiring, SEO, handoff), tools and dashboards, redesigns of existing codebases, and real-browser review with automated layout, contrast, font, slop-pattern and ship-readiness checks.",
+  "version": "5.0.0",
+  "description": "Composable UI primitives (OKLCH 90/10, Geist/Maple Mono, Reicon, Liquid Glass, ω/ζ spring physics, intent-revealed controls, Safe Triangle menus) packaged as both an AI Agent Skill and an interactive Lab.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Build a landing page for my product end to end: positioning and copy first, then a concept that belongs to the product, a responsive build, form and analytics wiring, OG image and a handoff doc.",
-    "Build the billing workspace for this API product. Open directly on usage and invoices, design every state, and check it at 1440 and 390 in a real browser.",
-    "Scan this codebase for conflicting tokens and design docs, show me the conflicts, then refresh the settings pages without changing field names or routes."
+    "Build a calm developer tool screen using Forma UI primitives: Geist, 90/10 neutral + single OKLCH accent, 4px grid, intent-revealed row actions, and verify in Chrome.",
+    "Add a desktop multi-level menu with open delay, close delay, and Safe Triangle using Forma UI's safe-triangle.js primitive, and verify the rendered UI in Chrome.",
+    "Apply Liquid Glass optical controls and Spica spring physics to this floating dock without adding nested boxes or explanatory prose."
   ],
-  "author": "Forma UI contributors",
-  "repository": "https://github.com/MisterRabbit0w0/forma-ui"
+  "author": "Cedric (MisterRabbit0w0)",
+  "repository": "https://github.com/MisterRabbit0w0/forma-ui.git"
 }
