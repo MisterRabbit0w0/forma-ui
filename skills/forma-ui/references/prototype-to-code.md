@@ -1,100 +1,94 @@
-# Prototype-to-Production Code Protocol
+# From Approved Prototype to Production Code
 
-An approved HTML prototype proves visual direction, spacing rhythm, and layout hierarchy—it is **not** production architecture. Translating a standalone prototype into a React, Next.js, Vue, Nuxt, Svelte, or Tailwind codebase requires decomposing visual craft into real repository tokens, accessible primitives, and typed data bindings without losing a single pixel of visual intent.
+An approved HTML prototype settles direction, spacing and hierarchy. It is not production architecture. Moving it into React, Next.js, Vue, Nuxt, Svelte or Tailwind means rebuilding it from the repo's tokens, accessible components and real data, while keeping the visual intent.
 
 ---
 
-## 1. Non-Negotiable Engineering Bans
+## 1. Shortcuts that are not allowed
 
-Violating any rule below is an immediate rejection:
-
-| Prohibited Shortcut | Why It Fails in Production | Required Production Pattern |
+| Shortcut | Why it fails | Do instead |
 | :--- | :--- | :--- |
-| **Embedding the prototype via `<iframe>` or `dangerouslySetInnerHTML`** | Breaks routing, auth state, accessibility tree, keyboard focus, SEO, and theme synchronization. | Re-implement natively as framework components bound to live state. |
-| **Copying `<style>` blobs or inline CSS wholesale** | Leaks global selectors (`h1`, `button`, `*`), clashes with Tailwind/CSS Modules, and creates unmaintainable dead tokens. | Map every visual property to existing repo tokens (`--*`, Tailwind theme) or scoped CSS variables in `DESIGN.md`. |
-| **Installing a duplicate CSS or UI library** | Bloats bundles, splits focus/portal managers, and fractures styling governance (e.g., adding Radix into an Ant Design repo). | Compose the repository's existing component library; inspect `package.json` and `scan_tokens.py` first. |
-| **Hardcoding prototype copy/data as static arrays** | Masks real loading, empty, error, pagination, and long-copy states until production breaks. | Wire real props/stores/API hooks and implement all 8 states from [usability-depth.md](usability-depth.md). |
-| **Dropping semantic HTML & ARIA during JSX/template translation** | Prototypes often use `<div>` placeholders; carrying them into production breaks keyboard nav and screen readers. | Upgrade to native `<button>`, `<a href>`, `<nav>`, `<main>`, `<dialog>`, proper `<label htmlFor>`, and ARIA roles. |
+| **Embedding the prototype with `<iframe>` or `dangerouslySetInnerHTML`** | Breaks routing, auth, the accessibility tree, focus, SEO and theming. | Rebuild it as framework components bound to real state. |
+| **Copying `<style>` blocks or inline CSS wholesale** | Leaks global selectors (`h1`, `button`, `*`), clashes with Tailwind/CSS Modules, leaves dead tokens. | Map each property to an existing token (`--*`, Tailwind theme) or a documented variable in `DESIGN.md`. |
+| **Installing a second CSS or UI library** | Bigger bundles, competing focus/portal managers, split styling rules. | Use the repo's component library. Check `package.json` and `scan_tokens.py` first. |
+| **Hard-coding prototype copy and data** | Hides loading, empty, error, pagination and long-copy cases until production. | Wire real props, stores or API hooks, and build all eight states from [usability-depth.md](usability-depth.md). |
+| **Keeping prototype `<div>`s** | Breaks keyboard navigation and screen readers. | Use `<button>`, `<a href>`, `<nav>`, `<main>`, `<dialog>`, `<label for>` and correct ARIA roles. |
 
 ---
 
-## 2. Pre-Implementation Translation Workflow
+## 2. Before writing components
 
-### Step 1 — Audit the Target Codebase First
-Run `scan_tokens.py` on the production repo to map what already exists before writing any component:
-
-```bash
-python3 <skill>/scripts/scan_tokens.py <project_dir> --out-md .forma-ui/repo-tokens.md
-```
-
-Capture the approved prototype's exact rendered reference at desktop (`1440x900`) and mobile (`390x844`) so parity is verified visually rather than from memory:
+### Step 1 — Audit the repo and capture the reference
 
 ```bash
+python3 <skill>/scripts/scan_tokens.py <project_dir> --out-md .forma-ui/<task>/repo-tokens.md
+
 node <skill>/scripts/inspect_page.mjs path/to/approved-prototype.html \
   --size desktop,mobile \
-  --out .forma-ui/proto-ref
+  --out .forma-ui/<task>/proto-ref
 ```
 
-### Step 2 — Author the Component Mapping Table (Mandatory Before Coding)
-Decompose the approved prototype top-to-bottom into a concrete **Component Mapping Table**. Every visual region in the prototype must account for its exact production primitive, token source, state contract, and mobile behavior.
+The screenshots let you check parity against the image rather than memory.
 
-#### Component Mapping Table Specification
+### Step 2 — Write a component mapping table
 
-| Prototype Region | Visual Role | Target Repo Primitive / New Component | Token Source | State / Data Binding | Responsive Notes (`1440` -> `390`) |
+Go through the prototype top to bottom. Every region gets a production component, a token source, its states and data, and its mobile behaviour. Example:
+
+| Region | Role | Component | Tokens | State / data | 1440 → 390 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Top utility bar | Fixed 56px shell header, route title + single primary CTA | Existing `AppHeader` + `Button` (`variant="primary"`) | `--bg-surface`, `--border-subtle`, `--space-4` | Route metadata, `onCreate()` action handler | Collapse secondary actions into `DropdownMenu`; keep primary CTA visible |
-| Left filter rail | 240px structured facet list | Existing `SidebarNav` + `CheckboxGroup` | `--bg-canvas`, `--ink-muted`, `--radius-sm` | URL search params (`?status=`, `?owner=`) + `resetFilters()` | Converts to bottom `Sheet` / `Drawer` behind "Filters (N)" trigger at `< 768px` |
-| Object queue table | Dense scan list with tabular metrics | Existing `DataTable` (upgrade cell alignment) | `--bg-surface`, `font-variant-numeric: tabular-nums` | Paginated query hook (`data`, `isLoading`, `error`, `refetch`) | Below `768px`, switch to stacked key-value row card preserving primary action |
-| Row quick-inspector | Right 420px slide-over detail pane | Existing `Drawer` + new `OrderDetailBody` | `--bg-surface`, elevation Level 4 (`z-50`) | Selected `itemId` from URL/state; optimistic `onUpdate` + rollback | Full-viewport sheet (`100dvh`) with sticky footer above mobile safe-area inset |
-| Status tag | Semantic state readout | Existing `Badge` (`variant="neutral \| warn \| danger"`) | `--status-*` tokens (never raw hex) | Mapped via typed `STATUS_META[row.status]` | Single-line `whitespace-nowrap`; max 1 badge per row |
+| Top bar | 56px header, route title, one primary action | Existing `AppHeader` + `Button variant="primary"` | `--bg-surface`, `--border-subtle`, `--space-4` | Route metadata, `onCreate()` | Secondary actions into a `DropdownMenu`; primary stays visible |
+| Filter rail | 240px facet list | Existing `SidebarNav` + `CheckboxGroup` | `--bg-canvas`, `--ink-muted`, `--radius-sm` | URL params (`?status=`, `?owner=`), `resetFilters()` | Below 768px, a `Sheet` behind a "Filters (N)" button |
+| Queue table | Dense list with numbers | Existing `DataTable` (fix alignment) | `--bg-surface`, `tabular-nums` | Paginated query (`data`, `isLoading`, `error`, `refetch`) | Below 768px, stacked rows that keep the primary action |
+| Inspector | 420px right drawer | Existing `Drawer` + new `OrderDetailBody` | `--bg-surface`, `z-50` | Selected `itemId` from URL; optimistic `onUpdate` with rollback | Full-height sheet (`100dvh`), sticky footer above the safe area |
+| Status | State label | Existing `Badge` (`neutral | warn | danger`) | `--status-*` (no raw hex) | Typed `STATUS_META[row.status]` | One line, `nowrap`; one per row |
 
-### Step 3 — Token Reconciliation Rule
-When the prototype introduces a refined color, type scale, or radius that does not yet exist in the production repo:
-1. Check if an existing token is within perceptual tolerance (e.g., `#18181B` vs `#17181A`) -> **use the existing repo token**.
-2. If the prototype intentionally upgrades the visual system (e.g., a new surface tone or display font approved by the user) -> **add it once in the repo's token file and document it in `DESIGN.md`** (see [design-system-governance.md](design-system-governance.md)). Never hardcode it inside a single feature component.
+### Step 3 — Reconcile tokens
 
-### Step 4 — Build in Vertical Slices with Real States
-1. **Shell & Grid Skeleton first:** Lock container widths, gutters, sticky header offsets, and responsive breakpoints.
-2. **Real Primitives & Typography second:** Match font families, optical weights, line heights, tracking, and tabular numerals exactly.
-3. **Interactive & Failure States third:** Wire loading skeletons matching final geometry, empty states with actions, inline form validation, focus traps, keyboard navigation, and error recovery ([usability-depth.md](usability-depth.md)).
-4. **Copy & Edge Stress fourth:** Verify long titles, CJK + Latin strings, 0-item and 100-item counts do not fracture the layout.
+When the prototype uses a colour, size or radius the repo doesn't have:
+1. If an existing token is visually indistinguishable (`#18181B` vs `#17181A`), use the existing token.
+2. If the prototype deliberately changes the system (a new surface tone or display font the user approved), add it once to the token file and document it in `DESIGN.md` ([design-system-governance.md](design-system-governance.md)). Never hard-code it in one component.
+
+### Step 4 — Build in slices
+1. **Shell and grid:** container widths, gutters, sticky offsets, breakpoints.
+2. **Components and type:** families, weights, line heights, tracking, tabular numbers.
+3. **Interaction and failure states:** skeletons with final geometry, empty states with actions, inline validation, focus traps, keyboard navigation, error recovery ([usability-depth.md](usability-depth.md)).
+4. **Stress:** long titles, mixed CJK and Latin, 0 and 100 items.
 
 ---
 
-## 3. Side-by-Side Visual Parity Audit
-
-After wiring the production route locally, capture the live production build at identical viewports and stitch it directly against the approved prototype reference:
+## 3. Parity check
 
 ```bash
-# 1. Capture live production build (plus stress probe)
+# 1. Capture the production route, with the stress probe
 node <skill>/scripts/inspect_page.mjs http://localhost:3000/new-feature \
   --size desktop,mobile \
   --stress-probe \
-  --out .forma-ui/prod-check
+  --out .forma-ui/<task>/prod-check
 
-# 2. Stitch Desktop Prototype vs Production (1440px)
+# 2. Desktop: prototype vs production
 node <skill>/scripts/inspect_page.mjs \
-  --stitch .forma-ui/proto-ref/desktop.png --label Prototype \
-  --stitch .forma-ui/prod-check/desktop.png --label Production \
-  --out .forma-ui/parity-desktop.png
+  --stitch .forma-ui/<task>/proto-ref/desktop.png --label Prototype \
+  --stitch .forma-ui/<task>/prod-check/desktop.png --label Production \
+  --out .forma-ui/<task>/parity-desktop.png
 
-# 3. Stitch Mobile Prototype vs Production (390px)
+# 3. Mobile: prototype vs production
 node <skill>/scripts/inspect_page.mjs \
-  --stitch .forma-ui/proto-ref/mobile.png --label Prototype \
-  --stitch .forma-ui/prod-check/mobile.png --label Production \
-  --out .forma-ui/parity-mobile.png
+  --stitch .forma-ui/<task>/proto-ref/mobile.png --label Prototype \
+  --stitch .forma-ui/<task>/prod-check/mobile.png --label Production \
+  --out .forma-ui/<task>/parity-mobile.png
 ```
 
-### Parity Tolerance & Sign-Off Checklist
-Inspect `parity-desktop.png`, `parity-mobile.png`, and `.forma-ui/prod-check/report.json` against these exact criteria:
+### Sign-off
 
-| Check | Pass Criteria | Fail Action |
+Check the two stitched images and `prod-check/report.json`:
+
+| Check | Pass | If it fails |
 | :--- | :--- | :--- |
-| **Typography & Weight Fidelity** | Exact font family loaded (no silent fallback to Arial/Times), matching scale hierarchy, weight ceiling, and `tabular-nums` on figures. | Verify webfont import/preload and Tailwind/CSS utility mapping. |
-| **Spatial Rhythm & Alignment** | Above-the-fold composition, column proportions, vertical spacing, and control baselines match prototype intent within `<= 4px` grid snap. | Fix container max-width, flex/grid gap, or line-height discrepancies. |
-| **Surface Contrast & Hairlines** | Background ground, elevated card tones, and 1px borders retain the prototype's visual separation; WCAG contrast passes (`>= 4.5:1` body, `>= 3:1` large). | Audit dark/light token mapping and border opacity. |
-| **Mobile 390px Integrity** | Zero horizontal scroll (`scrollWidth <= innerWidth`), touch targets `>= 44x44px` (`40px` hard floor), zero clipped controls or sticky-bar occlusion. | Adjust responsive grid collapse, padding, and `dvh` / `safe-area-inset`. |
-| **Automated Health & Stress** | Zero `console.error`, zero `pageerror`, zero failed network requests, zero broken images, and clean `--stress-probe` pass. | Add `min-w-0`, `overflow-wrap: anywhere`, or truncation with tooltip where stress copy broke layout. |
-| **Clean Architecture** | Zero iframe embeds, zero copied raw `<style>` dumps, zero duplicate UI libraries in `package.json`, and clean `scan_tokens.py` delta. | Refactor off-token CSS into repo tokens before handoff. |
+| **Type** | The intended font actually loads (no silent fallback), same scale and weights, `tabular-nums` on figures. | Check font import/preload and the utility mapping. |
+| **Spacing and alignment** | First-screen composition, column proportions, vertical rhythm and control baselines match the prototype (within a 4px grid step). | Fix max-widths, gaps or line heights. |
+| **Surfaces and contrast** | Background, card tones and borders keep the prototype's separation; text meets 4.5:1 (3:1 for large text). | Check light/dark token mapping and border opacity. |
+| **Mobile (390px)** | No horizontal scroll (`scrollWidth <= innerWidth`), targets 44×44px (40px minimum), nothing clipped or covered by sticky bars. | Adjust grid collapse, padding, `dvh` and safe-area insets. |
+| **Health and stress** | No console or page errors, failed requests or broken images; `--stress-probe` passes. | Add `min-w-0`, `overflow-wrap: anywhere`, or truncation with a tooltip. |
+| **Architecture** | No iframes, no pasted `<style>` blocks, no duplicate UI libraries, no new off-token values in `scan_tokens.py`. | Move off-token CSS into tokens before handoff. |
 
-For high-stakes launches or multi-page migrations, pass `.forma-ui/parity-desktop.png`, `.forma-ui/parity-mobile.png`, and `.forma-ui/prod-check/report.json` through the blind review and UX probe workflows in [review-protocols.md](review-protocols.md).
+For important launches or multi-page migrations, send the parity images and `report.json` through the review in [review-protocols.md](review-protocols.md).

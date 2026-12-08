@@ -1,143 +1,116 @@
-# Motion Audit & Runtime Accident Inspection (v2.0)
+# Motion Audit
 
-Static CSS rules cannot catch a `setTimeout` timer race on a 60ms double-click, a dialog that drops focus to `<body>`, a card morph stretching typography with non-uniform scale, or a scroll reveal that flashes to `opacity: 0` when entering the viewport.
-
-[scripts/motion_check.mjs](../scripts/motion_check.mjs) is a standalone headless Chrome **Runtime Motion Accident Inspector** and **Reversible Scroll-Film Capturer** backed by a lightweight static linter.
+Static CSS checks can't see most motion bugs: a timer race on double-click, a dialog that drops focus, a morph that stretches text, a reveal that blinks out. [scripts/motion_check.mjs](../scripts/motion_check.mjs) drives the page in headless Chrome to find them, and also runs a small static linter.
 
 ---
 
-## 1. CLI Modes & Common Commands
+## 1. Modes and commands
 
-### A. Live Runtime Accident Inspector (`--audit`)
+### Runtime audit (`--audit`)
 
-Auto-discovers interactive overlays (dialogs, drawers, popovers, sheets), tabs, accordions, and scroll stages in headless Chrome, runs 60fps in-page rAF telemetry + 60ms rapid-click stress tests + scroll-flash probing + CDP emulated `prefers-reduced-motion: reduce`:
+Finds overlays, tabs, accordions and scroll stages, then measures them frame by frame: open/close ~60ms apart, focus, scroll lock, `Escape`, reveal flashes, and emulated reduced motion.
 
 ```bash
 node scripts/motion_check.mjs ./index.html --audit --out .forma-motion/audit
 ```
 
-### B. 13-Frame Reversible One-Take Scroll Film (`--scroll-film <selector>`)
+### Scroll film (`--scroll-film <selector>`)
 
-Scrolls `<selector>` smoothly across 12 forward stops (`0% -> 100%`, with **Frame #7** at exact `50%`), then reverses back to `50%` on **Frame #13**, stitching `<out>/scroll-film.png` and computing `reversibilityDelta` between Frame #7 and Frame #13:
+Scrolls `<selector>` in 12 steps from 0% to 100% (frame 7 = 50%), then back to 50% for frame 13. Writes `<out>/scroll-film.png` and a `reversibilityDelta` comparing frames 7 and 13. `--size` takes `desktop`, `mobile`, `tablet` or `WxH`.
 
 ```bash
-node scripts/motion_check.mjs ./index.html \
-  --scroll-film "#one-take-stage" \
-  --size desktop \
-  --out .forma-motion/scroll-film
+node scripts/motion_check.mjs ./index.html --scroll-film "#one-take-stage" --size desktop --out .forma-motion/scroll-film
 ```
 
-### C. Targeted Stress Actions & Real-Time Timeline (`--action` + `--timeline`)
+### Scripted actions and timelines (`--action`, `--timeline`)
 
-Combine repeatable `--action` commands (`click:<sel>`, `hover:<sel>`, `spam:<sel>` [5× rapid clicks @ 50ms], `key:<Key>`, `scroll:<y|pct%>`, `wait:<ms>`, `fill:<sel> <val>`) with continuous `--timeline <ms>` capture (or legacy `--steps` + `--frames` + `--interval`):
+Repeat `--action` per step: `click:<sel>`, `hover:<sel>`, `spam:<sel>` (5 clicks, 50ms apart), `key:<Key>`, `scroll:<y|pct%>`, `wait:<ms>`, `fill:<sel> <value>`. `--timeline <ms>` (40–15000) captures frames into `<out>/contact-sheet.png`; `--interval` and `--frames` tune sampling. The older semicolon-separated `--steps "…"` still works.
 
 ```bash
-# Stress-test drawer opening & rapid 5x spam over a 500ms timeline
+# Open a drawer, then hammer the trigger, capturing 500ms
 node scripts/motion_check.mjs ./index.html \
   --action "click:#open-drawer" \
   --action "spam:#open-drawer" \
   --timeline 500 --interval 40 \
   --out .forma-motion/drawer-qa
 
-# Combined full QA pass (audit + scroll-film + static lint in one Chrome session)
-node scripts/motion_check.mjs ./index.html \
-  --audit \
-  --scroll-film "#one-take-stage" \
-  --out .forma-motion/full-qa
+# Audit and scroll film in one Chrome session
+node scripts/motion_check.mjs ./index.html --audit --scroll-film "#one-take-stage" --out .forma-motion/full-qa
 ```
 
-### D. Decoupling Serve Root (`--root`) & Workspace Hygiene
+### Serving from the right root (`--root`)
 
-When inspecting nested prototypes or exploration pages (e.g. `.forma-ui/<task>/explore/dir-a.html`) that reference shared project assets, pass `--root <dir>` to explicitly set the local HTTP static-server root independently of `--out`. When omitted, `motion_check.mjs` automatically resolves the nearest enclosing project root (`package.json` / `plugin.json` / `.git`). If `--root` is not an ancestor of the target HTML file, it warns and falls back safely to the auto-detected root.
+The local server root defaults to the nearest ancestor with `package.json`, `plugin.json`, `.git`, `pnpm-workspace.yaml` or `pyproject.toml`. For nested prototypes that load shared assets, set `--root` explicitly (independent of `--out`). If it isn't an ancestor of the target, the script warns and falls back.
 
 ```bash
 node scripts/motion_check.mjs .forma-ui/landing-refresh/explore/dir-a.html \
-  --root . \
-  --audit \
-  --out .forma-ui/landing-refresh/shots
+  --root . --audit --out .forma-ui/landing-refresh/shots
 ```
 
-### E. Fast Static-Only & Dry-Run Modes (No Browser Required)
+### Without a browser (`--static-only`, `--dry-run`)
 
 ```bash
 node scripts/motion_check.mjs ./src --static-only --out .forma-motion/lint
 node scripts/motion_check.mjs ./index.html --root . --audit --scroll-film "#stage" --dry-run
 ```
 
+`--dry-run` validates arguments and prints the plan without launching Chrome.
+
 ---
 
-## 2. Runtime Accident Rules (`--audit`)
+## 2. Runtime rules (`--audit`)
 
-Every finding inside `runtime.audit.findings` targets an objective production malfunction rather than subjective taste:
+Each finding in `runtime.audit.findings` is a functional bug, not a taste call. Thresholds are the script's.
 
-| Rule ID | Severity | What It Detects in Live Chrome | Engineering Fix |
+| Rule | Severity | What it detects | Fix |
 | :--- | :---: | :--- | :--- |
-| **`overlay-no-exit`** | `error` | Overlay vanishes immediately (`<= 28ms`, 0 exit frames / active animations) on close (`display: none` pop-out). | Keep mounted during exit transition; hide on guarded `transitionend` or CSS `visibility` delay. |
-| **`overlay-scale-zero`** | `error` | Overlay pops in from `scale < 0.5` (e.g. `scale(0)` -> `scale(1)`). | Start surfaces at `scale(0.95–0.98)` with `4–10px` origin travel. |
-| **`overlay-rapid-stuck`** | `error` | Rapid `open -> 60ms -> close` leaves overlay stuck open, OR `close -> 60ms -> reopen` lets a stale `setTimeout` hide the reopened overlay. | Replace bare timers with an interruptible state machine that cancels pending close watchers on reopen. |
-| **`non-uniform-scale`** | `error` | Element containing text/media applies `scaleX !== scaleY` (`|sx/sy - 1| > 0.08`), stretching copy or imagery. | Use uniform micro-scale + `clip-path: inset(t r b l round R)` or `flipAnimate({ scale: false })`. |
-| **`scroll-flash-replay`** | `error` | Below-fold element starts initially visible (`opacity > 0.8`) then drops to `< 0.25` when scrolled into view and replays. | Pre-hide reveal targets synchronously before first paint (see Recipe #6 in [interaction-patterns.md](interaction-patterns.md)). |
-| **`reduced-motion-ignored`** | `error` | Continuous or long (`> 200ms`) spatial transform animations keep running under CDP emulated `prefers-reduced-motion: reduce`. | Stop spatial loops/transforms under `@media (prefers-reduced-motion: reduce)`. |
-| **`overlay-reduced`** | `error` | Overlay still animates spatial translation (`> 6px`) or scaling (`> 0.025`) under emulated `prefers-reduced-motion: reduce`. | Set `transform: none` under reduced motion while preserving gentle `120–180ms` opacity crossfades (never `0.01ms !important`). |
-| **`overlay-timer-desync`** | `warning` | Declared CSS exit transition (`>= 80ms`) is abruptly snapped hidden (`< 65%` elapsed, still `opacity > 0.15`) by a mistimed `setTimeout`. | Listen for `transitionend` with a safety fallback strictly longer than exit duration. |
-| **`overlay-exit-slower`** | `warning` | Overlay exit duration exceeds its entrance duration (`exit > enter + 25ms`). | Shorten exit transitions to `60–70%` of entrance duration using `--ease-exit`. |
-| **`overlay-focus`** | `warning` | Modal/drawer opens without moving focus inside, OR closes and drops focus to `BODY` instead of restoring `lastTrigger`. | Capture `lastTrigger`, move focus inside on open, restore `lastTrigger.focus()` on close. |
-| **`overlay-scroll-lock`** | `warning` | Scrollable background page still scrolls while a modal/drawer is open. | Lock `document.documentElement.style.overflow = 'hidden'` while modal is open and restore on close. |
-| **`overlay-esc`** | `warning` | Pressing `Escape` fails to close an open overlay. | Bind `keydown` for `Escape` on active overlays. |
+| `overlay-no-exit` | error | Overlay disappears instantly on close (no exit frames or running animation) — a `display: none` pop-out. | Keep it mounted through the exit; hide on guarded `transitionend` or a delayed `visibility`. |
+| `overlay-scale-zero` | error | Overlay scales in from below 0.5 (e.g. `scale(0)`). | Start at `scale(0.95–0.98)` with 4–10px of travel from the trigger. |
+| `overlay-rapid-stuck` | error | Open → 60ms → close leaves it open, or close → 60ms → reopen lets a stale timer hide it. | Use a state machine that cancels pending close work on reopen. |
+| `non-uniform-scale` | error | An element with text or media has X and Y scale differing by more than 8%. | Uniform scale + `clip-path: inset(t r b l round R)`, or `flipAnimate({ scale: false })`. |
+| `scroll-flash-replay` | error | A below-fold element starts visible (opacity > 0.8), drops below 0.25 when scrolled into view, then replays. | Hide reveal targets before first paint (bug 6 in [interaction-patterns.md](interaction-patterns.md)). |
+| `reduced-motion-ignored` | error | Infinite or long (> 200ms) transform animations still run under emulated reduced motion. | Stop movement and loops in `@media (prefers-reduced-motion: reduce)`. |
+| `overlay-reduced` | error | Under reduced motion an overlay still moves more than 6px or scales by more than 0.025. | `transform: none` under reduced motion; keep a 120–180ms opacity fade. Don't use the `0.01ms !important` reset. |
+| `overlay-timer-desync` | warning | A declared exit of 80ms or more is cut off before 65% of it has run, while still visibly opaque. | Wait for `transitionend`, with a fallback longer than the exit. |
+| `overlay-exit-slower` | warning | Exit takes more than 25ms longer than the entrance. | Make exits 60–70% of the entrance duration with `--ease-exit`. |
+| `overlay-focus` | warning | Modal opens without moving focus inside, or closes and leaves focus on `BODY`. | Save the trigger, focus inside on open, restore focus on close. |
+| `overlay-scroll-lock` | warning | The page behind an open modal still scrolls. | Set `overflow: hidden` on `<html>` while open; restore on close. |
+| `overlay-esc` | warning | `Escape` doesn't close the overlay. | Handle `Escape` on `keydown` while it's open. |
 
 ---
 
-## 3. Static Linter Rules (`staticFindings`)
+## 3. Static rules (`staticFindings`)
 
-Static linting stays focused on structural hazards and avoids blocking false positives:
+Kept narrow to avoid false positives:
 
-| Rule ID | Severity | Scope & Exemptions |
+| Rule | Severity | Scope |
 | :--- | :---: | :--- |
-| **`missing-reduced-motion`** | `error` | Emitted when transitions/animations exist with no `@media (prefers-reduced-motion: reduce)`, Tailwind `motion-reduce:`, or JS `matchMedia` handling (comment-stripped!). |
-| **`transition-all`** | `warning` | Flags `transition: all` / Tailwind `transition-all`. |
-| **`layout-thrashing-animation`** | `warning` | Flags layout geometry (`width`, `height`, `top`, `left`, `margin`, `padding`, `font-size`) in transitions/`@keyframes`/WAAPI; **exempts `max-height`/`min-height`** accordion transitions. |
-| **`sluggish-duration`** | `warning` | Advisory warning for transitions `>= 500ms`. |
-| **`linear-ui-easing`** | `warning` | Advisory warning for `linear` on non-continuous UI transitions (exempts `visibility 0ms linear`, `infinite` loops, and `animation-timeline`). |
+| `missing-reduced-motion` | error | Transitions or animations exist but there's no `prefers-reduced-motion` media query, Tailwind `motion-reduce:`, or JS `matchMedia` check (comments ignored). |
+| `transition-all` | warning | `transition: all` or Tailwind `transition-all`. |
+| `layout-thrashing-animation` | warning | `width`, `height`, `top`, `left`, `margin`, `padding` or `font-size` in transitions, `@keyframes` or WAAPI. `max-height`/`min-height` accordions are exempt. |
+| `sluggish-duration` | warning | Transitions of 500ms or more. Advisory. |
+| `linear-ui-easing` | warning | `linear` on non-continuous UI transitions. Exempts `visibility 0ms linear`, infinite loops and `animation-timeline`. Advisory. |
 
 ---
 
-## 4. Reading `motion-report.json`, `scroll-film.png` & `contact-sheet.png`
+## 4. Reading the output
 
-### `motion-report.json` Summary Fields
+### `motion-report.json`
+
+`summary` holds `staticErrors`, `staticWarnings`, `runtimeErrors`, `runtimeWarnings`, `auditPassed`, `reducedMotionPresent`, `reversibilityDelta` and `scrollReversible`. Details are in `staticFindings`, `runtime.audit.findings`, and `runtime.scrollFilm.reversibilityDelta`:
 
 ```json
-{
-  "summary": {
-    "target": "./index.html",
-    "mode": "audit+scroll-film",
-    "staticErrors": 0,
-    "staticWarnings": 0,
-    "reducedMotionPresent": true,
-    "runtimeErrors": 0,
-    "runtimeWarnings": 0,
-    "auditPassed": true,
-    "reversibilityDelta": 0.0012,
-    "scrollReversible": true
-  },
-  "staticFindings": [],
-  "runtime": {
-    "audit": { "discoveredTriggers": 7, "discoveredOverlays": [...], "passed": true, "findings": [] },
-    "scrollFilm": {
-      "selector": "#one-take-stage",
-      "framesCaptured": 13,
-      "contactSheet": "/abs/path/scroll-film.png",
-      "reversibilityDelta": { "forwardFrame": 7, "reverseFrame": 13, "diffRatio": 0.0012, "reversible": true }
-    }
-  }
-}
+{ "forwardFrame": 7, "reverseFrame": 13, "diffRatio": 0.0012, "reversible": true }
 ```
 
-### Visual Inspection Checklist
+`reversible` is true when `diffRatio` (share of changed pixels) is at most 0.015 and the mean pixel difference at most 0.01.
 
-1. **`scroll-film.png` (One-Take Reversibility)**:
-   - Compare **Frame #07 (`FWD 50% REF`)** directly against **Frame #13 (`REV 50%`)**. Both frames should look visually indistinguishable (`diffRatio <= 0.015`). High delta exposes one-way latched triggers or non-reversible CSS class toggles.
-   - Scan Frames `#01` through `#12`: verify smooth continuous protagonist progression across `K0 -> K1 -> K2`, clean chapter dead-bands (no double-exposed overlapping headlines), and zero text distortion.
-2. **`contact-sheet.png` (Interactive Timing)**:
-   - **Frame #01–#02 (`0–80ms`)**: Confirm immediate Frame-1 onset (`cubic-bezier(0.22, 1, 0.36, 1)` reaches ~21.5% at 16ms).
-   - **Mid-flight (`80–240ms`)**: Confirm trigger-origin expansion, decoupled scrim/surface, and sharp typography.
-   - **Tail (`240–400ms`)**: Confirm decisive settle (`Δ%` tapering smoothly to `0.00%`) without lingering drift or rubbery bounce.
+### Looking at the images
+
+1. **`scroll-film.png`**
+   - Frame 07 (`FWD 50%`) and frame 13 (`REV 50%`) should look the same. If they don't, look for one-way flags or classes added on enter and never removed.
+   - Frames 01–12 should progress smoothly, with no two headlines visible at once and no distorted text.
+2. **`contact-sheet.png`** (from `--timeline`)
+   - First one or two frames (0–80ms): the element is already visibly moving. A lag here usually means a slow-starting curve or a spring from rest.
+   - Middle (80–240ms): the surface grows from its trigger, the scrim and panel move independently, text stays sharp.
+   - End (240–400ms): it settles cleanly — the per-frame change drops to zero without drift or bounce.

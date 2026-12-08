@@ -52,6 +52,9 @@ OPTIONS:
   --label <text>        Repeatable label corresponding to --stitch entries.
   --stress-probe        In-memory stress test injecting unbroken Latin+CJK copy to check overflow/overlap.
   --strict              Exit with code 2 if critical audit issues are found.
+  --ship                Treat ship-readiness findings (metadata, favicon, image weight/format,
+                        page weight, LCP, font-display) as failures: the target is marked FAIL
+                        and the process exits with code 2. Without it they are warnings only.
   --dry-run             Validate inputs and print execution plan without launching Chrome.
   -h, --help            Show this help message.
 `);
@@ -107,6 +110,7 @@ function parseArgs(argv) {
     labels: [],
     stressProbe: false,
     strict: false,
+    ship: false,
     dryRun: false,
     help: false,
   };
@@ -132,6 +136,8 @@ function parseArgs(argv) {
       opts.stressProbe = true;
     } else if (arg === '--strict') {
       opts.strict = true;
+    } else if (arg === '--ship') {
+      opts.ship = true;
     } else if (arg === '--size') {
       opts.sizesRaw.push(nextVal(i++, arg));
     } else if (arg === '--out') {
@@ -1512,6 +1518,291 @@ function buildDomAuditExpression(viewport) {
     });
   }
 
+  // 4j. Editorial-template detectors (advisory). These catch the second wave of
+  // generated-page habits: eyebrow kickers, 01/02 section markers, the italic
+  // accent word in a headline, monospace label saturation, the photo + left
+  // headline + right card hero, and big numbers with no provenance.
+  function collapsedText(el) {
+    return String((el && (el.innerText || el.textContent)) || '').replace(/\\s+/g, ' ').trim();
+  }
+  function isAllCapsText(t) {
+    const letters = String(t || '').replace(/[^A-Za-z]/g, '');
+    return letters.length >= 2 && letters === letters.toUpperCase();
+  }
+  function letterSpacingEm(cs) {
+    if (!cs.letterSpacing || cs.letterSpacing === 'normal') return 0;
+    const px = parseFloat(cs.letterSpacing) || 0;
+    const fsz = parseFloat(cs.fontSize) || 16;
+    return px / fsz;
+  }
+  function hasOwnText(el) {
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+    }
+    return false;
+  }
+  // Follow single-child wrappers down to the element that actually styles the text.
+  function textStyleHost(el) {
+    let cur = el;
+    for (let i = 0; i < 3; i++) {
+      if (hasOwnText(cur) || cur.children.length !== 1) break;
+      cur = cur.children[0];
+    }
+    return cur;
+  }
+  function deepestMatches(list) {
+    const set = new Set(list);
+    return list.filter((el) => !list.some((other) => other !== el && el.contains(other) && set.has(other)));
+  }
+
+  // 4j-1. kicker-overuse
+  function isKicker(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (/^(H1|H2|H3|IMG|SVG|PICTURE|VIDEO|CANVAS|BUTTON|INPUT|NAV|UL|OL)$/.test(el.tagName)) return false;
+    if (!isVisible(el)) return false;
+    const text = collapsedText(el);
+    if (!text || text.length > 48) return false;
+    const host = textStyleHost(el);
+    const cs = getComputedStyle(host);
+    const fsz = parseFloat(cs.fontSize) || 16;
+    if (fsz > 14) return false;
+    const caps = cs.textTransform === 'uppercase' || isAllCapsText(text);
+    return caps && letterSpacingEm(cs) >= 0.06;
+  }
+  const kickerHeadings = [];
+  let h2Total = 0;
+  let h2WithKicker = 0;
+  for (const h of document.querySelectorAll('h1, h2, h3')) {
+    if (!isVisible(h)) continue;
+    if (h.tagName === 'H2') h2Total++;
+    const cands = [];
+    if (h.previousElementSibling) cands.push(h.previousElementSibling);
+    const parent = h.parentElement;
+    if (parent && parent !== document.body) {
+      const first = parent.firstElementChild;
+      if (first && first !== h && (first.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)) cands.push(first);
+      if (!h.previousElementSibling && parent.previousElementSibling) cands.push(parent.previousElementSibling);
+    }
+    const kicker = cands.find(isKicker);
+    if (kicker) {
+      if (h.tagName === 'H2') h2WithKicker++;
+      kickerHeadings.push({ heading: cssPath(h), kicker: collapsedText(kicker).slice(0, 48) });
+    }
+  }
+  if (kickerHeadings.length >= 3 || (h2Total >= 2 && h2WithKicker / h2Total >= 0.5)) {
+    lintFindings.push({
+      rule: 'kicker-overuse',
+      severity: 'warn',
+      count: kickerHeadings.length,
+      h2Total,
+      h2WithKicker,
+      message: kickerHeadings.length + ' heading(s) carry a small uppercase letter-spaced eyebrow label; used on most sections it reads as a template, not a hierarchy.',
+      samples: kickerHeadings.slice(0, 5).map((k) => k.kicker),
+      headings: kickerHeadings.slice(0, 5).map((k) => k.heading),
+    });
+  }
+
+  // 4j-2. numbered-section-markers
+  const MARKER_RE = /^\\s*(0\\d|\\d{2})\\s*([·•.\\-—/|:])\\s*(\\S?)/;
+  const MARKER_ONLY_RE = /^\\s*0\\d\\s*$/;
+  const markerCands = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|SVG|PATH|OPTION|TIME|CODE|PRE|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) continue;
+    const text = collapsedText(el);
+    if (!text || text.length > 48) continue;
+    let ok = MARKER_ONLY_RE.test(text);
+    if (!ok) {
+      const m = text.match(MARKER_RE);
+      // Skip times (10:30), dates/ratios (24/7, 12/05) and decimals (12.5)
+      ok = Boolean(m) && !/\\d/.test(m[3] || '');
+    }
+    if (ok && isVisible(el)) markerCands.push(el);
+  }
+  const markers = deepestMatches(markerCands);
+  if (markers.length >= 3) {
+    lintFindings.push({
+      rule: 'numbered-section-markers',
+      severity: 'warn',
+      count: markers.length,
+      message: markers.length + ' short \"01 ·\"-style section markers; numbering sections that are not a real sequence is a stock editorial device.',
+      samples: markers.slice(0, 5).map((el) => collapsedText(el).slice(0, 48)),
+    });
+  }
+
+  // 4j-3. italic-accent-headline
+  const italicAccents = [];
+  for (const h of document.querySelectorAll('h1, h2')) {
+    if (!isVisible(h)) continue;
+    const hcs = getComputedStyle(h);
+    if (hcs.fontStyle !== 'normal') continue;
+    for (const d of h.querySelectorAll('*')) {
+      if (!collapsedText(d)) continue;
+      const dcs = getComputedStyle(d);
+      if (dcs.fontStyle === 'normal') continue;
+      const colorDiff = dcs.color !== hcs.color;
+      const familyDiff = dcs.fontFamily !== hcs.fontFamily;
+      if (colorDiff || familyDiff) {
+        italicAccents.push({
+          selector: cssPath(h),
+          heading: collapsedText(h).slice(0, 64),
+          accent: collapsedText(d).slice(0, 32),
+          colorDiffers: colorDiff,
+          familyDiffers: familyDiff,
+        });
+        break;
+      }
+    }
+  }
+  if (italicAccents.length > 0) {
+    lintFindings.push({
+      rule: 'italic-accent-headline',
+      severity: 'warn',
+      count: italicAccents.length,
+      message: 'Headline contains an italic word set in a different colour or family; the single italic accent word is a stock generated-headline formula.',
+      samples: italicAccents.slice(0, 5),
+    });
+  }
+
+  // 4j-4. mono-label-saturation
+  const MONO_RE = /(mono|courier|menlo|consolas|sfmono|ui-monospace|monaco|fira code|source code|iosevka|inconsolata)/i;
+  const monoLabels = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|SVG|PATH|CODE|PRE|KBD|SAMP|TEXTAREA|INPUT)$/.test(el.tagName)) continue;
+    if (el.closest('code, pre, kbd, samp')) continue;
+    if (!hasOwnText(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top >= vh * 2 || r.bottom <= 0) continue;
+    const cs = getComputedStyle(el);
+    const primary = splitFontStack(cs.fontFamily)[0] || '';
+    if (!MONO_RE.test(primary) && primary.toLowerCase() !== 'monospace') continue;
+    const text = collapsedText(el);
+    if (!text || text.length > 80) continue;
+    if (cs.textTransform !== 'uppercase' && !isAllCapsText(text)) continue;
+    if (!isVisible(el)) continue;
+    monoLabels.push({ selector: cssPath(el), text: text.slice(0, 40), fontFamily: primary });
+  }
+  if (monoLabels.length > 12) {
+    lintFindings.push({
+      rule: 'mono-label-saturation',
+      severity: 'warn',
+      count: monoLabels.length,
+      message: monoLabels.length + ' uppercase monospace labels in the first two viewports (> 12); mono caps everywhere is a \"technical\" costume rather than information.',
+      samples: monoLabels.slice(0, 6),
+    });
+  }
+
+  // 4j-5. default-split-hero
+  const vpArea = vw * vh;
+  function visibleAreaInFirstViewport(r) {
+    const w = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+    const h = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    return w * h;
+  }
+  let heroH1 = null;
+  for (const h of document.querySelectorAll('h1')) {
+    if (!isVisible(h)) continue;
+    const r = h.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) {
+      heroH1 = h;
+      break;
+    }
+  }
+  if (heroH1) {
+    const hr = heroH1.getBoundingClientRect();
+    const h1CenterX = hr.left + hr.width / 2;
+    if (h1CenterX < vw * 0.45) {
+      let rightCard = null;
+      let fullBleed = null;
+      const rootBg = [document.documentElement, document.body].find((el) => el && getComputedStyle(el).backgroundImage !== 'none');
+      if (rootBg) fullBleed = { selector: rootBg.tagName.toLowerCase(), kind: 'css-background', coverage: 1 };
+      for (const el of document.querySelectorAll('body *')) {
+        if (/^(SCRIPT|STYLE|NOSCRIPT|PATH|SOURCE)$/.test(el.tagName)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top >= vh || r.bottom <= 0 || r.width < 2 || r.height < 2) continue;
+        const area = visibleAreaInFirstViewport(r);
+        if (area < vpArea * 0.15) continue;
+        if (!isVisible(el)) continue;
+        const cs = getComputedStyle(el);
+        const isMedia = /^(IMG|PICTURE|VIDEO|CANVAS)$/.test(el.tagName);
+        if (!fullBleed && area >= vpArea * 0.7 && (isMedia || cs.backgroundImage !== 'none')) {
+          fullBleed = { selector: cssPath(el), kind: isMedia ? el.tagName.toLowerCase() : 'css-background', coverage: Number((area / vpArea).toFixed(2)) };
+          continue;
+        }
+        if (rightCard || isMedia || el.contains(heroH1)) continue;
+        if (r.width >= vw * 0.9) continue;
+        if (r.left + r.width / 2 <= vw * 0.55) continue;
+        const bg = parseRgba(cs.backgroundColor);
+        const hasBg = Boolean(bg && bg.a > 0.05);
+        const hasBorder = ['Top', 'Right', 'Bottom', 'Left'].some((s) => (parseFloat(cs['border' + s + 'Width']) || 0) >= 1 && cs['border' + s + 'Style'] !== 'none' && (parseRgba(cs['border' + s + 'Color'])?.a || 0) > 0.04);
+        const hasShadow = cs.boxShadow && cs.boxShadow !== 'none';
+        if (hasBg || hasBorder || hasShadow) {
+          rightCard = { selector: cssPath(el), areaRatio: Number((area / vpArea).toFixed(2)), centerXRatio: Number(((r.left + r.width / 2) / vw).toFixed(2)) };
+        }
+      }
+      if (rightCard && fullBleed) {
+        lintFindings.push({
+          rule: 'default-split-hero',
+          severity: 'warn',
+          message: 'First viewport is a full-bleed background with the h1 on the left and a card on the right: the stock photo + left headline + right dashboard card hero.',
+          h1: { selector: cssPath(heroH1), centerXRatio: Number((h1CenterX / vw).toFixed(2)) },
+          card: rightCard,
+          background: fullBleed,
+        });
+      }
+    }
+  }
+
+  // 4j-6. unsourced-stat-row
+  const METRIC_RE = /^[+\\-−±~]?\\d[\\d.,]*\\s?(%|x|×|k|K|M|B|ms|s|°C|°F|kW|W\\/m²|h)?$/;
+  const PROVENANCE_RE = /source|according|based on|\\*|†/i;
+  const metricCands = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|SVG|PATH|OPTION|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) continue;
+    const text = collapsedText(el);
+    if (!text || text.length > 16 || !METRIC_RE.test(text)) continue;
+    const host = textStyleHost(el);
+    if ((parseFloat(getComputedStyle(host).fontSize) || 16) < 22) continue;
+    if (!isVisible(el)) continue;
+    metricCands.push(el);
+  }
+  const metrics = deepestMatches(metricCands);
+  const metricGroups = [];
+  const usedMetrics = new Set();
+  for (const el of metrics) {
+    if (usedMetrics.has(el)) continue;
+    const top = el.getBoundingClientRect().top;
+    const group = metrics.filter((o) => !usedMetrics.has(o) && (o.parentElement === el.parentElement || Math.abs(o.getBoundingClientRect().top - top) <= 8));
+    if (group.length >= 3) {
+      group.forEach((o) => usedMetrics.add(o));
+      metricGroups.push(group);
+    }
+  }
+  function commonAncestor(list) {
+    let anc = list[0].parentElement;
+    while (anc && !list.every((el) => anc.contains(el))) anc = anc.parentElement;
+    return anc || document.body;
+  }
+  function hasProvenance(scope) {
+    if (!scope) return false;
+    if (scope.querySelector('a[href], sup, cite')) return true;
+    return PROVENANCE_RE.test(collapsedText(scope));
+  }
+  const unsourcedRows = [];
+  for (const group of metricGroups) {
+    const anc = commonAncestor(group);
+    if (hasProvenance(anc) || hasProvenance(anc.nextElementSibling)) continue;
+    unsourcedRows.push({ container: cssPath(anc), count: group.length, values: group.slice(0, 6).map((el) => collapsedText(el)) });
+  }
+  if (unsourcedRows.length > 0) {
+    lintFindings.push({
+      rule: 'unsourced-stat-row',
+      severity: 'warn',
+      count: unsourcedRows.length,
+      message: 'Row of 3+ large bare metrics with no link, citation, footnote or source line nearby: numbers without provenance.',
+      samples: unsourcedRows.slice(0, 4),
+    });
+  }
+
   return {
     viewport: { width: vw, height: vh, scrollWidth: scrollW, scrollHeight: Math.max(docEl.scrollHeight, document.body ? document.body.scrollHeight : 0) },
     brokenImages,
@@ -1556,6 +1847,276 @@ function buildDomAuditExpression(viewport) {
     },
   };
 })()`;
+}
+
+/**
+ * In-page ship-readiness probe: document metadata, image attributes, LCP,
+ * resource timing and @font-face font-display coverage.
+ */
+const SHIP_PROBE_EXPRESSION = `(async () => {
+  const meta = (sel) => {
+    const el = document.querySelector(sel);
+    return el ? (el.getAttribute('content') || '').trim() : null;
+  };
+  const titleEl = document.querySelector('title');
+  const title = titleEl ? (titleEl.textContent || '').replace(/\\s+/g, ' ').trim() : null;
+
+  const iconLinks = Array.from(document.querySelectorAll('link[rel]')).filter((l) => {
+    const rel = (l.getAttribute('rel') || '').toLowerCase().split(/\\s+/);
+    return rel.includes('icon') || rel.includes('apple-touch-icon');
+  });
+
+  const imgs = Array.from(document.querySelectorAll('img'));
+  const missingAlt = [];
+  const missingDims = [];
+  for (const img of imgs) {
+    const src = (img.currentSrc || img.getAttribute('src') || '').slice(0, 120);
+    if (!img.hasAttribute('alt')) missingAlt.push(src || '(no src)');
+    const hasAttrs = img.hasAttribute('width') && img.hasAttribute('height');
+    const ar = getComputedStyle(img).aspectRatio || 'auto';
+    if (!hasAttrs && ar === 'auto') missingDims.push(src || '(no src)');
+  }
+
+  let lcpMs = null;
+  let lcpElement = null;
+  try {
+    lcpMs = await new Promise((resolve) => {
+      let last = null;
+      const po = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        if (entries.length) last = entries[entries.length - 1];
+      });
+      po.observe({ type: 'largest-contentful-paint', buffered: true });
+      setTimeout(() => {
+        try { po.disconnect(); } catch {}
+        if (last) {
+          lcpElement = last.element ? (last.element.tagName || '').toLowerCase() : null;
+          resolve(Math.round(last.renderTime || last.startTime || 0));
+        } else {
+          resolve(null);
+        }
+      }, 250);
+    });
+  } catch {
+    lcpMs = null;
+  }
+
+  const resources = performance.getEntriesByType('resource').map((e) => ({
+    url: e.name,
+    initiatorType: e.initiatorType,
+    transferSize: e.transferSize || 0,
+    encodedBodySize: e.encodedBodySize || 0,
+  }));
+  const nav = performance.getEntriesByType('navigation')[0];
+  const documentEntry = nav ? { url: nav.name, transferSize: nav.transferSize || 0, encodedBodySize: nav.encodedBodySize || 0 } : null;
+
+  const fontFacesMissingDisplay = [];
+  let fontFaceRules = 0;
+  let uncheckedSheets = 0;
+  const walkRules = (rules) => {
+    for (const rule of rules) {
+      if (typeof CSSFontFaceRule !== 'undefined' && rule instanceof CSSFontFaceRule) {
+        fontFaceRules++;
+        const display = rule.style.getPropertyValue('font-display');
+        if (!display) {
+          fontFacesMissingDisplay.push((rule.style.getPropertyValue('font-family') || '').replace(/["']/g, '').trim() || '(unnamed)');
+        }
+      } else if (rule.cssRules) {
+        walkRules(rule.cssRules);
+      }
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules = null;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      uncheckedSheets++;
+      continue;
+    }
+    if (rules) walkRules(rules);
+  }
+
+  return {
+    title,
+    description: meta('meta[name="description" i]'),
+    og: {
+      title: meta('meta[property="og:title"]'),
+      description: meta('meta[property="og:description"]'),
+      image: meta('meta[property="og:image"]'),
+    },
+    twitterCard: meta('meta[name="twitter:card"]') || meta('meta[property="twitter:card"]'),
+    iconCount: iconLinks.length,
+    lang: (document.documentElement.getAttribute('lang') || '').trim(),
+    h1Count: document.querySelectorAll('h1').length,
+    imgCount: imgs.length,
+    missingAlt,
+    missingDims,
+    lcpMs,
+    lcpElement,
+    resources,
+    documentEntry,
+    fontFaceRules,
+    fontFacesMissingDisplay,
+    uncheckedSheets,
+  };
+})()`;
+
+const SHIP_LIMITS = {
+  titleMin: 10,
+  titleMax: 70,
+  descriptionMin: 50,
+  heavyImageBytes: 400 * 1024,
+  legacyImageBytes: 150 * 1024,
+  pageWeightBytes: 2.5 * 1024 * 1024,
+  lcpMs: 2500,
+};
+
+function guessImageFormat(url, mimeType) {
+  const mt = String(mimeType || '').toLowerCase();
+  if (mt.startsWith('image/')) return mt.slice(6).replace('svg+xml', 'svg').replace('jpeg', 'jpg');
+  try {
+    const ext = path.extname(new URL(url).pathname).toLowerCase().replace('.', '');
+    return ext === 'jpeg' ? 'jpg' : ext || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+function isImageResource(r) {
+  if (r.type === 'Image') return true;
+  if (String(r.mimeType || '').toLowerCase().startsWith('image/')) return true;
+  if (r.initiatorType === 'img' || r.initiatorType === 'image') return true;
+  return /\.(png|jpe?g|gif|webp|avif|svg|bmp|tiff?)(\?|#|$)/i.test(r.url || '');
+}
+
+function diskSizeForUrl(url, localServe) {
+  try {
+    const u = new URL(url);
+    let filePath = null;
+    if (u.protocol === 'file:') {
+      filePath = decodeURIComponent(u.pathname);
+    } else if (localServe && u.origin === localServe.origin) {
+      filePath = path.join(localServe.root, decodeURIComponent(u.pathname));
+    }
+    if (filePath && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      return fs.statSync(filePath).size;
+    }
+  } catch {
+    // ignore
+  }
+  return 0;
+}
+
+/**
+ * Merge CDP network sizes, Performance resource timing and on-disk sizes into
+ * one resource list, then evaluate every ship check.
+ */
+function computeShipReport(probe, netResources, localServe, documentUrl) {
+  const byUrl = new Map();
+  const add = (url, info) => {
+    if (!url || url.startsWith('data:') || url.startsWith('blob:')) return;
+    const prev = byUrl.get(url) || { url, bytes: 0 };
+    byUrl.set(url, { ...prev, ...info, bytes: Math.max(prev.bytes || 0, info.bytes || 0) });
+  };
+  for (const r of netResources.values()) {
+    add(r.url, { bytes: r.bytes || 0, type: r.type, mimeType: r.mimeType, source: 'cdp' });
+  }
+  if (probe) {
+    if (probe.documentEntry) {
+      add(probe.documentEntry.url, { bytes: probe.documentEntry.transferSize || probe.documentEntry.encodedBodySize, type: 'Document' });
+    }
+    for (const r of probe.resources || []) {
+      const existing = byUrl.get(r.url);
+      add(r.url, { bytes: r.transferSize || r.encodedBodySize, initiatorType: r.initiatorType, ...(existing ? {} : { source: 'resource-timing' }) });
+    }
+  }
+  if (documentUrl && !byUrl.has(documentUrl)) add(documentUrl, { bytes: 0, type: 'Document' });
+  for (const r of byUrl.values()) {
+    if (!r.bytes) {
+      const disk = diskSizeForUrl(r.url, localServe);
+      if (disk > 0) {
+        r.bytes = disk;
+        r.source = 'disk';
+      }
+    }
+  }
+
+  const resources = Array.from(byUrl.values());
+  const pageBytes = resources.reduce((acc, r) => acc + (r.bytes || 0), 0);
+  const images = resources.filter(isImageResource).map((r) => ({
+    url: r.url,
+    bytes: r.bytes || 0,
+    format: guessImageFormat(r.url, r.mimeType),
+  }));
+  const heavyImages = images.filter((i) => i.bytes > SHIP_LIMITS.heavyImageBytes);
+  const legacyImages = images.filter(
+    (i) => i.bytes > SHIP_LIMITS.legacyImageBytes && !['webp', 'avif', 'svg'].includes(i.format),
+  );
+
+  const p = probe || {};
+  const titleLen = p.title ? p.title.length : 0;
+  const descLen = p.description ? p.description.length : 0;
+  const ogMissing = ['title', 'description', 'image'].filter((k) => !(p.og && p.og[k]));
+  const kb = (b) => Math.round(b / 1024);
+
+  const checks = {
+    'missing-title': { failed: !p.title, value: p.title || null },
+    'title-length': {
+      failed: Boolean(p.title) && (titleLen < SHIP_LIMITS.titleMin || titleLen > SHIP_LIMITS.titleMax),
+      length: titleLen,
+      range: [SHIP_LIMITS.titleMin, SHIP_LIMITS.titleMax],
+    },
+    'missing-description': { failed: descLen < SHIP_LIMITS.descriptionMin, length: descLen, min: SHIP_LIMITS.descriptionMin },
+    'missing-og': { failed: ogMissing.length > 0, missing: ogMissing.map((k) => `og:${k}`) },
+    'missing-twitter-card': { failed: !p.twitterCard, value: p.twitterCard || null },
+    'missing-favicon': { failed: !p.iconCount, iconLinks: p.iconCount || 0 },
+    'missing-lang': { failed: !p.lang, value: p.lang || '' },
+    'h1-count': { failed: p.h1Count !== 1, count: p.h1Count ?? 0 },
+    'img-missing-alt': { failed: (p.missingAlt || []).length > 0, count: (p.missingAlt || []).length, samples: (p.missingAlt || []).slice(0, 5) },
+    'img-missing-dimensions': {
+      failed: (p.missingDims || []).length > 0,
+      count: (p.missingDims || []).length,
+      samples: (p.missingDims || []).slice(0, 5),
+    },
+    'heavy-image': {
+      failed: heavyImages.length > 0,
+      thresholdKB: kb(SHIP_LIMITS.heavyImageBytes),
+      images: heavyImages.slice(0, 5).map((i) => ({ url: i.url, kb: kb(i.bytes), format: i.format })),
+    },
+    'legacy-image-format': {
+      failed: legacyImages.length > 0,
+      thresholdKB: kb(SHIP_LIMITS.legacyImageBytes),
+      images: legacyImages.slice(0, 5).map((i) => ({ url: i.url, kb: kb(i.bytes), format: i.format })),
+    },
+    'page-weight': {
+      failed: pageBytes > SHIP_LIMITS.pageWeightBytes,
+      totalKB: kb(pageBytes),
+      thresholdKB: kb(SHIP_LIMITS.pageWeightBytes),
+      resourceCount: resources.length,
+    },
+    lcp: {
+      failed: typeof p.lcpMs === 'number' && p.lcpMs > SHIP_LIMITS.lcpMs,
+      ms: typeof p.lcpMs === 'number' ? p.lcpMs : null,
+      element: p.lcpElement || null,
+      thresholdMs: SHIP_LIMITS.lcpMs,
+      note: 'Measured on a local, uncached-but-nearby load; real-network LCP will be higher.',
+    },
+    'font-display': {
+      failed: (p.fontFacesMissingDisplay || []).length > 0,
+      fontFaceRules: p.fontFaceRules || 0,
+      missing: Array.from(new Set(p.fontFacesMissingDisplay || [])).slice(0, 8),
+      uncheckedSheets: p.uncheckedSheets || 0,
+    },
+  };
+  const findings = Object.keys(checks).filter((k) => checks[k].failed);
+  return {
+    ok: findings.length === 0,
+    findings,
+    checks,
+    pageWeightKB: kb(pageBytes),
+    lcpMs: checks.lcp.ms,
+  };
 }
 
 const STRESS_PROBE_EXPRESSION = `(() => {
@@ -1701,6 +2262,7 @@ async function captureTargetViewport({
   opts,
   parsedSteps,
   parsedMarks,
+  localServe = null,
 }) {
   const page = await browser.cdp.createPage();
   const consoleErrors = [];
@@ -1708,6 +2270,9 @@ async function captureTargetViewport({
   const failedRequests = [];
   const requestUrls = new Map();
   const warnings = [];
+  // Initial-load resource sizes for the ship report (frozen once ship is computed)
+  const netResources = new Map();
+  let trackNetwork = true;
 
   page.on('Runtime.consoleAPICalled', (p) => {
     if (p.type === 'error') {
@@ -1728,10 +2293,25 @@ async function captureTargetViewport({
   page.on('Network.requestWillBeSent', (p) => {
     if (p.requestId && p.request?.url) {
       requestUrls.set(p.requestId, p.request.url);
+      if (trackNetwork && !netResources.has(p.requestId)) {
+        netResources.set(p.requestId, { url: p.request.url, type: p.type || null, mimeType: null, bytes: 0 });
+      }
     }
   });
 
+  page.on('Network.loadingFinished', (p) => {
+    if (!trackNetwork) return;
+    const r = netResources.get(p.requestId);
+    if (r) r.bytes = Math.max(r.bytes || 0, Number(p.encodedDataLength) || 0);
+  });
+
   page.on('Network.responseReceived', (p) => {
+    if (trackNetwork && netResources.has(p.requestId)) {
+      const r = netResources.get(p.requestId);
+      r.mimeType = p.response?.mimeType || r.mimeType;
+      r.type = p.type || r.type;
+      if (p.response?.url) r.url = p.response.url;
+    }
     if (p.response && p.response.status >= 400) {
       const respUrl = p.response.url || '';
       try {
@@ -1773,6 +2353,16 @@ async function captureTargetViewport({
     if (!opts.thumb) {
       domAudit = await page.evaluate(buildDomAuditExpression(viewport));
     }
+
+    // Ship-readiness report from the initial load (before steps/stress mutate the page)
+    let ship = null;
+    try {
+      const shipProbe = await page.evaluate(SHIP_PROBE_EXPRESSION);
+      ship = computeShipReport(shipProbe, netResources, localServe, targetUrl);
+    } catch (err) {
+      warnings.push(`Ship probe failed: ${err.message}`);
+    }
+    trackNetwork = false;
 
     // Apply optional --mark overlays before primary screenshot, then remove cleanly
     let markResults = null;
@@ -1915,6 +2505,8 @@ async function captureTargetViewport({
       (contrast?.failures?.length || 0);
 
     const lintCount = lint ? lint.findings.length : 0;
+    const shipFindingCount = ship ? ship.findings.length : 0;
+    const shipBlocking = Boolean(opts.ship) && shipFindingCount > 0;
 
     return {
       target: targetLabel,
@@ -1933,11 +2525,14 @@ async function captureTargetViewport({
       geometry,
       contrast,
       lint,
+      ship,
       stressFindings,
       summary: {
-        passed: criticalCount === 0,
+        passed: criticalCount === 0 && !shipBlocking,
         criticalCount,
         lintCount,
+        shipFindingCount,
+        shipBlocking,
       },
     };
   } finally {
@@ -2003,6 +2598,8 @@ async function main() {
           selector: opts.selector,
           thumb: opts.thumb,
           stressProbe: opts.stressProbe,
+          strict: opts.strict,
+          ship: opts.ship,
           autoSheet: targets.length >= 2,
           plannedCaptures: targets.length * opts.viewports.length * stateList.length,
         },
@@ -2031,6 +2628,7 @@ async function main() {
       if (t.type === 'file') {
         const srv = await getServerForTarget(t);
         t.url = srv.urlFor(t.filePath);
+        t.localServe = { origin: srv.origin, root: srv.rootDir };
       }
     }
 
@@ -2058,6 +2656,7 @@ async function main() {
             opts,
             parsedSteps,
             parsedMarks,
+            localServe: target.localServe || null,
           });
           results.push(res);
 
@@ -2086,6 +2685,8 @@ async function main() {
 
     const totalCritical = results.reduce((acc, r) => acc + r.summary.criticalCount, 0);
     const totalLint = results.reduce((acc, r) => acc + r.summary.lintCount, 0);
+    const totalShip = results.reduce((acc, r) => acc + (r.summary.shipFindingCount || 0), 0);
+    const shipBlocking = opts.ship && totalShip > 0;
 
     const report = {
       generatedAt: new Date().toISOString(),
@@ -2098,7 +2699,9 @@ async function main() {
         captures: results.length,
         criticalIssues: totalCritical,
         lintWarnings: totalLint,
-        passed: totalCritical === 0,
+        shipFindings: totalShip,
+        shipMode: opts.ship,
+        passed: totalCritical === 0 && !shipBlocking,
       },
       captures: results,
       results,
@@ -2139,6 +2742,9 @@ async function main() {
         const rules = r.lint.findings.map((f) => f.rule).join(',') || 'none';
         parts.push(`lint=[${rules}]`);
       }
+      if (r.ship) {
+        parts.push(`ship=[${r.ship.ok ? 'ok' : r.ship.findings.join(',')}]`);
+      }
       if (r.stressFindings) {
         parts.push(
           `stress(overflow=${r.stressFindings.overflowPx}px,clipped=${r.stressFindings.clippedText.length},overlap=${r.stressFindings.overlaps.length})`,
@@ -2152,6 +2758,9 @@ async function main() {
     }
 
     if (opts.strict && totalCritical > 0) {
+      process.exitCode = 2;
+    }
+    if (shipBlocking) {
       process.exitCode = 2;
     }
   } finally {

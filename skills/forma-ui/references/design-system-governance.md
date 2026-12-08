@@ -1,149 +1,143 @@
-# Design System Governance & Canonical `DESIGN.md`
+# Design System Governance and `DESIGN.md`
 
-Design drift happens when three files disagree on brand hex codes, two UI libraries coexist in `package.json`, and every new agent session invents fresh card radii and spacing. `DESIGN.md` at the repository root is the single source of truth for visual decisions, tokens, component grammar, and anti-slop bans.
+Drift happens when three files disagree on the brand colour, two UI libraries sit in `package.json`, and every new agent session invents its own card radius. A `DESIGN.md` at the repo root should be the one source of truth for visual decisions, tokens, component rules and banned patterns.
 
-Never guess tokens from memory and never silently overwrite existing design guidance. Inventory first, surface conflicts transparently, then publish the canonical contract.
+Never guess tokens from memory and never silently overwrite existing guidance. Inventory first, show the conflicts, then write the file.
 
 ---
 
-## 1. Discovery & Token Inventory Workflow
-
-Run `scan_tokens.py` across the repository to establish ground truth from code and docs simultaneously:
+## 1. Inventory
 
 ```bash
 python3 <skill>/scripts/scan_tokens.py <project_dir> \
-  --out-json .forma-ui/token-audit.json \
-  --out-md .forma-ui/token-audit.md
+  --out-json .forma-ui/<task>/token-audit.json \
+  --out-md .forma-ui/<task>/token-audit.md
 ```
 
-Inspect every section of `.forma-ui/token-audit.md`:
+Read every section of the Markdown report:
 
-| Audit Section | What It Extracts | Governance Action |
+| Section | Contains | What to do |
 | :--- | :--- | :--- |
-| **Detected Stack** | Frameworks, CSS tooling, component libraries (`package.json`) | Flag competing UI libraries (e.g., MUI + Radix/shadcn, Chakra + Ant Design). Lock one primary library and mark legacy ones `deprecated — do not expand`. |
-| **Token Inventory** | CSS custom properties (`--*`), Tailwind `theme` / `@theme` scales, fonts, radii, spacing | Promote real production tokens directly into `DESIGN.md`; do not invent idealized tokens that code ignores. |
-| **Conflicting Definitions** | Same `--token` defined with different values across stylesheets; competing rules across `DESIGN.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `README.md`, `.cursorrules`, `.agents/rules/*.md` | Populate the Conflict Resolution Matrix (Section 2) and ask the user to arbitrate before overwriting any file. |
-| **Hardcoded Drift Hotspots** | Off-token hex/rgb/rgba literals and inline `style={{...}}` concentrations | Rank top files for Track A cleanup ([brownfield-renovation.md](brownfield-renovation.md)); ban new off-token literals in PRs. |
-| **Recommended `DESIGN.md` Seed** | Auto-extracted starting skeleton | Use as factual input; refine into the full Canonical Blueprint (Section 3). |
+| **Detected stack** | Frameworks, CSS tooling, component libraries | Flag competing UI libraries (MUI + shadcn, Chakra + Ant). Pick one; mark the others `deprecated — do not expand`. |
+| **Token inventory** | CSS custom properties, Tailwind `theme` / `@theme` scales, fonts, radii, spacing | Put the tokens the code actually uses into `DESIGN.md`. Don't invent ideal tokens the code ignores. |
+| **Conflicting definitions** | The same token with different values; competing rules across `DESIGN.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `README.md`, `.cursorrules`, `.agents/rules/*.md` | Fill in the conflict table (§2) and let the user decide before editing any file. |
+| **Hard-coded drift** | Off-token hex/rgb literals, clusters of inline `style={{…}}` | Rank the worst files for a UI refresh ([brownfield-renovation.md](brownfield-renovation.md)); no new off-token literals. |
+| **Suggested `DESIGN.md` seed** | Auto-extracted skeleton | Treat as input; refine into the template below (§3). |
 
 ---
 
-## 2. Conflict Resolution Matrix (Transparent Arbitration)
+## 2. Resolving conflicts
 
-Competing instructions across `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `DESIGN.md`, `README.md`, and live CSS cause agents to oscillate between styles across turns.
+Contradicting instructions across agent rule files, docs and CSS make agents switch styles from turn to turn.
 
-**Hard Rule:** Never silently delete, rewrite, or override conflicting documentation or tokens. Present this matrix to the user first and get explicit sign-off on every unresolved conflict:
+**Rule:** never silently delete, rewrite or override conflicting docs or tokens. Show the user a table like this and get a decision on each open row:
 
 ```markdown
-### Design Governance Conflict Matrix
+### Design conflicts
 
-| Domain | Source A (Location & Value) | Source B (Location & Value) | Code Reality (`scan_tokens.py`) | Recommended Resolution |
+| Area | Source A | Source B | What the code does (`scan_tokens.py`) | Suggested resolution |
 | :--- | :--- | :--- | :--- | :--- |
-| Primary Accent | `DESIGN.md` (`#2563EB`) | `src/styles/tokens.css` (`--accent: #0F766E`) | `#0F766E` used in 42 components; `#2563EB` in 2 | Adopt `#0F766E` in `DESIGN.md`; migrate 2 legacy files |
-| UI Library | `README.md` ("Use MUI v5") | `package.json` (Radix + Tailwind + MUI) | New pages use Tailwind + Radix; MUI only in `/legacy` | Lock Tailwind + Radix for new work; freeze MUI in `/legacy` |
-| Theme Polarity | `CLAUDE.md` ("Dark mode only") | `AGENTS.md` ("Light editorial surface") | App ships light default + optional dark toggle | Define both token sets in `DESIGN.md`; link `CLAUDE.md`/`AGENTS.md` to `DESIGN.md` |
-| Corner Radius | `.cursorrules` ("rounded-2xl cards") | `tailwind.config.ts` (`radius: 6px`) | 88% of surfaces use `6px` | Lock `6px` default (`--radius-md`); remove conflicting line in `.cursorrules` |
+| Accent | `DESIGN.md` (`#2563EB`) | `src/styles/tokens.css` (`--accent: #0F766E`) | `#0F766E` in 42 components; `#2563EB` in 2 | Adopt `#0F766E`; migrate the 2 files |
+| UI library | `README.md` ("Use MUI v5") | `package.json` (Radix + Tailwind + MUI) | New pages use Tailwind + Radix; MUI only in `/legacy` | Tailwind + Radix for new work; freeze MUI in `/legacy` |
+| Theme | `CLAUDE.md` ("Dark mode only") | `AGENTS.md` ("Light surface") | Light default with optional dark toggle | Define both token sets in `DESIGN.md`; point both files to it |
+| Radius | `.cursorrules` ("rounded-2xl cards") | `tailwind.config.ts` (`radius: 6px`) | Most surfaces use 6px | Keep 6px (`--radius-md`); remove the `.cursorrules` line |
 ```
 
-### Safe Consolidation Protocol (After User Sign-Off)
-1. **Establish one canonical file:** Write the resolved system to `DESIGN.md` at the repo root.
-2. **Replace duplicates with pointers, never shadow copies:** In `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.cursorrules`, replace duplicated color/font/spacing rules with a single pointer:
-   `Visual tokens, component rules, and anti-slop bans live exclusively in DESIGN.md. Do not override them inline.`
-3. **Quarantine legacy exceptions explicitly:** If `/legacy` still runs an older library or palette, document the exact path boundary in `DESIGN.md` with a `freeze — no new features` notice instead of pretending it does not exist.
+### After the user signs off
+1. **One file.** Write the resolved system to `DESIGN.md` at the repo root.
+2. **Pointers, not copies.** In `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or `.cursorrules`, replace duplicated colour/font/spacing rules with one line:
+   `Visual tokens, component rules and banned patterns live in DESIGN.md. Do not override them inline.`
+3. **Name legacy exceptions.** If `/legacy` still uses an older library or palette, document the path boundary in `DESIGN.md` with `frozen — no new features` rather than pretending it isn't there.
 
 ---
 
-## 3. Canonical `DESIGN.md` Blueprint
+## 3. `DESIGN.md` template
 
-A useful `DESIGN.md` fits on 2–4 crisp pages (~150–300 lines), reads like a specification rather than a mood board, and gives both humans and agents unambiguous token names, thresholds, and prohibitions.
-
-Include all **8 mandatory sections**:
+A useful `DESIGN.md` is 2–4 pages (roughly 150–300 lines) and reads like a specification, not a mood board: clear token names, thresholds and prohibitions. Include these eight sections:
 
 ```markdown
-# DESIGN.md — <Product Name>
+# DESIGN.md — <Product name>
 
-> Single source of truth for UI craft, tokens, and interaction grammar.
-> Last verified: YYYY-MM-DD against `<commit-or-token-file>`.
+> Source of truth for tokens, components and interaction rules.
+> Last verified: YYYY-MM-DD against `<commit or token file>`.
 
-## 1. Brand North Star
-- **Physical / Material Reference:** <Concrete visual system, e.g., "Anodized precision instrument panel on warm alabaster paper" — zero generic adjectives like "modern, clean, sleek">
-- **Product Archetype:** <Object-led Workspace | Editorial Launch | Commerce Atelier | Developer Console>
-- **Visual Hierarchy Rule:** <e.g., "Content and live data first; chrome recedes to 1px neutral hairlines; one primary accent reserved strictly for primary CTA and active selection">
-- **Language & Script Support:** <e.g., "English + Simplified Chinese; tabular numerals on all metrics and table columns">
+## 1. Character
+- **In one sentence:** <what the product should feel like, in concrete terms — e.g. "a dense, calm ledger: data first, chrome in thin neutral rules". Avoid "modern, clean, sleek".>
+- **Surface type:** <Tool / workspace | Persuasion page | mixed — say which routes are which>
+- **Hierarchy rule:** <e.g. "content and live data first; one accent, used only for the primary action and active selection">
+- **Languages and scripts:** <e.g. "English + Simplified Chinese; tabular numerals in all tables and metrics">
 
-## 2. Token Tables (Source: `<path/to/tokens.css>`)
-### Color Roles
-| Role | Token | Light | Dark | Allowed Usage |
+## 2. Tokens (source: `<path/to/tokens.css>`)
+### Colour roles
+| Role | Token | Light | Dark | Use |
 | :--- | :--- | :--- | :--- | :--- |
-| Canvas Ground | `--bg-canvas` | `#FAF9F6` | `#111214` | Page background only |
-| Elevated Surface | `--bg-surface` | `#FFFFFF` | `#181A1E` | Cards, panels, drawers |
-| Subtle Surface | `--bg-subtle` | `#F3F2EE` | `#202328` | Table headers, secondary wells |
-| Primary Ink | `--ink-primary` | `#17181A` | `#F4F5F7` | Headings, body copy (>= 7:1) |
-| Secondary Ink | `--ink-muted` | `#575B63` | `#9CA3AF` | Metadata, helper text (>= 4.5:1) |
-| Hairline Border | `--border-subtle` | `#E4E2DC` | `#2A2E35` | 1px structural dividers |
-| Primary Accent | `--accent` | `#0F766E` | `#2DD4BF` | Primary CTA, focus ring, active nav |
-| Danger | `--danger` | `#B91C1C` | `#F87171` | Destructive actions & errors only |
+| Canvas | `--bg-canvas` | `#FAF9F6` | `#111214` | Page background only |
+| Surface | `--bg-surface` | `#FFFFFF` | `#181A1E` | Cards, panels, drawers |
+| Subtle surface | `--bg-subtle` | `#F3F2EE` | `#202328` | Table headers, secondary wells |
+| Ink | `--ink-primary` | `#17181A` | `#F4F5F7` | Headings, body (≥ 7:1) |
+| Muted ink | `--ink-muted` | `#575B63` | `#9CA3AF` | Metadata, helper text (≥ 4.5:1) |
+| Border | `--border-subtle` | `#E4E2DC` | `#2A2E35` | 1px dividers |
+| Accent | `--accent` | `#0F766E` | `#2DD4BF` | Primary action, focus ring, active nav |
+| Danger | `--danger` | `#B91C1C` | `#F87171` | Destructive actions and errors only |
 
-### Spacing, Radii & Layout
-| Token | Value | Usage |
+### Spacing, radii, layout
+| Token | Value | Use |
 | :--- | :--- | :--- |
-| `--space-1..8` | `4, 8, 12, 16, 24, 32, 48, 64px` | 4px base grid; no arbitrary pixel drift |
-| `--radius-sm / md / lg` | `4px / 6px / 10px` | Inputs & chips / Cards & buttons / Modals |
-| `--container-max` | `1280px` | Standard workspace content cap |
+| `--space-1..8` | 4, 8, 12, 16, 24, 32, 48, 64px | 4px grid; no arbitrary values |
+| `--radius-sm / md / lg` | 4 / 6 / 10px | Inputs and chips / cards and buttons / modals |
+| `--container-max` | 1280px | Content width cap |
 
-## 3. Typography Scale
-- **Display / UI Sans:** `<Latin stack>, <CJK stack>, system-ui, sans-serif`
-- **Monospace / Data:** `<Mono stack>, ui-monospace, monospace`
-- **Weight Ceiling:** Use at most 2–3 weights (`400`, `500`, `600`). Never bold >45% of body/list copy.
-| Role | Size / Line-Height | Weight | Tracking | Notes |
+## 3. Type
+- **UI / display:** `<Latin stack>, <CJK stack>, system-ui, sans-serif`
+- **Mono / data:** `<mono stack>, ui-monospace, monospace`
+- **Weights:** 2–3 at most (400, 500, 600). Don't bold most of the body or list text.
+
+| Role | Size / line-height | Weight | Tracking | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Page Title | `24px / 1.25` | `600` | `-0.02em` | 1 per view |
-| Section Heading | `16px / 1.35` | `600` | `-0.01em` | Sentence case |
-| Body | `14px / 1.55` | `400` | `0` | Max line width `65ch–75ch` |
-| Table / UI Control | `13px / 1.4` | `500` | `0` | `font-variant-numeric: tabular-nums` |
-| Micro Label / Meta | `12px / 1.35` | `500` | `+0.01em` | Hard floor: never `< 12px` |
+| Page title | 24px / 1.25 | 600 | -0.02em | One per view |
+| Section heading | 16px / 1.35 | 600 | -0.01em | Sentence case |
+| Body | 14px / 1.55 | 400 | 0 | 65–75ch line length |
+| Table / control | 13px / 1.4 | 500 | 0 | `tabular-nums` |
+| Label / meta | 12px / 1.35 | 500 | +0.01em | Never below 12px |
 
-## 4. Surface Elevation Ladder
-Define explicit z-layer and surface contrast rules (never stack drop shadows on every box):
-- **Level 0 (Canvas):** `--bg-canvas`, no shadow.
-- **Level 1 (Panel / Card):** `--bg-surface` + `1px solid var(--border-subtle)`, zero shadow in light mode unless interactive.
-- **Level 2 (Sticky Chrome / Header):** `--bg-surface` + bottom hairline + `z-index: 20`.
-- **Level 3 (Popover / Dropdown / Tooltip):** `--bg-surface` + crisp border + subtle shadow + `z-index: 40`.
-- **Level 4 (Modal / Drawer / Sheet):** Backdrop scrim + `--bg-surface` + `z-index: 50`.
-- **Level 5 (Toast / Alert):** `z-index: 60`.
+## 4. Elevation
+Not every box gets a shadow.
+- **0 Canvas:** `--bg-canvas`, no shadow.
+- **1 Panel / card:** `--bg-surface` + 1px `--border-subtle`; no shadow in light mode unless interactive.
+- **2 Sticky header:** `--bg-surface` + bottom border, `z-index: 20`.
+- **3 Popover / menu / tooltip:** surface + border + light shadow, `z-index: 40`.
+- **4 Modal / drawer / sheet:** scrim + surface, `z-index: 50`.
+- **5 Toast / alert:** `z-index: 60`.
 
-## 5. Component Primitives & Ownership
-- **Authoritative UI Library:** `<e.g., Radix Primitives + Tailwind v4 under src/components/ui/>`
-- **Frozen Legacy Paths:** `<e.g., src/legacy-admin/ — do not add new MUI imports>`
-- **Primary Primitives:** `Button` (primary/secondary/ghost/danger, min height 36px desktop / 44px mobile), `Input`, `Select`, `DataTable`, `Dialog`, `Drawer`, `Toast`, `Badge`.
-- **Rule:** Never re-implement buttons, dialogs, or dropdowns with raw `<div>` elements.
+## 5. Components
+- **Library:** `<e.g. Radix + Tailwind v4 in src/components/ui/>`
+- **Frozen paths:** `<e.g. src/legacy-admin/ — no new MUI imports>`
+- **Core components:** `Button` (primary / secondary / ghost / danger; min height 36px desktop, 44px mobile), `Input`, `Select`, `DataTable`, `Dialog`, `Drawer`, `Toast`, `Badge`.
+- Never rebuild buttons, dialogs or dropdowns from raw `<div>`s.
 
-## 6. State & Interaction Grammar
-- Every interactive surface implements the 8-state contract (Default, Interactive hover/active/focus-visible, Loading skeleton/inline spinner, Empty with action, Error with cause + retry, Partial/Degraded, Disabled with reason, Destructive with proportional friction).
-- Focus ring: `2px solid var(--accent)` with `2px` offset via `:focus-visible` only.
-- Reduced motion: honor `prefers-reduced-motion: reduce` (cross-fade, zero spatial travel).
+## 6. States and interaction
+- Every interactive surface covers the eight states: default, hover/active/focus-visible, loading, empty with an action, error with cause and retry, partial, disabled with a reason, destructive with proportional friction.
+- Focus ring: `2px solid var(--accent)`, 2px offset, `:focus-visible` only.
+- Respect `prefers-reduced-motion: reduce` (cross-fade, no movement).
 
-## 7. Forbidden Patterns (Anti-Slop Rules)
-- No indigo/violet gradient-clip headlines (`background-clip: text`).
-- No nested cards-in-cards (depth >= 2 bordered containers).
-- No eyebrow pill badges above every heading or >= 4 identical colored status pills per view.
-- No decorative 4px colored left-border callout strips or pastel circular icon tiles.
-- No marketing hero banners inside logged-in workspace views.
-- No arbitrary hardcoded hex/rgb values outside `<path/to/tokens.css>`.
+## 7. Banned patterns
+- Gradient-clipped headline text (`background-clip: text`).
+- Cards inside bordered cards.
+- Pill labels above every heading; four or more identical coloured status pills in one view.
+- Coloured left-border callouts; pastel circular icon tiles.
+- Marketing hero banners inside logged-in views.
+- Hard-coded hex/rgb values outside `<path/to/tokens.css>`.
 
-## 8. Verification Gate
-Before merging UI changes:
-1. `python3 <skill>/scripts/scan_tokens.py .` reports zero new competing UI libraries and zero unapproved hardcoded color drift in touched files.
-2. `node <skill>/scripts/inspect_page.mjs <url> --size desktop,mobile --stress-probe` passes with zero errors, zero horizontal overflow, zero WCAG contrast failures, and zero anti-slop lint blockers.
+## 8. Before merging UI changes
+1. `python3 <skill>/scripts/scan_tokens.py .` shows no new competing UI library and no new off-token colours in touched files.
+2. `node <skill>/scripts/inspect_page.mjs <url> --size desktop,mobile --stress-probe` shows no errors, no horizontal overflow, no contrast failures and no lint blockers.
 ```
 
 ---
 
-## 4. Multi-Page Governance & Drift Prevention Rules
+## 4. Keeping it from drifting
 
-Once `DESIGN.md` is live, prevent entropy across multi-page builds, parallel contributors, and future iterations:
-
-1. **Single-Owner Token Lock:** During multi-page rollouts or parallel subagent execution, only **one** designated pass edits `DESIGN.md` and root token files (`tokens.css`, `tailwind.config.*`). Page-level workers are strictly read-only on tokens (see [multipage-and-component-polish.md](multipage-and-component-polish.md)).
-2. **Promote-or-Prune Rule:** If a page needs a new surface shade, badge variant, or spacing step, either (a) map it back to an existing token, or (b) add it cleanly to the token file and `DESIGN.md` with documented usage. Never leave a one-off magic hex inside a page component.
-3. **Delta Drift Budget:** On brownfield codebases with pre-existing drift, measure drift per touched file rather than demanding a global rewrite: every PR must reduce or hold constant the hardcoded color and inline-style count in modified files (`scan_tokens.py`).
-4. **Quarterly / Milestone Reconciliation:** Whenever a major feature or Track A refresh ships, re-run `scan_tokens.py`, reconcile any new component primitives into Section 5 of `DESIGN.md`, and update the `Last verified` header so the document never decays into stale shelfware.
+1. **One owner for tokens.** In multi-page work or parallel agents, only one pass edits `DESIGN.md` and root token files (`tokens.css`, `tailwind.config.*`). Page-level work treats tokens as read-only ([multipage-and-component-polish.md](multipage-and-component-polish.md)).
+2. **Map it or add it.** If a page needs a new shade, badge variant or spacing step, map it to an existing token or add it to the token file and `DESIGN.md` with its use. No one-off hex values in components.
+3. **Don't make it worse.** In an existing codebase with drift, measure per touched file instead of demanding a global rewrite: each change keeps or lowers the hard-coded colour and inline-style count in the files it modifies (`scan_tokens.py`).
+4. **Reconcile at milestones.** After a major feature or UI refresh ships, re-run `scan_tokens.py`, add new components to §5 and update `Last verified`, so the file doesn't go stale.

@@ -1,47 +1,47 @@
-# Workspace & Git Hygiene (`workdir.md`)
+# Scratch Files and Git Hygiene
 
-Intermediate explorations, ideation plates, comparison benches, and browser capture reports must never pollute tracked source directories or leave unsolicited diffs in repository config. Follow this protocol whenever Forma UI generates scratch artifacts.
+Drafts, generated images, comparison pages and screenshots must not end up in tracked source folders or leave unrequested diffs in repo config. Follow these rules whenever Forma UI produces intermediate files.
 
 ---
 
-## 1. Six Non-Negotiable Hygiene Rules
+## 1. Rules
 
-1. **Respect Existing Repo Workdirs First.** If the repository already has a designated scratch folder (e.g., `_work/`, `shots/`, `artifacts/`, or a user-specified path), write intermediate outputs there instead of creating a competing directory.
-2. **Zero Preemptive `.forma-ui/` Creation.** Do **not** create `.forma-ui/` for trivial targeted edits, read-only audits that produce no files, or single-file direct builds that need no intermediate plates, drafts, or captures.
-3. **Isolate Multi-Step Scratch Under `.forma-ui/<task-slug>/`.** Whenever intermediate assets, explorations, or verification captures are needed, scope them cleanly by task slug:
+1. **Use the repo's scratch folder if it has one.** If the project already uses `_work/`, `shots/`, `artifacts/` or a path the user named, write there.
+2. **Don't create `.forma-ui/` unless you need it.** Small edits, read-only audits that write nothing, and single-file builds with no drafts or captures don't need it.
+3. **Otherwise, scope scratch by task under `.forma-ui/<task-slug>/`:**
    ```text
    .forma-ui/
-     .gitignore                 # self-ignoring: "*\n!.gitignore"
+     .gitignore          # "*" and "!.gitignore"
      <task-slug>/
-       explore/                 # 3-direction drafts, meta.json, compare.html
-       plates/                  # ideation key frames, prep_occlusion.mjs outputs
-       shots/                   # inspect_page.mjs PNGs, sheet.png, report.json
-       motion/                  # motion_check.mjs scroll-film.png, motion-report.json
+       explore/          # direction drafts, meta.json, compare.html
+       plates/           # generated images, prep_occlusion.mjs output
+       shots/            # inspect_page.mjs PNGs, sheet.png, report.json
+       motion/           # motion_check.mjs scroll-film.png, motion-report.json
    ```
-4. **Self-Ignoring `.forma-ui/.gitignore` — NEVER Edit Root `.gitignore`.** Immediately upon creating `.forma-ui/`, write `.forma-ui/.gitignore` with exactly two lines:
+4. **Make `.forma-ui/` ignore itself; don't touch the root `.gitignore`.** As soon as you create the folder, write `.forma-ui/.gitignore` containing:
    ```gitignore
    *
    !.gitignore
    ```
-   Never modify the user's repository root `.gitignore` unless the user explicitly asks you to. Keeping ignore rules self-contained inside `.forma-ui/` guarantees zero unsolicited diffs in tracked project configuration.
-5. **Hard Ban on Production References to `.forma-ui/`.** Production HTML, CSS, JS, TS, JSX, Vue, or Svelte files MUST NEVER load images, fonts, stylesheets, vendor scripts, or JSON from `.forma-ui/`. Before shipping, promote any approved asset (photographic plates, bundled fonts, vendored libraries) into the project's canonical asset directory (`public/`, `assets/`, `src/assets/`, or `static/`) and verify zero `.forma-ui/` strings remain in shipped code.
-6. **Decouple Serve Root (`--root`) from Scratch Output (`--out`).** Always serve from the project root while writing captures into `.forma-ui/<task-slug>/` so nested drafts or app pages resolve shared assets identically to production without dropping screenshots into source directories.
+   Only edit the repository's root `.gitignore` if the user asks.
+5. **Production code never references `.forma-ui/`.** No image, font, stylesheet, script or JSON in shipped HTML/CSS/JS/TS/JSX/Vue/Svelte may load from it. Before shipping, move approved assets into the project's real asset folder (`public/`, `assets/`, `src/assets/`, `static/`) and confirm no `.forma-ui/` strings remain.
+6. **Serve from the project root, write captures to scratch.** Pass `--root` and `--out` separately so nested drafts resolve shared assets the same way production does, and screenshots don't land in source folders.
 
 ---
 
-## 2. Canonical `--root` + `--out` Verification Commands
+## 2. Verification commands with `--root` and `--out`
 
-Use `--root <project_root>` on both `inspect_page.mjs` and `motion_check.mjs` whenever inspecting nested drafts (`.forma-ui/<task>/explore/dir-a.html`) or sub-route builds (`pages/checkout/index.html`) that reference shared project assets ([tools.md](tools.md)):
+Use `--root <project_root>` with `inspect_page.mjs` and `motion_check.mjs` whenever the page is nested (`.forma-ui/<task>/explore/dir-a.html`, `pages/checkout/index.html`) and loads shared assets. Full flag reference: [tools.md](tools.md).
 
 ```bash
-# Visual, geometry, contrast, typography, WebGL & copy-stress audit
+# Screenshots, geometry, contrast, type and copy-stress checks
 node <skill>/scripts/inspect_page.mjs .forma-ui/<task-slug>/explore/dir-01.html \
   --root . \
   --size desktop,mobile \
   --out .forma-ui/<task-slug>/shots \
   --stress-probe
 
-# 12-check runtime motion accident audit + 13-frame reversible scroll-film
+# Runtime motion audit + reversible scroll film
 node <motion-skill>/scripts/motion_check.mjs .forma-ui/<task-slug>/explore/dir-01.html \
   --root . \
   --audit \
@@ -49,18 +49,16 @@ node <motion-skill>/scripts/motion_check.mjs .forma-ui/<task-slug>/explore/dir-0
   --out .forma-ui/<task-slug>/motion
 ```
 
-When `--root` is omitted, both scripts preserve default behavior (nearest project root / target directory). Explicit `--root` prevents broken `/assets/...` or `../fonts/...` 404s when testing nested HTML files.
+Without `--root`, both scripts fall back to the nearest project root or the target's folder. Setting it explicitly avoids 404s on `/assets/...` or `../fonts/...` when testing nested files.
 
 ---
 
-## 3. Pre-Delivery `git diff` Cleanliness Checklist
+## 3. Before you hand off
 
-Run a quick hygiene sweep before closing any task inside a Git repository:
-
-| Check | Command / Verification | Pass Criteria |
+| Check | How | Pass |
 | :--- | :--- | :--- |
-| **No leaked captures in source tree** | `git status --short` | Zero untracked `*.png`, `report.json`, `motion-report.json`, `compare.html`, or `.curate-cache.json` inside `src/`, `public/`, `pages/`, or repo root. |
-| **Root `.gitignore` untouched** | `git diff -- .gitignore` | Empty diff (unless user explicitly requested root `.gitignore` changes). |
-| **No `.forma-ui/` imports in shipped code** | `git diff \| grep -n "\.forma-ui/"` | Zero matches inside production source files. |
-| **Scoped diffs only** | `git diff --stat` | Only files belonging to the active task and approved asset promotions were touched. |
-| **Clean disposal of ad-hoc `/tmp` runs** | Remove temporary scratch directories created under `/tmp/` once verification finishes (keep `.forma-ui/<task-slug>/` only when the user may inspect screenshots or `compare.html`). | Zero leftover temporary artifacts. |
+| No captures in the source tree | `git status --short` | No untracked `*.png`, `report.json`, `motion-report.json`, `compare.html` or `.curate-cache.json` in `src/`, `public/`, `pages/` or the repo root |
+| Root `.gitignore` untouched | `git diff -- .gitignore` | Empty, unless the user asked |
+| No `.forma-ui/` references in shipped code | `git diff \| grep -n "\.forma-ui/"` | No matches in production files |
+| Diff is scoped | `git diff --stat` | Only task files and promoted assets changed |
+| Temporary runs cleaned up | Remove scratch folders you made under `/tmp/` | Keep `.forma-ui/<task-slug>/` only if the user may want the screenshots or `compare.html` |

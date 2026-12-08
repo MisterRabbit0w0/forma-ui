@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://misterrabbit0w0.github.io/forma-ui/sitemap.xml

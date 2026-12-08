@@ -1,217 +1,162 @@
-# Tools & Runtime Reference — Frozen CLI Contracts & Antigravity Acceleration
+# Tools reference
 
-Forma UI ships five zero-dependency verification, scaffolding, and workflow scripts under `skills/forma-ui/scripts/` (plus companion scripts in [forma-art-landing](../../forma-art-landing/SKILL.md) and [forma-motion](../../forma-motion/SKILL.md)). Every command runs with pure **Node.js >= 22** (native `WebSocket`, native `fetch`, zero `npm install`) and **Python >= 3.9** standard library (zero `pip install`).
+Forma UI ships five scripts in `skills/forma-ui/scripts/` plus companion scripts in `forma-motion` and `forma-landing`. No `npm install` or `pip install` is needed.
 
----
+- Node.js 22 or newer: `inspect_page.mjs`, `init_editorial_stack.mjs`, and the shared `chrome_cdp.mjs` helper.
+- Python 3.9 or newer (standard library only): `build_compare.py`, `scan_tokens.py`, `curate_assets.py`.
+- A local Chrome, Chromium, Edge or Brave for anything that renders a page. The binary is discovered automatically; set `CHROME_PATH=/path/to/chrome` to override.
 
-## 1. Runtime Prerequisites & Browser Discovery
+Chrome runs headless with a throwaway profile; local HTML is served over a temporary `http://127.0.0.1` server so relative assets and ES modules load as on a real host. Every script accepts `--help` and `--dry-run` (validate arguments, print a plan, launch nothing).
 
-- **Node.js `>= 22.0`** — Required for `inspect_page.mjs`, `chrome_cdp.mjs`, and `init_editorial_stack.mjs`.
-- **Python `>= 3.9`** — Required for `build_compare.py`, `scan_tokens.py`, and `curate_assets.py`.
-- **Local Chrome / Chromium / Edge / Brave** — Auto-discovered across macOS (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`), Linux, and Windows. Override via environment variable:
-  ```bash
-  CHROME_PATH="/path/to/chrome" node <skill>/scripts/inspect_page.mjs target.html
-  ```
-- **Clean Headless Isolation**: `chrome_cdp.mjs` launches Chrome with `--headless=new`, a unique temporary `--user-data-dir`, `--use-mock-keychain`, and `--password-store=basic` (preventing macOS keychain prompts), serves local `.html` files cleanly over an ephemeral Node `http` server so relative assets and ES modules load without `file://` CORS issues, and cleans up temp folders on exit.
+## inspect_page.mjs: capture and audit
 
----
-
-## 2. `inspect_page.mjs` — Real-Browser Capture, Interaction & Automated Audit
-
-**Script**: [inspect_page.mjs](../scripts/inspect_page.mjs) (backed by [chrome_cdp.mjs](../scripts/chrome_cdp.mjs))
-
-### Frozen CLI Signature
 ```bash
-node <skill>/scripts/inspect_page.mjs <target...> \
-  [--root <dir>] \
-  [--size desktop,mobile|tablet|WxH] \
-  [--out <dir>] \
-  [--full] \
-  [--selector <css>] \
-  [--thumb] \
-  [--param <name> --states <a,b>] \
-  [--steps "<label>: click .a; fill #x val"] \
-  [--frames <n> --interval <ms>] \
-  [--mark "1=.a; 2=.b"] \
-  [--stitch a.png --label Before --stitch b.png --label After] \
-  [--stress-probe] \
-  [--dry-run] \
-  [--help]
+node <skill>/scripts/inspect_page.mjs <target...> [options]
+node <skill>/scripts/inspect_page.mjs --stitch a.png --label Before --stitch b.png --label After --out diff.png
 ```
 
-### Flag Reference
+Targets are `.html` files, a directory of `.html` files, or `http(s)://` URLs. With two or more targets the script also writes a side-by-side `sheet.png`.
 
-| Flag | Default / Syntax | Behavior |
-| :--- | :--- | :--- |
-| `<target...>` | Positional (1+ paths/URLs) | Local `.html` file(s), directory of `.html` files, or `http(s)://` URL(s). Passing `>= 2` targets automatically stitches a side-by-side `sheet.png`! |
-| `--root <dir>` | Nearest project root / target dir | Explicit static HTTP server root directory for local HTML targets. Decouples serve root (e.g., `--root .` so nested `.forma-ui/<task>/explore/dir-a.html` or sub-routes resolve shared repo assets) from `--out` (see [workdir.md](workdir.md)). |
-| `--size <list>` | `desktop,mobile` | Comma-separated viewports: `desktop` (`1440×900`, dpr 2), `mobile` (`390×844`, dpr 2, `isMobile: true`), `tablet` (`768×1024`), or custom `WxH`. |
-| `--out <dir>` | `.forma-ui/shots` | Output directory for PNG screenshots, `report.json`, and stitched sheets (or exact `.png` path in `--stitch` mode). Use task-scoped `.forma-ui/<task-slug>/shots` with self-ignoring `.forma-ui/.gitignore` ([workdir.md](workdir.md)). |
-| `--full` | Off | Full scrollable page screenshot (with safe max-height cap and warning if infinite or broken sticky layout detected). |
-| `--selector <css>` | Off | Scrolls the matching element into view and captures its clipped bounding rect. |
-| `--thumb` | Off | Fast thumbnail capture (`dpr 1`, skips heavy DOM audit). |
-| `--param <name>` + `--states <a,b>` | Off | Appends or overrides query parameter `?name=a`, `?name=b` to capture multi-state prototypes cleanly. |
-| `--steps "<label>: <cmd1>; <cmd2>"` | Repeatable | Executes scripted interactions and captures each labeled state. Supported commands: `click <sel>`, `fill <sel> <val>`, `type <sel> <val>`, `hover <sel>`, `press <key>`, `wait <ms>`, `scroll <y>`, `waitFor <sel>`. |
-| `--frames <n>` + `--interval <ms>` | `--interval 80` | Captures `N` timed frames during/after `--steps` and stitches a labeled timestamped contact-sheet PNG. |
-| `--mark "1=<sel>; 2=<sel>"` | Off | Injects non-destructive numbered callout boxes over selectors for screenshot review, then removes them cleanly. |
-| `--stitch <imgPath>` + `--label <text>` | Repeatable (standalone) | Stitches existing PNG/JPG/WebP images side-by-side with crisp header labels into `<out>/stitched.png` (or `--out path.png`). |
-| `--stress-probe` | Off | Non-destructively injects in-memory stress copy (long unbroken Latin + mixed CJK strings into headings, buttons, and cards) and re-audits overflow, clipping, and overlap without modifying source files. |
-| `--dry-run` / `--help` | Off | Prints resolved execution plan without launching Chrome / prints usage help. |
+| Flag | What it does |
+| :--- | :--- |
+| `--size <list>` | `desktop` (1440×900), `mobile` (390×844), `tablet` (768×1024) or `WxH`, comma-separated. Default `desktop,mobile`. |
+| `--out <dir>` | Output directory. Default `.forma-ui/shots`. In `--stitch` mode it may be a `.png` path. |
+| `--root <dir>` | Static-server root for local files, so nested drafts can load shared repo assets. A non-ancestor root warns and falls back. See [workdir.md](workdir.md). |
+| `--full` | Full-page screenshot, capped at 14000px with a warning. |
+| `--selector <css>` | Scroll to one element and capture only its box. |
+| `--thumb` | Quick capture at dpr 1. Skips the DOM, contrast and lint audit (the ship checks still run). |
+| `--param <name>` `--states <a,b>` | Capture once per query-string value, e.g. `?state=empty`, `?state=error`. |
+| `--steps "<label>: <cmd>; <cmd>"` | Repeatable interaction script: `click <sel>`, `fill <sel> <val>`, `type <sel> <val>`, `hover <sel>`, `press <key>`, `wait <ms>`, `scroll <y or sel>`, `waitFor <sel>`. |
+| `--frames <n>` `--interval <ms>` | Capture n frames (1–60) after the steps or on load, `--interval` apart (default 80ms), and stitch a contact sheet. |
+| `--mark "1=<sel>; 2=<sel>"` | Draw numbered boxes over elements for the screenshot, then remove them. |
+| `--stitch <img>` `--label <text>` | Stitch existing images side by side without loading a page. |
+| `--stress-probe` | Reload with long unbroken Latin and CJK strings swapped into headings, buttons and cards (in memory only) and re-check overflow, clipping and overlap. |
+| `--strict` | Exit with code 2 when any critical issue is found. |
+| `--ship` | Treat ship-readiness findings as failures: the target is marked FAIL and the exit code is 2. |
 
-### Automated Audit Schema (`<out>/report.json`)
+### Output
 
-Every non-`--thumb` run writes `<out>/report.json` and prints a concise stdout summary across seven sections:
+Each capture prints one summary line and adds an entry to `<out>/report.json`:
 
-1. **`issues`**: Runtime `console.error`, uncaught `pageerror`, failed HTTP requests (`>= 400`), broken images (`img.complete && naturalWidth === 0`), empty `<canvas>` detection.
-2. **`geometry`**: Horizontal overflow (`documentElement.scrollWidth > window.innerWidth`), clipped interactive controls outside viewport, sibling/interactive bounding-box overlap & `elementsFromPoint` click-target occlusion, mobile touch targets `< 40px` width or height.
-3. **`contrast`**: Resolved background traversal + WCAG 2.1 contrast ratio audit on visible text (`< 4.5:1` normal, `< 3.0:1` large `>= 24px` or `>= 18.66px bold`), micro-fonts (`< 12px`), tight body `line-height < 1.2`, overlong paragraphs (`> 90` chars/line).
-4. **`typography`** *(v3.0)*: Inspects `document.fonts` (`loadedFonts`, `failedFonts`, `fontFaceCount`) and computed `fontFamily` on visible hero `h1`/`h2`. Emits non-breaking lint rule `display-font-fallback` **only** when a hero heading declares a custom non-system webfont first that failed to load in `document.fonts` (catching silent degradation to system `Georgia`/`Arial` with zero false positives on intentional system stacks).
-5. **`webgl`** *(v3.0)*: Inspects active WebGL/WebGL2 canvases (`canvasCount`, `blankCount`, `errorCount`, `hasBlankOrError`, `version`, `hasProgram`, `contextLost`, `glError`, `shaderLinkFailed`) without mutating 2D canvases.
-6. **`lint`** (First- & Second-Order Anti-AI-Slop rendered heuristic audit):
-   - Nested card-in-card depth (`>= 2` bordered/elevated layers).
-   - Excess fragmented identical bordered/shadowed boxes in first viewport (`>= 4`).
-   - Repeated identical colored status pills (`>= 4` same-hue pills).
-   - Body/list font-weight inflation (`> 45%` rendered at `font-weight >= 600`).
-   - Decorative pastel circular icon badges (`>= 3`).
-   - Indigo/violet gradient-clip heading (`background-clip: text` with purple/indigo stops).
-   - Gratuitous colored 4px left-border callout boxes (`>= 2`).
-   - `display-font-fallback` *(v3.0)*: Hero heading custom display font missing from `document.fonts`.
-   - `crude-svg-hero-illustration` *(v3.0 advisory)*: Visible hero inline `<svg>` `>= 260×220px` with `>= 10` geometric shape primitives (`rect/circle/ellipse/polygon/path`) not marked `data-chart="true"` or `aria-label`/`<title>` matching `chart|graph|curve|diagram|telemetry|map|logo|mark`.
-7. **`stressFindings`**: Overflow, text clipping, and element collision findings from `--stress-probe`.
-
-### Common Recipes
-```bash
-# Standard desktop + mobile audit with copy stress test (clean workdir isolation via --root + --out)
-node <skill>/scripts/inspect_page.mjs index.html \
-  --root . --size desktop,mobile --out .forma-ui/<task-slug>/shots --stress-probe
-
-# Interactive drawer & filter verification + 6-frame motion strip on a nested draft
-node <skill>/scripts/inspect_page.mjs .forma-ui/<task-slug>/explore/app.html \
-  --root . --size desktop,mobile --out .forma-ui/<task-slug>/shots \
-  --steps "open: click [data-open='drawer']; wait 180" \
-  --frames 6 --interval 50
-
-# Before/After brownfield visual diff stitch
-node <skill>/scripts/inspect_page.mjs \
-  --stitch .forma-ui/<task-slug>/shots/before-desktop.png --label "Before" \
-  --stitch .forma-ui/<task-slug>/shots/after-desktop.png --label "After" \
-  --out .forma-ui/<task-slug>/shots/diff-desktop.png
+```text
+[PASS] index (desktop 1440x900): consoleErr=0 | pageErr=0 | httpFail=0 | ... | lint=[none] | ship=[missing-og,missing-favicon]
 ```
 
----
+Report sections per capture:
 
-## 3. `build_compare.py` — Offline Multi-Direction Comparison Workbench
+- `issues`: console errors, exceptions, failed requests, broken images, empty canvases.
+- `geometry`: horizontal overflow, clipped controls, overlapping or covered click targets, touch targets under 40px on mobile.
+- `contrast`: WCAG 2.1 failures (4.5:1, or 3:1 for large text), text under 12px, line-height under 1.2, lines over ~90 characters.
+- `typography`: loaded and failed fonts, computed family of hero headings.
+- `webgl`: blank canvases, lost contexts, GL or shader-link errors.
+- `lint` and `ship`: below. `stressFindings`: results of `--stress-probe`.
 
-**Script**: [build_compare.py](../scripts/build_compare.py)
+A capture is FAIL when it has critical issues: console or page errors, failed requests, broken images, horizontal overflow, overlapping or covered controls, or contrast failures. Lint findings never change PASS/FAIL. Ship findings change it only with `--ship`. The exit code is 0 unless `--strict` (critical issues) or `--ship` (ship findings) applies.
 
-### Frozen CLI Signature
+### Lint ids
+
+All lint findings are advisory. They point at patterns that make a page look generated; a designer may keep one on purpose.
+
+| Id | Fires when |
+| :--- | :--- |
+| `nested-card-in-card` | A bordered or shadowed card sits inside another card. |
+| `fragmented-first-viewport-cards` | Four or more identical bordered or shadowed boxes in the first viewport. |
+| `repeated-status-pills` | Four or more rounded coloured pills share one hue. |
+| `body-weight-inflation` | More than 45% of body text is weight 600 or heavier. |
+| `pastel-circular-icon-badges` | Three or more round pastel icon backgrounds. |
+| `indigo-violet-gradient-heading` | A heading uses `background-clip: text` with indigo or violet stops. |
+| `left-border-callout-boxes` | Two or more boxes with a coloured 3–5px left border. |
+| `display-font-fallback` | A hero heading names a web font that did not load, so it renders in a fallback. |
+| `crude-svg-hero-illustration` | A large hero `<svg>` built from 10+ basic shapes and not labelled as a chart, diagram, map or logo. |
+| `kicker-overuse` | Small uppercase tracked labels (≤ 14px, ≤ 48 chars, ≥ 0.06em) sit above 3+ headings, or above half the h2s. On every section an eyebrow repeats instead of ranking. |
+| `numbered-section-markers` | 3+ short labels like `01 ·`, `02 —` or a bare `03` (times, dates, decimals ignored). Numbering sections that are not a sequence is borrowed magazine styling. |
+| `italic-accent-headline` | An h1/h2 contains an italic word in a different colour or family: the stock one-word headline accent. |
+| `mono-label-saturation` | More than 12 uppercase monospace labels in the first two viewport heights (code excluded). Mono caps everywhere signals "technical" without carrying information. |
+| `default-split-hero` | First viewport: h1 centred left of 45%, a card (background, border or shadow, ≥ 15% of the viewport) centred right of 55%, over a background image, gradient or media covering ≥ 70%. The photo + left headline + right dashboard card hero. |
+| `unsourced-stat-row` | 3+ large (≥ 22px) bare numbers like `98%`, `4.2x`, `120ms` in one row, with no link, `<sup>`, `<cite>`, footnote mark or "source" text in the row or the element after it. Numbers without provenance read as invented. |
+
+Each finding has a count and up to five samples.
+
+### Ship checks
+
+The `ship` section is computed for every capture (including `--thumb`) from the initial load, before `--steps` or `--stress-probe`. Each id maps to `{ failed, ...details }`; `ship.findings` lists failed ids and `ship.ok` is true when there are none.
+
+| Id | Fails when |
+| :--- | :--- |
+| `missing-title` | No `<title>`, or it is empty. |
+| `title-length` | Title is outside 10–70 characters. |
+| `missing-description` | `meta name="description"` is missing or shorter than 50 characters. |
+| `missing-og` | Any of `og:title`, `og:description`, `og:image` is missing. |
+| `missing-twitter-card` | No `twitter:card` meta. |
+| `missing-favicon` | No `link rel="icon"` and no `apple-touch-icon`. |
+| `missing-lang` | `<html lang>` is empty. |
+| `h1-count` | The page does not have exactly one `<h1>`. |
+| `img-missing-alt` | An `<img>` has no `alt` attribute (`alt=""` is fine). |
+| `img-missing-dimensions` | An `<img>` has no `width`/`height` attributes and no CSS `aspect-ratio` (layout-shift risk). |
+| `heavy-image` | Any image is larger than 400 KB. |
+| `legacy-image-format` | An image over 150 KB is not WebP or AVIF (SVG is exempt). |
+| `page-weight` | All resources on the initial load add up to more than 2.5 MB. |
+| `lcp` | Largest Contentful Paint over 2500ms. Always reported; a local load has no network latency, so treat it as a lower bound. |
+| `font-display` | An `@font-face` rule lacks `font-display`. Unreadable cross-origin sheets are counted in `uncheckedSheets`. |
+
+Sizes come from Chrome network events, then Resource Timing, then on-disk size for local files. `data:` URIs count as part of their document.
+
+### Recipes
+
 ```bash
-python3 <skill>/scripts/build_compare.py \
-  --out <compare.html> \
-  [--title <str>] \
-  [--brief <str>] \
-  [--baseline <path-or-url>] \
-  (--dir <folder> | --candidate '<json>' ...) \
-  [--dry-run] \
-  [--help]
+# Desktop + mobile audit with copy stress
+node <skill>/scripts/inspect_page.mjs index.html --root . --out .forma-ui/<task>/shots --stress-probe
+
+# Pre-launch gate: fail on missing metadata, heavy images or slow LCP
+node <skill>/scripts/inspect_page.mjs dist/index.html --root dist --size desktop --ship
 ```
 
-### Inputs & Capabilities
-- **`--dir <folder>`**: Auto-discovers `.html`, `.png`, `.jpg`, `.webp` candidates plus optional `meta.json` (`title`, `brief`, `directions[]` with `{ id, name, tagline, northStar, axes: { layout, typography, palette, anchor }, path, notes }`).
-- **`--candidate '<json>'`** (repeatable): Inline JSON candidate (`{ id, name, src, northStar, axes, notes }`) when assembling files from different directories.
-- **`--baseline <path-or-url>`**: Pins the current production screen first as `00 · Current Baseline` (essential for brownfield comparisons in [brownfield-renovation.md](brownfield-renovation.md)).
-- **Self-Contained Portable Output**: Embeds local HTML candidates safely (`srcdoc`) and local images as base64 data URIs — zero CDN links, works completely offline anywhere.
-- **Built-In Review Controls**: Compare Grid (2–3 side-by-side scaled frames) & Single Actual-Size Inspector, `1280px` Desktop / `390px` Mobile viewport switcher, keyboard shortcuts (`←`/`→` cycle, `1`/`2`/`3` jump, `c` compare/single, `m` desktop/mobile), **4-Axis Divergence Matrix Drawer** (automatically flags any pair sharing `> 1` identical axis!), and **Select Direction** prompt copy button.
+## build_compare.py: side-by-side direction workbench
 
----
-
-## 4. `scan_tokens.py` — Brownfield Stack, Token & Conflict Scanner
-
-**Script**: [scan_tokens.py](../scripts/scan_tokens.py)
-
-### Frozen CLI Signature
 ```bash
-python3 <skill>/scripts/scan_tokens.py <project_dir> \
-  [--out-json <path>] \
-  [--out-md <path>] \
-  [--max-files 500] \
-  [--help]
+python3 <skill>/scripts/build_compare.py --out compare.html \
+  (--dir <folder> | --candidate '<json>' ...) [--baseline <path-or-url>] [--title <str>] [--brief <str>] [--dry-run]
 ```
 
-### What It Audits
-Recursively scans `<project_dir>` (ignoring `node_modules`, `.git`, `dist`, `build`, `.next`, `.venv`, `.forma-ui`):
-1. **Stack & Competing UI Libraries**: Reads `package.json` for frameworks (React, Next, Vue, Nuxt, Svelte, Astro) and UI libraries (Tailwind, shadcn/Radix, MUI, Ant Design, Chakra, Mantine, Framer Motion) — flagging duplicate competing libraries.
-2. **CSS Custom Properties & Conflicts**: Inventories `--*` definitions across `.css/.scss/.less` and flags tokens defined with *different values* across files.
-3. **Tailwind & `@theme` Extraction**: Parses `tailwind.config.{js,ts,cjs,mjs}` and CSS `@theme` blocks for colors, fonts, spacing, and radii.
-4. **Cross-Document Rule Conflicts**: Scans `DESIGN.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `README.md`, `.cursorrules`, and `.agents/rules/*.md` for conflicting palette, font, radius, or theme directives.
-5. **Hardcoded Drift Hotspots**: Counts off-token hex/rgb/rgba literals and inline `style={{...}}` blocks.
-6. **Outputs**: Machine-readable JSON (`--out-json`) plus a structured Markdown report (`--out-md`) containing a ready-to-edit `Recommended DESIGN.md Seed` for [design-system-governance.md](design-system-governance.md).
+- `--dir` picks up `.html`, `.png`, `.jpg` and `.webp` files and an optional `meta.json` (`title`, `brief`, `directions[]` with `id`, `name`, `tagline`, `northStar`, `axes {layout, typography, palette, anchor}`, `path`, `notes`).
+- `--candidate` is a repeatable JSON object `{id, name, src, northStar, axes, notes}`.
+- `--baseline` pins the current page first as "00 · Current Baseline", for brownfield work.
 
----
+Output is one offline HTML file (HTML via `srcdoc`, images as data URIs) with grid and single views, a desktop/mobile switch, keys ←/→, 1–3, `c`, `m`, and a matrix flagging any two directions that share more than one axis value.
 
-## 5. `curate_assets.py` — Open-License Media Curation & Attribution
+## scan_tokens.py: brownfield scan
 
-**Script**: [curate_assets.py](../scripts/curate_assets.py)
-
-### Frozen CLI Signature
 ```bash
-# Search open-license sources and build an offline contact-sheet.html
-python3 <skill>/scripts/curate_assets.py search "<query>" \
-  [--kind all|photo|art|texture|science] \
-  [--limit 8] \
-  [--dir <dir>] \
-  [--help]
-
-# Download validated assets and append SOURCES.md attribution
-python3 <skill>/scripts/curate_assets.py fetch <ids-or-url> \
-  [--dir <dir>] \
-  [--note <str>]
+python3 <skill>/scripts/scan_tokens.py <project_dir> [--out-json <path>] [--out-md <path>] [--max-files 500] [--dry-run]
 ```
 
-### Sources, Cache & License Guardrails
-- **Built-In Open-License Adapters**: Wikimedia Commons (`W*`), Art Institute of Chicago (`A*`), Met Museum Open Access (`M*`), NASA Images (`N*`), Poly Haven (`P*`).
-- **Cache & Contact Sheet**: `search` writes `<dir>/.curate-cache.json` and renders `<dir>/contact-sheet.html` showing thumbnails, short IDs, dimensions, and license badges (`use: "page"` for CC0/PD/CC-BY/CC-BY-SA, `"check"` for manual review, `"reference"` for inspiration only).
-- **Verified Fetch**: `fetch` accepts comma-separated cached IDs (e.g. `W1,M2`) or a direct URL, validates non-empty image magic bytes (PNG/JPEG/WebP/GIF/SVG), computes SHA-256 + dimensions, and appends clean attribution rows to `<dir>/SOURCES.md`.
+Reports framework and UI libraries (flagging competing ones), CSS custom properties with conflicting values, Tailwind and `@theme` values, contradictory rules across `DESIGN.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `README.md`, `.cursorrules` and `.agents/rules/*.md`, and hardcoded colour and inline-style counts. The Markdown report ends with a draft `DESIGN.md`.
 
----
+## curate_assets.py: open-license media
 
-## 6. `init_editorial_stack.mjs` — One-Command Real-Stack Editorial Scaffolder
-
-**Script**: [init_editorial_stack.mjs](../scripts/init_editorial_stack.mjs)
-
-### Frozen CLI Signature
 ```bash
-node <skill>/scripts/init_editorial_stack.mjs <target_dir> \
-  [--stack standalone-editorial|vite-react-tailwind] \
-  [--name <slug>] \
-  [--dry-run] \
-  [--help]
+python3 <skill>/scripts/curate_assets.py search "<query>" [--kind all|photo|art|texture|science] [--limit 8] [--dir .forma-ui/assets]
+python3 <skill>/scripts/curate_assets.py fetch <ids-or-urls...> [--dir <dir>] [--note "<usage>"]
 ```
 
-### What It Scaffolds
-Turns Forma UI into an instant production engine aligned with the 4-Layer Interlocked Spine ([creative-tech-stack.md](creative-tech-stack.md), [editorial-atmosphere-bible.md](editorial-atmosphere-bible.md)):
-- **`--stack standalone-editorial`** *(default)*: Emits modular zero-build `index.html`, `styles.css`, `tokens.css`, `app.js`, `motion.js`, `shader.js`, and canonical `DESIGN.md`.
-- **`--stack vite-react-tailwind`**: Emits production `package.json` (Vite + React + Tailwind CSS v4 + GSAP + Lenis), `vite.config.js`, `src/` structure, and canonical `DESIGN.md`.
-- **Bundled Authentic Fonts**: Copies all 6 SIL OFL fonts + license from `skills/forma-ui/assets/fonts/` and emits exact `@font-face` declarations (`Instrument Serif`, `Inter`, `JetBrains Mono`).
-- **Pre-Wired Optical Tokens**: `tokens.css` pre-wires `--plate-ground`, `--plate-surface`, `--plate-ink`, `--plate-muted-ink`, `--plate-accent`, `--plate-hairline`, `--plate-shadow-tint`, `--ease-editorial`, and `--ease-exit` ready to paste from `prep_occlusion.mjs --analyze-only`.
-- **Reusable Motion & Optical Modules**: `motion.js` (GSAP 3 + ScrollTrigger + Lenis clock sync with `gsap.matchMedia()` reduced-motion teardown + `disableLenis` workspace guard + vanilla fallback) and `shader.js` (WebGL2 GLSL 300 es optical light-veil shader with `dpr <= 2`, `IntersectionObserver`/`visibilitychange` pause, static reduced-motion frame, and Canvas 2D fallback).
+`search` queries Wikimedia Commons, the Art Institute of Chicago, the Met, NASA and Poly Haven and writes `contact-sheet.html`. `fetch` downloads cached ids (`W1,A2`) or image URLs, verifies the bytes, records SHA-256 and dimensions, and appends attribution to `SOURCES.md`. Check the license before shipping.
 
-### Companion Skill Script Pointers
-- **Pixel-Sampled Palette Extraction & Feathered Alpha Occlusion**: Run [prep_occlusion.mjs](../../forma-art-landing/scripts/prep_occlusion.mjs) (`--analyze-only` on an L1 photographic backplate, or normal alpha-matting on L3 cutouts) to extract pixel-locked `palette` tokens (`ground`, `surface`, `ink`, `mutedInk`, `accent`, `hairline`, `shadowTint`, and `recommendedTokensCss`).
-- **Motion Accident Audit & 13-Frame Reversible Scroll-Film**: Run companion [forma-motion](../../forma-motion/SKILL.md) (`scripts/motion_check.mjs <target> --root <dir> --audit --scroll-film "<selector>" --out .forma-ui/<task-slug>/motion`) for static linting, 12-check runtime accident detection, and reversible scroll-film verification (`--root <dir>` decouples HTTP serve root from `--out` identically to `inspect_page.mjs`; see [workdir.md](workdir.md)).
+## init_editorial_stack.mjs: project scaffold
 
----
+```bash
+node <skill>/scripts/init_editorial_stack.mjs <target_dir> [--stack standalone-editorial|vite-react-tailwind] [--name <slug>] [--dry-run]
+```
 
-## 7. Antigravity Native Tool Equivalence Map
+- `standalone-editorial` (default) writes `index.html`, `tokens.css`, `styles.css`, `app.js`, `motion.js`, `shader.js` and `DESIGN.md`, with no build step.
+- `vite-react-tailwind` writes `package.json`, `vite.config.js`, `index.html`, `src/main.jsx`, `src/App.jsx`, `src/styles/tokens.css`, `src/lib/motion.js`, `src/lib/shader.js` and `DESIGN.md`.
 
-Prefer Antigravity native primitives when running inside the Antigravity plugin; drop seamlessly to bundled scripts on every other agent host.
+Both copy the bundled OFL fonts (Instrument Serif, Inter, JetBrains Mono) with `@font-face` rules. `motion.js` respects reduced motion; `shader.js` pauses off-screen and falls back to Canvas 2D. Replace starter tokens and copy with project decisions.
 
-| Workflow Task | Antigravity Native Tool | Universal CLI / Host Equivalent | Graceful Degradation (No Browser / Vision) |
-| :--- | :--- | :--- | :--- |
-| **Generate bespoke art plates / brand imagery** | Native `image-generator` subagent | `curate_assets.py search/fetch` or procedural SVG/Canvas | Procedural SVG / typographic poster / curated local assets |
-| **Live interactive exploration & flow testing** | Native `browser` subagent | `inspect_page.mjs --steps ...` | Static code & DOM audit; mark live flow **Unverified** |
-| **Deterministic geometry, contrast & anti-slop lint** | Run `inspect_page.mjs` via terminal (`run_command`) — always pair with `browser` subagent | `node <skill>/scripts/inspect_page.mjs --stress-probe` | Run `inspect_page.mjs --dry-run` + static inspection; disclose Chrome unavailable |
-| **Blind Visual Review** | `invoke_subagent` (fresh isolated conversation, zero build history) + [blind-visual-reviewer.md](blind-visual-reviewer.md) | Host isolated subagent, or inspect PNGs + `report.json` with honest disclosure | Cannot perform visual review; state **Unverified (no vision/browser)** honestly |
-| **Autonomous UX Risk Probing** | `invoke_subagent` (fresh `browser` or isolated subagent) + [ux-risk-prober.md](ux-risk-prober.md) | `inspect_page.mjs --steps --stress-probe` + manual keyboard/state checklist | Static state-matrix audit against [usability-depth.md](usability-depth.md) |
-| **3-Direction Interactive Workbench** | `build_compare.py` (works identically everywhere) | `build_compare.py` | Same — pure Python 3.9+ stdlib, zero browser required to generate |
-| **Brownfield Token & Doc Conflict Scan** | `scan_tokens.py` (works identically everywhere) | `scan_tokens.py` | Same — pure Python 3.9+ stdlib, zero browser required |
+## Companion scripts
+
+- [motion_check.mjs](../../forma-motion/scripts/motion_check.mjs) (`skills/forma-motion/scripts/`): `<target> [--audit] [--scroll-film <sel>] [--action <cmd>] [--timeline <ms>] [--steps] [--frames] [--interval] [--size] [--root] [--out] [--static-only]`. Static motion lint, runtime overlay/scroll checks, and a 13-frame reversible scroll film.
+- [prep_occlusion.mjs](../../forma-landing/scripts/prep_occlusion.mjs) (`skills/forma-landing/scripts/`): `<input.png> [--out out.png] [--mode white-key|black-key|auto] [--threshold] [--feather] [--edge-decontaminate] [--analyze-only] [--report path.json]`. Cuts a foreground from a white or black backdrop, or reports clear areas and a sampled palette.
+
+## Without a browser
+
+If Chrome is unavailable, use `--dry-run`, review the markup by hand, and say in the handoff that rendered checks were not run. `build_compare.py` and `scan_tokens.py` never need a browser.

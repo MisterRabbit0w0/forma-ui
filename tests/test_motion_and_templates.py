@@ -16,8 +16,8 @@ FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
 INSPECT_PAGE = REPO_ROOT / "skills" / "forma-ui" / "scripts" / "inspect_page.mjs"
 MOTION_CHECK = REPO_ROOT / "skills" / "forma-motion" / "scripts" / "motion_check.mjs"
 FORMA_SPRING = REPO_ROOT / "skills" / "forma-motion" / "assets" / "forma-spring.js"
-PREP_OCCLUSION = REPO_ROOT / "skills" / "forma-art-landing" / "scripts" / "prep_occlusion.mjs"
-TEMPLATES_DIR = REPO_ROOT / "skills" / "forma-art-landing" / "templates"
+PREP_OCCLUSION = REPO_ROOT / "skills" / "forma-landing" / "scripts" / "prep_occlusion.mjs"
+TEMPLATES_DIR = REPO_ROOT / "skills" / "forma-landing" / "templates"
 
 
 def make_white_key_test_png(width: int = 64, height: int = 48) -> bytes:
@@ -294,43 +294,6 @@ class TestArtLandingTemplatesInChrome(unittest.TestCase):
 
 
 class TestDogfoodBenchmarksInChrome(unittest.TestCase):
-    def test_benchmark_01_art_landing_and_compare_workbench(self) -> None:
-        b1_dir = REPO_ROOT / "benchmarks" / "01-art-landing-compare"
-        targets = [
-            str(b1_dir / "01-fluted-glass.html"),
-            str(b1_dir / "02-cotton-letterpress.html"),
-            str(b1_dir / "03-lacquer-atelier.html"),
-            str(b1_dir / "compare.html"),
-        ]
-        for t in targets:
-            self.assertTrue(Path(t).is_file(), f"Missing benchmark 1 deliverable: {t}")
-
-        with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp) / "b1"
-            proc = run_cmd([
-                "node",
-                str(INSPECT_PAGE),
-                *targets,
-                "--size",
-                "desktop,mobile",
-                "--out",
-                str(out_dir),
-            ], timeout=180)
-            self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
-            report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
-            self.assertTrue(report["totals"]["passed"], proc.stdout)
-            self.assertEqual(report["totals"]["criticalIssues"], 0, proc.stdout)
-            for r in report["results"]:
-                # v1.0 offline system-font benchmarks may trigger v3.0's display-font-fallback advisory;
-                # enforce zero anti-slop lint findings across every direction and compare.html.
-                non_fallback_lint = [
-                    f for f in r["lint"]["findings"]
-                    if f.get("rule") != "display-font-fallback"
-                ]
-                self.assertEqual(non_fallback_lint, [], f"{r['target']} ({r['viewport']['name']}): {non_fallback_lint}")
-                self.assertEqual(r["contrast"]["microFonts"], [])
-                self.assertEqual(r["geometry"]["smallTouchTargets"], [])
-
     def test_benchmark_02_saas_workspace_stress_and_motion(self) -> None:
         b2_html = REPO_ROOT / "benchmarks" / "02-saas-workspace" / "index.html"
         self.assertTrue(b2_html.is_file(), f"Missing benchmark 2 deliverable: {b2_html}")
@@ -444,7 +407,7 @@ class TestPrepOcclusionCLI(unittest.TestCase):
             self.assertIn("largestClearRect", rep["airZones"])
 
     def test_prep_occlusion_analyze_only_pixel_sampled_palette(self) -> None:
-        plate = REPO_ROOT / "benchmarks" / "04-art-landing-flagship" / "assets" / "solstice-bg.jpg"
+        plate = REPO_ROOT / "tests" / "fixtures" / "plate.jpg"
         self.assertTrue(plate.is_file(), f"Missing backplate: {plate}")
 
         proc = run_cmd([
@@ -520,31 +483,32 @@ class TestMotionV2AuditAndFlagshipBenchmarks(unittest.TestCase):
             self.assertGreaterEqual(frep["runtime"]["scrollFilm"]["activeTransitions"], 10)
             self.assertTrue((forma_out / "scroll-film.png").is_file())
 
-    def test_flagship_dual_plane_benchmarks_assets_and_chrome_render(self) -> None:
-        flagship_dir = REPO_ROOT / "benchmarks" / "04-art-landing-flagship"
-        reports_path = flagship_dir / "assets" / "occlusion-reports.json"
-        self.assertTrue(reports_path.is_file(), f"Missing {reports_path}")
-        reports = json.loads(reports_path.read_text(encoding="utf-8"))
 
-        for key in ("solstice-grid", "vespera-bio", "aurelia"):
-            self.assertIn(key, reports, f"Missing {key} in occlusion-reports.json")
-            entry = reports[key]
-            self.assertGreater(entry["coverage"]["transparentRatio"], 0.5)
-            self.assertIn("largestClearRect", entry["airZones"])
-            alpha_path = flagship_dir / entry["out"]
-            self.assertTrue(alpha_path.is_file(), f"Missing matted plate: {alpha_path}")
+class TestProjectSiteInChrome(unittest.TestCase):
+    def test_project_site_assets_links_and_ship_audit(self) -> None:
+        site_dir = REPO_ROOT / "site"
+        required = (
+            "index.html",
+            "404.html",
+            "HANDOFF.md",
+            "og.png",
+            "favicon.svg",
+            "apple-touch-icon.png",
+        )
+        for name in required:
+            self.assertTrue((site_dir / name).is_file(), f"Missing site deliverable: site/{name}")
 
-        pages = [
-            flagship_dir / "solstice-grid.html",
-            flagship_dir / "vespera-bio.html",
-            flagship_dir / "aurelia.html",
-        ]
-        self.assertTrue((flagship_dir / "showcase-compare.html").is_file())
+        index_html = site_dir / "index.html"
+        not_found_html = site_dir / "404.html"
+        handoff_md = site_dir / "HANDOFF.md"
+        index_text = index_html.read_text(encoding="utf-8")
+        handoff_text = handoff_md.read_text(encoding="utf-8")
+        for token in ("RESULT_PENDING", "FILM_PENDING", "TODO-RESULT"):
+            self.assertNotIn(token, index_text, f"site/index.html still contains {token}")
+            self.assertNotIn(token, handoff_text, f"site/HANDOFF.md still contains {token}")
 
-        # Check all local src/href attributes in flagship HTMLs resolve on disk
         local_ref_re = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
-        for html_file in pages:
-            self.assertTrue(html_file.is_file(), f"Missing {html_file}")
+        for html_file in (index_html, not_found_html):
             txt = html_file.read_text(encoding="utf-8")
             for m in local_ref_re.finditer(txt):
                 ref = m.group(1).strip()
@@ -557,93 +521,60 @@ class TestMotionV2AuditAndFlagshipBenchmarks(unittest.TestCase):
                         f"Broken local asset ref '{ref}' in {html_file.name}",
                     )
 
-        # Render all 3 flagship pages in real Chrome and confirm 0 broken images / console errors
         with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp) / "flagship"
+            out_dir = Path(tmp) / "site"
             proc = run_cmd([
                 "node",
                 str(INSPECT_PAGE),
-                *[str(p) for p in pages],
+                str(index_html),
+                str(not_found_html),
+                "--root",
+                str(REPO_ROOT),
                 "--size",
-                "desktop",
-                "--thumb",
+                "desktop,mobile",
+                "--ship",
                 "--out",
                 str(out_dir),
             ], timeout=120)
             self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
             report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(report["results"]), 3)
+            self.assertTrue(report["totals"]["passed"], proc.stdout)
+            self.assertEqual(report["totals"]["criticalIssues"], 0, proc.stdout)
+            self.assertEqual(len(report["results"]), 4)
             for r in report["results"]:
-                self.assertEqual(r["issues"]["consoleErrors"], [], f"{r['target']}: consoleErrors")
-                self.assertEqual(r["issues"]["pageErrors"], [], f"{r['target']}: pageErrors")
-                self.assertEqual(r["issues"]["failedRequests"], [], f"{r['target']}: failedRequests")
-                self.assertEqual(r["issues"]["brokenImages"], [], f"{r['target']}: brokenImages")
+                label = f"{r['target']} ({r['viewport']['name']})"
+                self.assertEqual(r["lint"]["findings"], [], f"{label}: lint findings {r['lint']['findings']}")
+                self.assertTrue(r["ship"]["ok"], f"{label}: ship findings {r['ship']['findings']}")
+                self.assertEqual(r["issues"]["failedRequests"], [], f"{label}: failedRequests")
+                self.assertIn(
+                    "Schibsted Grotesk",
+                    r["typography"]["loadedFonts"],
+                    f"{label}: Schibsted Grotesk not loaded ({r['typography']['loadedFonts']})",
+                )
 
-
-class TestVerreV3FlagshipInChrome(unittest.TestCase):
-    def test_verre_v3_flagship_visual_webgl_fonts_and_motion_audit(self) -> None:
-        verre_html = REPO_ROOT / "benchmarks" / "06-verre-flagship" / "index.html"
-        self.assertTrue(verre_html.is_file(), f"Missing v3 flagship: {verre_html}")
-
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-
-            # 1. Real Chrome visual + typography + WebGL2 + stress audit
-            vis_dir = tmp_path / "verre-vis"
-            proc_v = run_cmd([
-                "node",
-                str(INSPECT_PAGE),
-                str(verre_html),
-                "--size",
-                "desktop,mobile",
-                "--stress-probe",
-                "--out",
-                str(vis_dir),
-            ], timeout=120)
-            self.assertEqual(proc_v.returncode, 0, proc_v.stdout + "\n" + proc_v.stderr)
-            vrep = json.loads((vis_dir / "report.json").read_text(encoding="utf-8"))
-            self.assertTrue(vrep["totals"]["passed"], proc_v.stdout)
-            self.assertEqual(vrep["totals"]["criticalIssues"], 0, proc_v.stdout)
-            self.assertEqual(vrep["totals"]["lintWarnings"], 0, proc_v.stdout)
-
-            for r in vrep["results"]:
-                vp = r["viewport"]["name"]
-                loaded_fonts = r["typography"]["loadedFonts"]
-                self.assertIn("Instrument Serif", loaded_fonts, f"{vp}: Instrument Serif not loaded ({loaded_fonts})")
-                self.assertIn("Inter", loaded_fonts, f"{vp}: Inter not loaded ({loaded_fonts})")
-                self.assertIn("JetBrains Mono", loaded_fonts, f"{vp}: JetBrains Mono not loaded ({loaded_fonts})")
-                self.assertFalse(r["typography"]["fallbackDetected"], f"{vp}: unexpected display-font-fallback")
-                self.assertGreaterEqual(r["webgl"]["canvasCount"], 1, f"{vp}: expected live WebGL2 canvas")
-                self.assertEqual(r["webgl"]["errorCount"], 0, f"{vp}: WebGL error")
-                self.assertEqual(r["webgl"]["blankCount"], 0, f"{vp}: WebGL blank canvas")
-                self.assertEqual(r["lint"]["findings"], [], f"{vp}: unexpected lint findings")
-                self.assertEqual(r["geometry"]["smallTouchTargets"], [], f"{vp}: smallTouchTargets")
-                self.assertFalse(r["stressFindings"]["horizontalOverflow"], f"{vp}: stress overflow")
-                self.assertEqual(r["stressFindings"]["clippedText"], [], f"{vp}: stress clippedText")
-                self.assertEqual(r["stressFindings"]["overlaps"], [], f"{vp}: stress overlaps")
-
-            # 2. Real Chrome runtime motion --audit + 13-frame reversible --scroll-film
-            mot_dir = tmp_path / "verre-motion"
+            mot_dir = Path(tmp) / "site-motion"
             proc_m = run_cmd([
                 "node",
                 str(MOTION_CHECK),
-                str(verre_html),
+                str(index_html),
+                "--root",
+                str(REPO_ROOT),
                 "--audit",
                 "--scroll-film",
-                "#one-take-stage",
+                "#review-stage",
                 "--out",
                 str(mot_dir),
             ], timeout=120)
             self.assertEqual(proc_m.returncode, 0, proc_m.stdout + "\n" + proc_m.stderr)
             mrep = json.loads((mot_dir / "motion-report.json").read_text(encoding="utf-8"))
-            self.assertEqual(mrep["summary"]["staticErrors"], 0)
-            self.assertEqual(mrep["summary"]["staticWarnings"], 0)
-            self.assertTrue(mrep["summary"]["reducedMotionPresent"])
-            self.assertTrue(mrep["summary"]["auditPassed"], proc_m.stdout)
-            self.assertEqual(mrep["summary"]["runtimeErrors"], 0, proc_m.stdout)
-            self.assertEqual(mrep["summary"]["runtimeWarnings"], 0, proc_m.stdout)
+            msum = mrep["summary"]
+            self.assertEqual(msum["staticErrors"], 0)
+            self.assertEqual(msum["staticWarnings"], 0)
+            self.assertTrue(msum["reducedMotionPresent"])
+            self.assertTrue(msum["auditPassed"])
+            self.assertEqual(msum["runtimeErrors"], 0)
+            self.assertTrue(msum["scrollReversible"])
             self.assertEqual(mrep["runtime"]["scrollFilm"]["framesCaptured"], 13)
-            self.assertTrue(mrep["summary"]["scrollReversible"], proc_m.stdout)
             self.assertGreaterEqual(mrep["runtime"]["scrollFilm"]["activeTransitions"], 10)
             self.assertTrue((mot_dir / "scroll-film.png").is_file())
 

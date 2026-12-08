@@ -1,104 +1,97 @@
-# Media & Ideation — Image-First Design, Reference Recreation & Asset Budgets
+# Media: Images, Reference Recreation and Asset Budgets
 
-Interfaces lose credibility fastest through weak media: broken hotlinks, mismatched stock photos pasted on stark white cards, garbled AI-generated text baked into hero PNGs, or heavy 3D/video embeds that stall frame zero. This manual governs how to source, generate, integrate, and calibrate visual media cleanly.
-
----
-
-## 1. Image-First UI Ideation & Faithful Layout Calibration
-
-For flagship brand sites, art-directed launches, and material-heavy experiences, jumping straight into HTML/CSS often yields sterile box grids. Use **Image-First Ideation** to lock light, mood, material physics, and framing before writing layout code.
-
-### 4-Step Workflow
-
-1. **Generate or Curate Key Plates First**
-   - **In Antigravity**: Invoke the native `image-generator` subagent to produce 1–3 focused art plates, editorial photographs, or isolated sculptural subjects.
-   - **On Other Hosts**: Run `curate_assets.py search` / `fetch` ([tools.md](tools.md)) for open-license archival/editorial plates (Wikimedia, Art Institute of Chicago, Met Museum, NASA, Poly Haven) or construct clean procedural SVG/Canvas plates ([forma-art-landing](../../forma-art-landing/SKILL.md)).
-   - **Prompt Craft Discipline** (when generating plates):
-     * Specify **material & light physics** (*"raking morning light across travertine and brushed aluminum, subtle cast shadow, 85mm architectural macro lens"*).
-     * Reserve an explicit **quiet negative-space quadrant** where live DOM typography will sit cleanly.
-     * Match exact target aspect ratio (`16:9` desktop plate, `4:5` split plate, `3:4` mobile portrait crop).
-     * **Explicitly forbid baked-in UI text, logos, buttons, or watermarks** inside photographic plates — all interface typography must be crisp live HTML/CSS.
-2. **Extract Optical Tokens From the Plate**
-   - Sample `--bg-ground`, `--bg-surface`, `--ink-primary`, `--hairline`, and `--accent` directly from the plate's actual tonal range so UI chrome feels physically continuous with the imagery rather than bolted on with generic Tailwind grays.
-3. **Build Real Semantic DOM — Never Flat Screenshot Embeds**
-   - Translate layout geometry, proportions, and scale contrast into semantic HTML/CSS with real interactive controls, accessible typography, and responsive breakpoints. Never ship a rasterized mockup image pretending to be a webpage.
-4. **Calibrate Side-by-Side Against the Key Frame**
-   - Capture rendered desktop (`1440×900`) and mobile (`390×844`) views via `inspect_page.mjs`, stitch the reference key plate beside the coded build (`--stitch`), and audit focal balance, contrast over imagery, and crop alignment:
-     ```bash
-     node <skill>/scripts/inspect_page.mjs \
-       --stitch .forma-ui/ideation/key-plate.png --label "Ideation Plate" \
-       --stitch .forma-ui/shots/index-desktop.png --label "Coded Build" \
-       --out .forma-ui/shots/calibration.png
-     ```
+Weak media costs credibility quickly: broken hotlinks, stock photos that don't match the page, garbled AI text baked into hero images, heavy 3D or video that shows nothing on first paint. This file covers how to source, generate, integrate and budget media.
 
 ---
 
-## 2. Screenshot / Reference Recreation Protocol
+## 1. Starting from an image
 
-When the user supplies a screenshot, Figma export, or reference URL to recreate, adapt, or modernize, never eyeball CSS from memory. Execute a structured 3-step extraction:
+Use this when the concept depends on imagery — a launch built around a product photograph, a page whose atmosphere comes from a place or a light. It's one option, not a default; many good pages are type-led or built around the product's own interface ([concept-and-art-direction.md](../../forma-landing/references/concept-and-art-direction.md)).
 
-### Step 1 — Structural Deconstruction (Before Writing Code)
+1. **Generate or find 1–3 key images first.**
+   - **Antigravity:** use the `image-generator` subagent.
+   - **Other hosts:** `curate_assets.py search` / `fetch` ([tools.md](tools.md)) for open-licence images (Wikimedia, Art Institute of Chicago, the Met, NASA, Poly Haven), or draw it procedurally in SVG/Canvas.
+   - **When writing generation prompts:**
+     - Describe the light, materials and lens concretely ("low morning light across travertine and brushed aluminium, soft cast shadow, 85mm").
+     - Leave a quiet area where live text will go.
+     - Ask for the aspect ratio you'll use (16:9 desktop, 4:5 split, 3:4 mobile crop).
+     - Say no text, logos, buttons or watermarks in the image. All interface text is live HTML.
+2. **Take colours from the image.** Sample background, surface, ink, border and accent from its actual tones so the UI belongs with the image instead of sitting on generic greys. Check contrast.
+3. **Build real markup.** Translate the proportions and scale into semantic HTML/CSS with real controls and responsive breakpoints. Never ship a raster mockup as a page.
+4. **Compare against the key image.** Capture desktop (1440×900) and mobile (390×844), stitch the key image next to the build, and check focal balance, text contrast over the image, and crop:
+   ```bash
+   node <skill>/scripts/inspect_page.mjs \
+     --stitch .forma-ui/<task>/plates/key-plate.png --label "Key image" \
+     --stitch .forma-ui/<task>/shots/index-desktop.png --label "Build" \
+     --out .forma-ui/<task>/shots/calibration.png
+   ```
 
-Audit the reference across six exact dimensions:
+---
 
-| Dimension | Extract Explicitly |
+## 2. Recreating a screenshot or reference
+
+When the user gives you a screenshot, Figma export or URL to recreate or adapt, don't guess the CSS from memory.
+
+### Step 1 — Take it apart before coding
+
+| Look at | Note down |
 | :--- | :--- |
-| **Grid & Shell Proportions** | Max container width (`1120px`, `1280px`, `100%`), sidebar/rail width, column ratios (`40/60`, 12-col), sticky/fixed header height, section vertical rhythm. |
-| **Surface & Ink Ladder** | Exact ground, elevated panel, recessed well, hairline opacity, primary ink, muted ink, and accent hue. Verify contrast still passes WCAG `4.5:1` (never faithfully reproduce illegible low-contrast bugs from a broken reference!). |
-| **Typographic Cadence** | Display-to-body scale ratio, heading weight, tracking, line height, uppercase micro-labels, tabular numerals, and CJK/Latin pairing ([visual-language.md](visual-language.md)). |
-| **Border, Radius & Shadow Grammar** | Sharp `0–2px` vs controlled `6–10px` radii, hairline border strategy, elevation shadow softness or flat tonal separation. |
-| **Interactive & Hidden States** | Infer active tabs, hover states, focus rings, dropdowns, drawer geometry, and mobile `390px` collapse behavior (not visible in a single desktop screenshot). |
-| **Asset & Attribution Boundaries** | Identify proprietary brand fonts, trademarks, or copyrighted photos. Substitute clean licensed/generated/procedural assets and user-domain copy unless the user owns the exact source assets. |
+| **Grid and shell** | Container max-width, sidebar width, column ratios, header height, vertical rhythm between sections. |
+| **Surfaces and ink** | Background, raised panel, recessed well, border opacity, primary and muted ink, accent. Check contrast still passes 4.5:1 — don't faithfully copy an illegible reference. |
+| **Type** | Display-to-body ratio, heading weight, tracking, line height, small caps labels, tabular numbers, CJK/Latin pairing ([visual-language.md](visual-language.md)). |
+| **Borders, radius, shadow** | Sharp (0–2px) or soft (6–10px) corners; border strategy; soft shadows or flat tonal steps. |
+| **Hidden states** | Active tabs, hover, focus, dropdowns, drawers, and how it collapses at 390px — none of which a single desktop screenshot shows. |
+| **Rights** | Proprietary fonts, trademarks, copyrighted photos. Substitute licensed, generated or procedural assets and the user's own copy unless the user owns the originals. |
 
-### Step 2 — Build & Match Geometry
-Implement the layout using clean tokens and semantic markup (following [fast-path.md](fast-path.md) or [prototype-to-code.md](prototype-to-code.md) for production repos).
+### Step 2 — Build
+Use tokens and semantic markup ([fast-path.md](fast-path.md); [prototype-to-code.md](prototype-to-code.md) for production repos).
 
-### Step 3 — Parity Verification & Delta Polish
-Render the build at the reference's exact viewport width (e.g., `--size 1440x900,mobile`), stitch Reference + Build side-by-side, and optionally annotate alignment anchors with `--mark`:
+### Step 3 — Check parity
+Render at the reference's width, stitch reference and build side by side, and optionally mark alignment points with `--mark`:
 ```bash
 node <skill>/scripts/inspect_page.mjs target.html \
   --size 1440x900,mobile \
-  --out .forma-ui/shots
+  --out .forma-ui/<task>/shots
 
 node <skill>/scripts/inspect_page.mjs \
   --stitch reference.png --label "Reference" \
-  --stitch .forma-ui/shots/target-1440x900.png --label "Recreation" \
-  --out .forma-ui/shots/parity.png
+  --stitch .forma-ui/<task>/shots/target-1440x900.png --label "Recreation" \
+  --out .forma-ui/<task>/shots/parity.png
 ```
-Fix proportion drift, mismatched whitespace, alignment jitter, or contrast regressions before presenting to the user.
+Fix proportion drift, spacing differences, misalignment and contrast problems before showing the user.
 
 ---
 
-## 3. Photography, Illustration & Texture Edge Integration
+## 3. How images meet the page
 
-Raw rectangular images dropped onto a mismatched background look pasted-on. Choose one intentional edge treatment matching your North Star:
+A rectangle dropped onto an unrelated background looks pasted on. Pick one edge treatment and use it consistently.
 
-| Technique | Mechanics | When to Use |
+| Treatment | How | Use for |
 | :--- | :--- | :--- |
-| **Full-Bleed Architectural Crop** | Image meets viewport edge or structural hairline cleanly with fixed `aspect-ratio`, `object-fit: cover`, and tuned `object-position` per breakpoint (`desktop` vs `mobile`). | Editorial splits, full-bleed plates, horizontal gallery strips. |
-| **Museum Hairline Frame** | Crisp `1px` low-opacity hairline border (`rgba(ink, 0.12)`), `0–4px` corners, quiet aligned caption baseline directly beneath (`12px` tabular plate number + caption). | Monographs, portfolios, spec sheets, technical catalogs. |
-| **Ground-Matched Subject / Cutout** | Studio photography shot on the exact `--bg-ground` hex (or crisp alpha PNG/SVG cutout) with zero box border so the object inhabits the canvas directly. | Hardware launches, foreground-occlusion hero stages ([forma-art-landing](../../forma-art-landing/SKILL.md)). |
-| **Calibrated Directional Scrim** | When live text overlays an image, apply a restrained directional gradient scrim (`rgba(ground, 0)` → `rgba(ground, 0.72)`) strictly over the text edge — never darken the whole photograph muddy brown. Verify `>= 4.5:1` contrast via `inspect_page.mjs`. | Full-bleed atmospheric heroes, caption overlays. |
-| **Tactile Material Grain / Paper Fiber** | Inline SVG `feTurbulence` noise overlay at `2%–4%` opacity (`mix-blend-mode: multiply` on light paper / `soft-light` on dark surfaces, `pointer-events: none`) to unify photography and flat CSS grounds. | Cotton letterpress, terracotta, darkroom, risograph anchors. |
+| **Full-bleed crop** | Image runs to the viewport edge or a structural line; fixed `aspect-ratio`, `object-fit: cover`, `object-position` tuned per breakpoint. | Split layouts, full-width images, horizontal galleries. |
+| **Thin frame** | 1px low-opacity border, 0–4px corners, a small aligned caption below (number + caption). | Portfolios, catalogues, spec sheets. |
+| **Cut-out on matching ground** | Subject shot on the page's background colour, or a clean alpha PNG/SVG, with no box around it. | Hardware, product objects, layered heroes ([forma-landing](../../forma-landing/SKILL.md)). |
+| **Directional scrim** | When text sits on an image, a gradient only behind the text edge (transparent → about 70% of the ground colour), not a dark wash over the whole photo. Check 4.5:1 with `inspect_page.mjs`. | Text over full-bleed images, captions. |
+| **Grain** | Inline SVG `feTurbulence` at low opacity (`multiply` on light grounds, `soft-light` on dark; `pointer-events: none`) to tie photos and flat CSS surfaces together. | Pages where a printed or tactile feel is part of the concept. |
 
-### Licensing & Asset Hygiene (`curate_assets.py`)
-- Only embed assets classified as `use: "page"` (CC0, Public Domain, CC-BY, CC-BY-SA) from `curate_assets.py`. Never embed `use: "reference"` images into shipped pages.
-- Always fetch assets locally into the project (never rely on brittle external hotlinks that break offline or throw `403`/`404` in `inspect_page.mjs`).
-- Keep `SOURCES.md` generated by `curate_assets.py fetch` intact for clean attribution.
-- Every `<img>` must carry explicit `width`/`height` (or CSS `aspect-ratio`) to prevent Cumulative Layout Shift, plus meaningful `alt` text (`alt=""` only for purely decorative texture layers).
+### Licences and asset hygiene (`curate_assets.py`)
+- Embed only assets marked `use: "page"` (CC0, public domain, CC-BY, CC-BY-SA). Never ship `use: "reference"` images.
+- Download assets into the project. Hotlinks break offline and show up as 403/404 in `inspect_page.mjs`.
+- Keep the `SOURCES.md` that `curate_assets.py fetch` writes, for attribution.
+- Every `<img>` has `width`/`height` (or CSS `aspect-ratio`) to prevent layout shift, and meaningful `alt` (`alt=""` only for decorative layers).
 
 ---
 
-## 4. 3D, Canvas, Shader & Video Poster Budgets
+## 4. Canvas, WebGL and video
 
-Interactive canvases, WebGL2 shaders, and ambient video loops elevate craft only when frame zero is immediate and GPU cost stays invisible.
+Live canvases, shaders and video loops only help if the first frame is immediate and the GPU cost goes unnoticed.
 
-| Constraint | Hard Requirement |
+| Requirement | Detail |
 | :--- | :--- |
-| **Zero Blank Frame 0** | Reserve exact layout geometry via CSS `aspect-ratio` and paint a crisp static `poster` image, CSS gradient substrate, or SVG silhouette immediately before JS/WebGL/video hydrates. `inspect_page.mjs` flags empty `<canvas>` nodes automatically. |
-| **Pixel Ratio Cap** | Cap canvas backing buffer at `const dpr = Math.min(window.devicePixelRatio || 1, 2);`. Rendering 3×–4× full-viewport fragment shaders melts laptop GPUs with zero visible sharpening. |
-| **Offscreen & Hidden Tab Pause** | Pause `requestAnimationFrame` loops whenever `document.hidden` is true OR the canvas leaves the viewport (`IntersectionObserver`). |
-| **Mandatory Static Fallback** | Wrap WebGL2 initialization cleanly: fall back to Canvas 2D or crisp static CSS/SVG if WebGL is unavailable, software-throttled, or emits `webglcontextlost`. |
-| **`prefers-reduced-motion: reduce`** | Pause ambient hero videos on their static poster frame and freeze generative shaders/particles at a composed single frame (`t = 0.0`). Never leave an empty black box when reduced motion is active. |
-| **Video Compression Budget** | Ambient looping hero videos: `muted`, `playsinline`, `loop`, `preload="metadata"`, silent audio track stripped, target `<= 3 MB` (`<= 8s` seamless loop, MP4 H.264 + optional WebM). Never auto-play sound. |
-| **Single Live Stage Rule** | Limit to **at most 1** active WebGL/shader or looping video visible simultaneously in any viewport. Never layer heavy `backdrop-filter: blur(24px)` cards directly over an animating full-screen video. |
+| **Never a blank first frame** | Reserve the space with `aspect-ratio` and show a poster image, CSS gradient or SVG before JS/WebGL/video loads. `inspect_page.mjs` flags empty `<canvas>` elements. |
+| **Cap pixel ratio** | `const dpr = Math.min(window.devicePixelRatio || 1, 2);` Rendering full-screen shaders at 3–4× costs a lot of GPU for no visible gain. |
+| **Pause when not visible** | Stop `requestAnimationFrame` when `document.hidden` or when the canvas leaves the viewport (`IntersectionObserver`). |
+| **Fallback** | If WebGL2 is missing, throttled or fires `webglcontextlost`, fall back to Canvas 2D or static CSS/SVG. |
+| **Reduced motion** | Under `prefers-reduced-motion: reduce`, hold videos on the poster frame and freeze shaders/particles on a composed still. Never leave an empty box. |
+| **Video weight** | Background loops: `muted`, `playsinline`, `loop`, `preload="metadata"`, no audio track; aim for about 3 MB or less (a seamless loop of 8s or less, H.264 MP4, optional WebM). Never autoplay sound. |
+| **One live stage at a time** | At most one running shader or looping video visible in any viewport. Don't put heavy `backdrop-filter` blur cards over a moving full-screen video. |

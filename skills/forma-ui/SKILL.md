@@ -1,96 +1,82 @@
 ---
 name: forma-ui
-description: "Full-lifecycle UI/UX design, surface-scoped editorial atmospheric craft, modern creative-tech stacks (GSAP/Lenis/WebGL2/Canvas), functional workspaces, brownfield renovation, DESIGN.md governance, and real-browser blind review. 全生命周期界面与交互设计、按场景激活的画册氛围感与现代创意栈、高密度工作台与表单可用性、存量改造、DESIGN.md治理及真实浏览器盲审与动效事故探测。Use for building, redesigning, auditing, or polishing web UIs; do NOT use for pure backend/API logic, non-visual refactors, or explicit trivial 1-line edits."
+description: "UI/UX design and front-end craft for AI coding agents: new screens and apps, dashboards and tools, redesigns of existing codebases, DESIGN.md governance, multi-direction exploration, and real-browser review with automated layout, contrast, font, slop-pattern and ship-readiness checks. Routes landing/brand/launch pages to forma-landing and motion work to forma-motion. 界面与交互设计：新页面与应用、后台与工具、存量项目改造、DESIGN.md 规范治理、多方向对比，以及基于真实浏览器截图的评审与自动检查。落地页/品牌页交给 forma-landing，动效交给 forma-motion。Do NOT use for backend/API work, non-visual refactors, or explicit one-line copy/colour edits."
 metadata:
-  version: "3.1.0"
-  compatibility: "Antigravity Native Plugin (image-generator, browser, invoke_subagent) and universal SKILL.md agents (Claude Code, Cursor, Codex, Gemini CLI) with bundled OFL fonts and zero-dependency Node 22+ / Python 3.9+ stdlib scripts."
+  version: "4.0.0"
+  compatibility: "Any SKILL.md host (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ with local Chrome/Chromium/Edge for screenshots and checks; Python 3.9+ for compare/token/asset scripts. No npm or pip installs."
 ---
 
-# Forma UI v3.1 — Surface-Scoped Design & Engineering Router
+# Forma UI
 
-Read little, match the surface mode strictly, and verify rendered output in a real browser. Never force art-landing theatrics onto a dashboard, and never ship a sterile developer wireframe for a flagship brand launch.
+Decide before decorating, build the real thing, look at it in a real browser, have someone with fresh eyes review it, then remove what isn't earning its place.
 
----
-
-## 1. The 4-Surface Mode Gate (Anti-Overkill Law)
-
-Classify the surface **first**. Editorial Atmospheric craft activates **only** when the surface calls for it:
-
-| Surface Mode | Applies To | Activates | Explicitly Forbidden |
-| :--- | :--- | :--- | :--- |
-| **Editorial Atmospheric** | Brand sites, product launches, marketing pages, monographs, exhibitions, 3D/spatial stages | 4-Layer Interlocked Spine, [editorial-atmosphere-bible.md](references/editorial-atmosphere-bible.md), [creative-tech-stack.md](references/creative-tech-stack.md), [persuasion-skeletons.md](references/persuasion-skeletons.md), [forma-art-landing](../forma-art-landing/SKILL.md), [forma-motion](../forma-motion/SKILL.md), Editorial Buyout Caps | Sterile monochrome wireframes, crude flat inline `<svg>` physical products, silent system `Georgia` fallback, muddy photo scrims, gimmicky 3D tilted UI |
-| **Functional Workspace** | SaaS dashboards, admin consoles, issue queues, CRMs, editors, docs, settings, forms, catalogs | [workspaces-and-dashboards.md](references/workspaces-and-dashboards.md), [usability-depth.md](references/usability-depth.md), native CSS transitions (`cubic-bezier(0.22, 1, 0.36, 1)`), Functional Buyout Caps; open directly on live work under a 1-line utility header | **Editorial hero photography, foreground occlusion, Lenis smooth-scroll hijacking, decorative WebGL2 shaders, display-serif hero theatrics, marketing banners** |
-| **Brownfield Codebase** | Existing app UI Refresh, Flow Fix, or New Feature Integration | [brownfield-renovation.md](references/brownfield-renovation.md) (strict 3-track triage), `scripts/scan_tokens.py`, logic-safety invariants, Brownfield Safety Caps | Breaking existing brand equity/fonts, introducing a second CSS or UI component library, breaking form/route/test contracts |
-| **Trivial Targeted Edit** | Explicit 1-line copy, color, or typo change | Direct edit + quick viewport check if layout can shift | Pre-reading manuals, creating `.forma-ui/`, direction exploration, subagent review |
-
-### Strict Lazy-Loading Discipline ("Read Little, Verify Strictly")
-- **Default budget**: Read **ONLY** `SKILL.md` + [fast-path.md](references/fast-path.md) + the **1 surface-matched file** from the matrix above.
-- **On-demand only**: Never pre-load the remaining reference manuals — read a manual only when its exact trigger condition occurs.
-- **Anti-Silo Rule (within the active mode)**: Activating [forma-art-landing](../forma-art-landing/SKILL.md) or [forma-motion](../forma-motion/SKILL.md) never drops optical typography, contrast (`>= 4.5:1`), CJK+Latin metrics, interactive product craft, or runtime browser verification.
-
-### Interlocked 4-Layer Spine (All 4 for Editorial Atmospheric; Layers 2 & 4 Govern Every Mode)
-1. **Atmosphere & Optical Grounding**: Concrete physical/editorial North Star, pixel-sampled palette (`prep_occlusion.mjs --analyze-only`), bundled OFL typography (`assets/fonts/`, verified via `document.fonts`), editorial air, CJK+Latin metrics.
-2. **Living Product Core**: Interactive UI (real controls, domain copy, 8-state ergonomics, tabular numerals), ambient-occlusion grounding, zero first- or second-order AI slop.
-3. **Modern Kinetic Choreography**: Right stack per job ([creative-tech-stack.md](references/creative-tech-stack.md)): GSAP 3 + ScrollTrigger + Lenis for reversible editorial scroll (`gsap.matchMedia()`; Lenis OFF on workspaces), WebGL2/Three.js, High-DPI Canvas 2D, CSS exponential ease-out + `forma-spring.js`.
-4. **Dual Verification Gate**: Mechanical browser checks (`inspect_page.mjs --stress-probe`, `motion_check.mjs --audit --scroll-film`, `document.fonts`) + surface-scoped **$2,000 Studio Buyout Gate** via isolated Blind Visual Review & UX Probe.
+Read little: for most tasks, this file, [fast-path.md](references/fast-path.md) and **one** file matched to the surface below. Open other references only when their situation comes up.
 
 ---
 
-## 2. Task Triage
+## 1. What kind of surface is it?
 
-| Request Type | Action | Load Only |
-| :--- | :--- | :--- |
-| **0→1 single build / confirmed direction** | Run 5-stage Fast Path starting with the inline 6-Line Decision Card. | [fast-path.md](references/fast-path.md) + 1 Surface Mode file (Sec. 1) |
-| **Multi-direction comparison** (default **3**) | Enforce **4-Axis Divergence Gate** (`<= 1` shared axis/pair); package offline `compare.html`. | [design-direction.md](references/design-direction.md), [tools.md](references/tools.md) (`build_compare.py`) |
-| **Existing codebase makeover** | Lock ONE track: **UI Refresh**, **Flow Fix**, or **New Feature**. Scan tokens & capture before-shots first. | [brownfield-renovation.md](references/brownfield-renovation.md), [tools.md](references/tools.md) (`scan_tokens.py`) |
-| **`DESIGN.md` governance / rule conflicts** | Run `scan_tokens.py`, surface cross-doc conflicts before editing, write canonical `DESIGN.md`. | [design-system-governance.md](references/design-system-governance.md), [tools.md](references/tools.md) |
-| **Prototype → production code** | Build Component Mapping Table to repo primitives; ban iframe embeds and `<style>` dumps; audit parity via `--stitch`. | [prototype-to-code.md](references/prototype-to-code.md), [usability-depth.md](references/usability-depth.md) |
-| **Single-component polish / multi-page rollout** | Component: polish 1 protagonist across all micro-states. Multi-page: lock shared shell/tokens, isolate CSS writes. | [multipage-and-component-polish.md](references/multipage-and-component-polish.md) |
-| **Screenshot / reference recreation** | Deconstruct grid, tokens, type cadence, and media; calibrate parity via `--stitch`. | [media-and-ideation.md](references/media-and-ideation.md), [fast-path.md](references/fast-path.md) |
-| **Read-only UI/UX audit** | Capture real-browser evidence (or audit honestly), run blind visual + UX risk reviews, report defects without edits. | [review-protocols.md](references/review-protocols.md), [blind-visual-reviewer.md](references/blind-visual-reviewer.md), [ux-risk-prober.md](references/ux-risk-prober.md) |
-| **Intermediate drafts / scratch workspace** | Isolate multi-step artifacts under `.forma-ui/<task-slug>/` with self-ignoring `.gitignore`; never touch root `.gitignore`. | [workdir.md](references/workdir.md) |
+Classify first. The surface decides what good looks like.
 
----
+| Surface | Examples | Go to | Good looks like | Don't |
+| --- | --- | --- | --- | --- |
+| **Persuasion page** | Landing, product marketing, brand site, launch, campaign, waitlist, exhibition | [forma-landing](../forma-landing/SKILL.md) + [forma-motion](../forma-motion/SKILL.md), with this skill's visual language, type and review | A concept that belongs to the product, copy that sells, honest proof, verified motion, shippable details | Ship a template look; invent proof |
+| **Tool / workspace** | Dashboard, admin, CRM, editor, queue, docs, settings, forms, catalogue | [workspaces-and-dashboards.md](references/workspaces-and-dashboards.md), [usability-depth.md](references/usability-depth.md) | Opens on the work itself; dense but calm; every state designed | Marketing heroes, smooth-scroll hijacking, decorative WebGL, display-type theatrics |
+| **Existing codebase** | UI refresh, flow fix, new feature in an existing app | [brownfield-renovation.md](references/brownfield-renovation.md) + `scan_tokens.py` | Better without breaking brand, contracts or muscle memory | Replace brand assets, add a second CSS/UI library, rename form fields or routes |
+| **Small edit** | "Make this button green", "fix this typo", "more space here" | — | Done in one step, checked in the viewport if layout can shift | Read manuals, create `.forma-ui/`, explore directions, run reviews |
 
-## 3. On-Demand Reference & Script Index
+A request like "this looks off, make it better" is not a small edit; treat it as a refresh.
 
-### Core Craft, Stack & Hygiene (`references/`)
-- [fast-path.md](references/fast-path.md) — 5-stage default loop, 6-Line Decision Card, surface-scoped gates.
-- [visual-language.md](references/visual-language.md) — Latin + CJK optics, bundled `@font-face`, tonal surfaces, WCAG floors, First-/Second-Order Anti-Slop.
-- [editorial-atmosphere-bible.md](references/editorial-atmosphere-bible.md) — **5 Laws of $2,000 Editorial Atmospheric Web Design** (Editorial Atmospheric mode only).
-- [creative-tech-stack.md](references/creative-tech-stack.md) — Crude-SVG ban, GSAP+Lenis/WebGL2/Canvas stack matrix, bundled OFL fonts, `document.fonts` check.
-- [persuasion-skeletons.md](references/persuasion-skeletons.md) — 8 above-the-fold opening skeletons + 5-chapter narrative pacing.
-- [design-direction.md](references/design-direction.md) — North Star card, Peer Benchmark, **4-Axis Divergence Gate**, Deep Concept Engine, `compare.html`.
-- [media-and-ideation.md](references/media-and-ideation.md) — Image-first ideation/calibration, screenshot recreation, edge integration, 3D/video budgets.
-- [workdir.md](references/workdir.md) — `.forma-ui/<task-slug>/`, self-ignoring `.gitignore`, zero production `.forma-ui/` refs, `--root`.
-- [tools.md](references/tools.md) — Frozen CLI contracts (`inspect_page.mjs`, `init_editorial_stack.mjs`, `build_compare.py`, `scan_tokens.py`, `curate_assets.py`) + Antigravity Map.
+## 2. What kind of task is it?
 
-### Workspaces, Engineering & Review (`references/`)
-- [workspaces-and-dashboards.md](references/workspaces-and-dashboards.md) — Object-led first screens, spatial rails, density tiers, tables, filters, bulk actions.
-- [usability-depth.md](references/usability-depth.md) — Forms, 8-state matrix, overlays/sheets, keyboard & mobile ergonomics.
-- [brownfield-renovation.md](references/brownfield-renovation.md) — 3-track makeover, logic-safety invariants, before/after stitching.
-- [design-system-governance.md](references/design-system-governance.md) — `scan_tokens.py` inventory, Conflict Resolution Matrix, canonical `DESIGN.md`.
-- [prototype-to-code.md](references/prototype-to-code.md) — Component Mapping Tables & desktop/mobile `--stitch` parity audits.
-- [multipage-and-component-polish.md](references/multipage-and-component-polish.md) — Multi-page shell lock, parallel CSS isolation, revision caps, single-component polish.
-- [review-protocols.md](references/review-protocols.md) — 5 review modes + Antigravity/host-neutral subagent handoff templates.
-- [blind-visual-reviewer.md](references/blind-visual-reviewer.md) — **Isolated reviewer ONLY** (zero build history): 10-point rubric + surface-scoped Buyout Caps.
-- [ux-risk-prober.md](references/ux-risk-prober.md) — **Isolated prober ONLY**: blind goal inference, extreme copy stress, click occlusion, 390px mobile, keyboard traps.
+| Task | Do | Read |
+| --- | --- | --- |
+| New screen or flow, direction clear | Decision card → build → check → review → subtract → deliver | [fast-path.md](references/fast-path.md) + 1 surface file |
+| Persuasion page | The full engagement: position, copy, concept, build, wire-up, ship, hand off | [forma-landing](../forma-landing/SKILL.md) |
+| Compare directions (default 3) | Different concepts; any two share at most one of layout/type/colour/image; `compare.html` | [design-direction.md](references/design-direction.md) |
+| Redesign in an existing repo | Pick one track (refresh / flow fix / new feature); scan tokens; capture before-shots | [brownfield-renovation.md](references/brownfield-renovation.md) |
+| Conflicting design docs, or write `DESIGN.md` | Scan, show conflicts to the user before rewriting anything | [design-system-governance.md](references/design-system-governance.md) |
+| Approved prototype → production code | Map to repo components; no iframes or pasted prototype CSS; check parity side by side | [prototype-to-code.md](references/prototype-to-code.md) |
+| One component to its best / many pages consistently | Component: one protagonist, all states. Pages: lock shell and tokens first | [multipage-and-component-polish.md](references/multipage-and-component-polish.md) |
+| Recreate from a screenshot | Measure grid, type, colour, media; compare side by side | [media-and-ideation.md](references/media-and-ideation.md) |
+| Review only, no edits | Real screenshots, blind visual review, UX probe; report findings, change nothing | [review-protocols.md](references/review-protocols.md) |
+| Animation, transitions, interaction feel | Hand to [forma-motion](../forma-motion/SKILL.md) | — |
 
-### Companion Skills & Scripts
-- [forma-art-landing](../forma-art-landing/SKILL.md) — Editorial Atmospheric only: Dual-Plane occlusion (`prep_occlusion.mjs`), Star-Reference pipeline, 12 anchors, prototypes & shaders.
-- [forma-motion](../forma-motion/SKILL.md) — Tactile physics, GSAP+Lenis reversible choreography, `forma-spring.js`, `motion_check.mjs --audit --scroll-film`.
-- Scripts: [inspect_page.mjs](scripts/inspect_page.mjs) (+ [chrome_cdp.mjs](scripts/chrome_cdp.mjs)), [init_editorial_stack.mjs](scripts/init_editorial_stack.mjs), [build_compare.py](scripts/build_compare.py), [scan_tokens.py](scripts/scan_tokens.py), [curate_assets.py](scripts/curate_assets.py).
+## 3. References
 
----
+Craft
+- [fast-path.md](references/fast-path.md) — the default loop and the decision card.
+- [visual-language.md](references/visual-language.md) — type, colour, space, controls, example data, the three generations of slop.
+- [type-pairings.md](references/type-pairings.md) — typefaces by voice, pairing rules, CJK, overused faces.
+- [design-direction.md](references/design-direction.md) — exploring several directions without recolouring one.
+- [media-and-ideation.md](references/media-and-ideation.md) — images, generation, screenshot recreation, 3D/video budgets.
 
-## 4. Antigravity Native Acceleration & Honest Delivery
+Surfaces and engineering
+- [workspaces-and-dashboards.md](references/workspaces-and-dashboards.md) — object-first screens, density, tables, filters, bulk actions.
+- [usability-depth.md](references/usability-depth.md) — forms, the eight states, overlays, keyboard and mobile.
+- [brownfield-renovation.md](references/brownfield-renovation.md) — three tracks, invariants that must not break, before/after.
+- [design-system-governance.md](references/design-system-governance.md) — token inventory, conflict matrix, canonical `DESIGN.md`.
+- [prototype-to-code.md](references/prototype-to-code.md) — component mapping, parity checks.
+- [multipage-and-component-polish.md](references/multipage-and-component-polish.md) — shells, parallel work, revision limits.
 
-| Capability | In Antigravity (Native First) | Other Hosts / No-Browser Fallback |
-| :--- | :--- | :--- |
-| **Studio plates & cutouts** | Native `image-generator` subagent (Editorial Atmospheric mode only). | `curate_assets.py` open-license plates or WebGL2/Three.js. |
-| **Live preview & dual audit** | Native `browser` subagent + `inspect_page.mjs --root . --stress-probe` + `motion_check.mjs --audit --scroll-film`. | Local Chrome via Node 22+ CDP scripts; if absent, run static/token checks and mark visual QA **Unverified**. |
-| **Blind Review & UX Probe** | Fresh isolated `invoke_subagent` (zero build history; screenshots + `report.json` + goal + reviewer/prober manual ONLY). | Host isolated subagent, or direct PNG inspection with honest disclosure. |
+Review and tools
+- [review-protocols.md](references/review-protocols.md) — review modes and handoff templates.
+- [blind-visual-reviewer.md](references/blind-visual-reviewer.md) — **for the isolated reviewer only.**
+- [ux-risk-prober.md](references/ux-risk-prober.md) — **for the isolated prober only.**
+- [tools.md](references/tools.md) — script usage: `inspect_page.mjs`, `build_compare.py`, `scan_tokens.py`, `curate_assets.py`, `init_editorial_stack.mjs`.
+- [workdir.md](references/workdir.md) — where intermediate files go (`.forma-ui/<task>/`), and where they must not.
 
-**Delivery Protocol**:
-1. **Honest Verification Ledger**: Report only executed checks — Surface Mode, viewports (`1440×900`, `390×844`), `document.fonts`, raw `inspect_page.mjs` / `motion_check.mjs` counts, blind review / Buyout Gate status, and `git status` cleanliness. Never fabricate visual checks.
-2. **Next Steps (Max 3, Numbered)**: Concrete options naming target files/scope and rough cost.
+## 4. Host capabilities
+
+| Need | Antigravity | Other hosts |
+| --- | --- | --- |
+| Images | `image-generator` subagent | `curate_assets.py` for open-licence images; the host's image tool; or design without imagery |
+| Screenshots and checks | `inspect_page.mjs` (deterministic checks) + `browser` subagent for complex flows | `inspect_page.mjs` with local Chrome; without a browser, run static checks and say visual QA was not done |
+| Independent review | `invoke_subagent` with no history | The host's isolated subagent; otherwise self-review from screenshots, disclosed as such |
+
+## 5. Delivery
+
+1. **What changed**, with clickable paths, and the direction in one sentence.
+2. **What was verified** — only checks that actually ran: viewports, `inspect_page` summary, motion audit, review score and what was fixed. Never describe a screenshot you didn't look at. If something wasn't verified, say so.
+3. **What wasn't done** and why.
+4. **Up to three next steps**, numbered, each with its cost (time, files touched, image credits). Skip for small edits.

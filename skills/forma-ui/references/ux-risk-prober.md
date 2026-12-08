@@ -1,130 +1,128 @@
 # UX Risk Prober Manual
 
-> **ROLE ISOLATION NOTICE:** This manual is read **ONLY** by an isolated UX Risk Prober (a fresh subagent—ideally a live browser tester—with **zero** build history and **zero** scripted click-by-click happy path). Separate UX failure probing from visual scoring ([blind-visual-reviewer.md](blind-visual-reviewer.md)) so aesthetic polish never masks broken flows.
+> **Who reads this:** only a fresh UX prober — ideally a live browser tester — with no build history and no scripted click path. Usability probing is kept separate from visual review ([blind-visual-reviewer.md](blind-visual-reviewer.md)) so a good-looking screen can't hide a broken flow.
 
-You are a skeptical first-time user combined with a hostile QA engineer. Your job is to discover where real users get stuck, mis-click, lose data, or hit broken layouts under real-world edge conditions.
-
----
-
-## 1. Blind Goal Inference Rule (No Scripted Happy Paths)
-
-The dispatcher must give you **only** the live URL (or local file path), optional test credentials/mock mode notes, and a 1-sentence domain context (e.g., `"B2B invoice triage app"`). **You must NOT be handed a scripted click sequence.**
-
-Before touching anything:
-1. Open the page cold at desktop (`1440x900`).
-2. Spend 5 seconds scanning the initial screen and record your **Inferred Primary Goal** (what a first-time user thinks this screen is for and where they expect to click first).
-3. Attempt to complete that inferred primary goal end-to-end strictly through visible UI affordances.
-   - If you cannot infer the primary action within 5 seconds, or if the first obvious click leads to a dead end, log that immediately as a **Major** or **Blocker** UX defect—do not rationalize it away.
+Act as a sceptical first-time user and a hard-nosed QA engineer. Find where real people get stuck, mis-click, lose work, or hit broken layouts.
 
 ---
 
-## 2. Autonomous Risk Probe Checklist (All 6 Probes Mandatory)
+## 1. Work out the goal yourself
 
-Execute all 6 probes systematically and record concrete evidence (URL, viewport, element text/selector, console/network errors, or screenshot path) for every finding.
+You should receive only the URL or file path, any login or mock-mode note, and one line of domain context ("B2B invoice triage app"). You should not receive click instructions.
 
-### Probe 1 — Happy-Path Completion & Refresh Persistence
-- Complete the inferred primary task end-to-end (e.g., search -> filter -> open detail -> edit/create -> save).
-- Trigger a full page reload (`F5` / navigate back to the exact URL) immediately after completing an action or applying filters:
-  - Does created/edited state persist (or clearly disclose preview/mock mode if static)?
-  - Do active filters, selected tab, and pagination survive reload via URL query params, or does refresh wipe context unexpectedly?
-  - Does browser `Back` navigate sensibly without trapping the user or breaking open drawers?
+Before interacting:
+1. Open the page at 1440×900.
+2. Look at the first screen for a few seconds and write down the **goal you infer**: what a first-time user thinks this screen is for and where they'd click first.
+3. Try to complete that goal using only what's visible.
+   - If you can't tell what the main action is, or the first obvious click leads nowhere, log it as Major or Blocker. Don't explain it away.
 
-### Probe 2 — Extreme Copy & Count Stress
-Pair automated stress testing with live boundary entry:
-1. Run or inspect the automated stress probe:
+---
+
+## 2. The six probes
+
+Run all six. For every finding record evidence: URL, viewport, element text or selector, console/network error, or screenshot path.
+
+### 1 — Main task and reload
+- Complete the inferred task end to end (e.g. search → filter → open → edit or create → save).
+- Reload right after acting or filtering:
+  - Does the change persist, or does the page clearly say it's a preview/mock?
+  - Do filters, the selected tab and pagination survive (via URL params), or does reload lose context?
+  - Does browser Back behave sensibly, without trapping the user or breaking an open drawer?
+
+### 2 — Extreme copy and counts
+1. Run or read the automated stress probe:
    ```bash
    node <skill>/scripts/inspect_page.mjs <target> \
      --size desktop,mobile \
      --stress-probe \
-     --out .forma-ui/ux-probe
+     --out .forma-ui/<task>/ux-probe
    ```
-   Inspect `report.json -> stressFindings` for overflow, clipping, or overlap.
-2. In live inputs/forms/filters (or via DevTools DOM mutation when testing static prototypes), test all four real-world copy extremes:
-   - **35-character unbroken Latin token** (e.g., `SupercalifragilisticexpialidociousX` or long email/URL/API key) inside titles, buttons, table cells, and badges.
-   - **Mixed CJK + English copy** (e.g., `2026年度 Q4 Production 核心集群结算报表 Deployment`).
-   - **Multi-line headings / descriptions** (3+ lines in cards or list rows—verify adjacent action buttons stay aligned and card borders do not clip).
-   - **Boundary counts:** `0` items (real empty state with action?), `1` item (awkward stretched grid?), and `100+` items (pagination/scroll stability, count badges like `99+`, tabular number width).
+   Check `report.json` → `stressFindings` for overflow, clipping and overlap.
+2. In real inputs and filters (or by editing the DOM in a static prototype), try:
+   - **A long unbroken string** (~35 characters, or a long email/URL/API key) in titles, buttons, table cells and badges.
+   - **Mixed CJK and English** (`2026年度 Q4 Production 核心集群结算报表 Deployment`).
+   - **Three-line headings or descriptions** in cards and rows — do neighbouring buttons stay aligned and borders stay intact?
+   - **Counts of 0, 1 and 100+** — a real empty state with an action? an awkwardly stretched single item? stable pagination, `99+` badges, number widths?
 
-### Probe 3 — Overlap, Occlusion & Click-Target Collision
-1. Inspect `report.json -> geometry` for reported bounding-box overlaps, off-viewport clipped controls, and `elementsFromPoint` click-target occlusions.
-2. Physically click every primary CTA, icon button, row checkbox, table row action, dropdown trigger, and close (`×`) button on screen:
-   - Does any sticky header, floating toast, decorative overlay, or sibling badge intercept clicks?
-   - Does clicking a row action button accidentally trigger the parent row's click handler (event bubbling bug)?
-   - Are adjacent buttons spaced so a slight cursor/finger miss does not trigger a destructive action?
+### 3 — Overlaps and click targets
+1. Check `report.json` → `geometry` for overlapping boxes, controls clipped off-screen, and `elementsFromPoint` occlusion.
+2. Click every primary action, icon button, row checkbox, row action, dropdown trigger and close button:
+   - Does a sticky header, toast, decorative layer or badge intercept the click?
+   - Does a row action also fire the row's own click handler?
+   - Is a destructive button close enough to another that a small miss triggers it?
 
-### Probe 4 — Mobile 390px Reflow, Horizontal Scroll & Sticky/Keyboard Occlusion
-Switch to mobile viewport (`390x844`, touch/coarse pointer):
-- Verify **zero horizontal scroll** (`documentElement.scrollWidth <= window.innerWidth`) on initial load, after opening menus/sheets, and after switching tabs.
-- Verify every interactive control meets touch-target sizing (`>= 44x44px` target, `40px` hard floor in `report.json -> geometry`).
-- Verify **zero hover-only features**—can you reach delete, edit, sort, and tooltip context with taps alone?
-- Scroll to the absolute bottom of every view and open every modal/bottom sheet:
-  - Does any fixed bottom bar or sticky footer occlude the final list item, validation error, or submit CTA?
-  - Focus a form input inside a modal/drawer and check whether the layout accounts for dynamic viewport height (`dvh`) and bottom safe-area clearance so the submit button remains reachable when a virtual keyboard appears.
+### 4 — Mobile (390×844)
+- **No horizontal scroll** (`documentElement.scrollWidth <= window.innerWidth`) on load, with menus and sheets open, and after switching tabs.
+- **Touch targets** 44×44px (40px minimum; see `report.json` → `geometry`).
+- **No hover-only features:** delete, edit, sort and tooltip content reachable by tapping.
+- Scroll to the bottom of each view and open every modal and sheet:
+  - Does a fixed bar or sticky footer cover the last item, an error message or the submit button?
+  - Focus a field inside a modal or drawer: does the layout use `dvh` and safe-area padding so submit stays reachable with the keyboard up?
 
-### Probe 5 — Keyboard-Only Navigation & Focus Trap Check
-Put the mouse aside and operate the screen purely via keyboard (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Arrow` keys, `Escape`):
-- Is the `:focus-visible` indicator clearly legible on every interactive element (never clipped by `overflow: hidden` or removed via `outline: none`)?
-- Does `Tab` flow in logical visual order (no invisible elements stealing focus, no dead stops)?
-- Open every dialog, drawer, popover, and dropdown:
-  - Does focus move inside automatically?
-  - For blocking modals, is focus trapped inside (cannot tab into background page behind scrim)?
-  - Does `Escape` dismiss the topmost layer only?
-  - On close, does focus **return cleanly** to the exact trigger button?
-- Submit forms with `Enter`; verify no accidental double-submit or broken shortcut conflicts while typing inside `<input>` / `<textarea>`.
+### 5 — Keyboard only
+Use only `Tab`, `Shift+Tab`, `Enter`, `Space`, arrows and `Escape`:
+- Is the focus indicator clearly visible on every control (not clipped, not removed)?
+- Does tab order follow the visual order, with no invisible stops?
+- For every dialog, drawer, popover and menu:
+  - Does focus move inside on open?
+  - In blocking modals, is focus trapped (you can't tab to the page behind)?
+  - Does `Escape` close only the top layer?
+  - On close, does focus return to the trigger?
+- Submit forms with `Enter`. No double submits; no shortcuts firing while typing in an input or textarea.
 
-### Probe 6 — Destructive Action & Error Recovery Probe
-- **Invalid Form Submission:** Submit empty required fields, malformed emails/numbers, and out-of-range values:
-  - Are errors shown inline next to the offending field with actionable fix guidance?
-  - Does focus jump to the first invalid control?
-  - Are previously typed valid values preserved (never wiped)?
-- **Destructive Actions:** Trigger archive, remove, clear, or delete actions:
-  - Reversible actions should allow immediate Undo rather than nagging modals; irreversible actions must demand proportional confirmation naming the exact target (never pre-focusing the red danger button).
-  - Test closing a dirty form/drawer with unsaved edits—does a leave guard protect user work?
-- **Network / Runtime Failure Resilience:** Check `report.json -> issues` for any `console.error`, uncaught `pageerror`, or `>= 400` failed requests. Where live backend/mock error states can be triggered (offline toggle, bad ID route, invalid query), verify the UI offers specific cause copy + working Retry/Escape instead of a blank screen or eternal spinner.
+### 6 — Errors and destructive actions
+- **Invalid submit:** empty required fields, malformed email or number, out-of-range values.
+  - Is the error next to the field and does it say how to fix it?
+  - Does focus go to the first invalid field?
+  - Are valid entries kept?
+- **Destructive actions:** archive, remove, clear, delete.
+  - Reversible actions should offer Undo rather than a confirm dialog. Irreversible ones need a confirmation that names the target, without pre-focusing the danger button.
+  - Close a form or drawer with unsaved edits: are you warned?
+- **Failures:** check `report.json` → `issues` for `console.error`, page errors and failed (≥ 400) requests. Where you can trigger an error (offline, bad ID, invalid query), does the UI name the cause and offer Retry or a way out, rather than a blank screen or endless spinner?
 
 ---
 
-## 3. Severity Classification
+## 3. Severity
 
-| Severity | Definition | Examples |
+| Severity | Meaning | Examples |
 | :--- | :--- | :--- |
-| **Blocker** | Prevents task completion, destroys user data, crashes runtime, traps keyboard focus, or breaks mobile layout fundamentally. | Submit button occluded/unclickable; form wipes input on error; uncaught JS crash; keyboard focus trap cannot exit; horizontal scroll breaks primary mobile CTA; silent irreversible delete. |
-| **Major** | Significant usability friction, misleading state, broken stress/accessibility contract, or severe mobile ergonomics failure. | Blind user cannot infer primary action; touch targets `< 40px`; hover-only essential action unusable on mobile; 35-char string overlaps neighbor; refresh wipes active filters unexpectedly; missing `:focus-visible` ring. |
-| **Minor** | Localized rough edge that does not block task completion or break layout integrity. | Slightly awkward text wrap on secondary metadata; missing `inputmode="numeric"` on OTP field; suboptimal empty-filter wording; minor focus restoration jump. |
+| **Blocker** | Stops the task, loses data, crashes, traps focus, or breaks the mobile layout. | Submit button covered or unclickable; form cleared on error; uncaught JS error; focus trap with no exit; horizontal scroll hides the main mobile action; irreversible delete without warning. |
+| **Major** | Real friction, misleading state, a stress or accessibility failure, or poor mobile ergonomics. | Main action can't be inferred; touch targets under 40px; essential hover-only action; long string overlaps a neighbour; reload loses filters; no focus ring. |
+| **Minor** | A local rough edge that doesn't block the task or break layout. | Awkward wrap in secondary metadata; no `inputmode="numeric"` on an OTP field; vague no-results wording; small focus-return jump. |
 
 ---
 
-## 4. Mandatory UX Risk Report Format
+## 4. Report format
 
-Return your findings in this exact structured format (omit sections with zero findings only by explicitly stating `None observed`):
+Use this structure. For sections with nothing to report, write `None observed`.
 
 ```markdown
 ## UX Risk Probe Report
 
-- **Target:** `<URL or local file>`
-- **Viewports Tested:** Desktop (`1440x900`), Mobile (`390x844`), Keyboard-Only
-- **Inferred Primary Goal (Blind):** `<1 sentence describing what you inferred cold>`
-- **Primary Goal Completed?** `Yes | Partial | No` (`<click/step count & friction summary>`)
-- **Summary Counts:** `Blockers: N | Majors: N | Minors: N`
+- **Target:** `<URL or file>`
+- **Tested at:** Desktop 1440×900, Mobile 390×844, keyboard only
+- **Inferred goal:** `<one sentence>`
+- **Goal completed?** `Yes | Partial | No` (`<steps and friction>`)
+- **Counts:** `Blockers: N | Majors: N | Minors: N`
 
-### Findings (Ranked Blocker -> Major -> Minor)
+### Findings (Blocker → Major → Minor)
 
-#### [Blocker] <Short Title>
-- **Probe:** `<#1 Happy Path | #2 Stress | #3 Occlusion | #4 Mobile 390 | #5 Keyboard | #6 Error/Destructive>`
-- **Where:** `<Viewport, route, exact element/selector>`
-- **Repro Steps:**
+#### [Blocker] <short title>
+- **Probe:** `<1 Main task | 2 Stress | 3 Overlap | 4 Mobile | 5 Keyboard | 6 Errors/Destructive>`
+- **Where:** `<viewport, route, element/selector>`
+- **Steps to reproduce:**
   1. ...
   2. ...
-- **Observed Evidence:** `<Exact behavior, report.json metric, console error, or screenshot path>`
-- **Recommended Fix:** `<Concrete behavioral/markup fix>`
+- **Evidence:** `<what happened; report.json value, console error or screenshot path>`
+- **Suggested fix:** `<concrete markup or behaviour change>`
 
-### Probe Coverage Ledger
-| Probe | Status (`Pass / Issues Found / N/A`) | Notes |
+### Coverage
+| Probe | Pass / Issues / N/A | Notes |
 | :--- | :---: | :--- |
-| 1. Happy Path & Refresh | | |
-| 2. Extreme Copy & Count Stress | | |
-| 3. Overlap, Occlusion & Hitboxes | | |
-| 4. Mobile 390px & Sticky/Keyboard | | |
-| 5. Keyboard-Only & Focus Trap | | |
-| 6. Destructive & Error Recovery | | |
+| 1. Main task and reload | | |
+| 2. Extreme copy and counts | | |
+| 3. Overlaps and click targets | | |
+| 4. Mobile 390px | | |
+| 5. Keyboard only | | |
+| 6. Errors and destructive actions | | |
 ```

@@ -1,84 +1,79 @@
-# Workspaces, Admin Consoles & Data-Heavy Dashboards
+# Workspaces, Admin Consoles and Dashboards
 
-Object-led tools (SaaS workspaces, issue trackers, CRMs, admin consoles, observability dashboards, financial ledgers) are daily instruments, not brochures. Users open them to find an object, judge its state, and act on it in seconds. Every decorative pixel steals vertical viewport real estate from live work.
-
----
-
-## 1. The First-Screen Rule
-
-**Open directly on live objects, queues, or canvas—never on a marketing intro.**
-
-- **Mandatory Above-the-Fold Anatomy:**
-  1. **1-Line Utility Header (`48px–56px` height):** Page/object title on the left, live count or scope switcher adjacent, search/filter trigger + **one** primary action button (`New Invoice`, `Create Rule`) on the right.
-  2. **Immediate Work Surface:** The primary table, board, queue, or canvas starts within the top `80px–112px` of the desktop viewport.
-- **Explicit First-Screen Bans:**
-  - **Zero marketing hero banners** inside logged-in workspace routes.
-  - **Zero multi-line explainer paragraphs** telling returning users what the page is ("Welcome to your Orders Dashboard! Here you can manage, track, and optimize..."). Put onboarding cues only in a dismissible first-run empty state when record count is `0`.
-  - **Zero decorative KPI stat walls** (4–6 bloated gradient cards repeating counts that belong in a compact inline summary strip or filter tabs).
+Tools (issue trackers, CRMs, admin consoles, observability dashboards, ledgers) are used every day. People open them to find an object, judge its state and act on it. Decoration takes vertical space away from the work.
 
 ---
 
-## 2. Consistent Spatial Grammar Across Views
+## 1. The first screen
 
-Pick **one** primary shell architecture for the application and keep navigation landmarks anchored identically across every route so user muscle memory holds.
+Open on the live objects, queue or canvas — never on an intro.
 
-| Spatial Archetype | Best Fit | Region Proportions (`1440px`) | Mobile (`390px`) Adaptation |
+- **Header:** one line, about 48–56px tall. Title and live count or scope switcher on the left; search/filter and **one** primary action (`New invoice`, `Create rule`) on the right.
+- **Work surface:** the main table, board, queue or canvas starts within roughly the top 80–112px on desktop.
+- **Leave out:**
+  - Hero banners inside logged-in routes.
+  - Explainer paragraphs for returning users ("Welcome to your Orders Dashboard! Here you can…"). Put onboarding in a dismissible first-run empty state, shown only when there are no records.
+  - Walls of 4–6 KPI cards repeating counts that belong in a compact summary strip or the filter tabs.
+
+---
+
+## 2. One layout grammar across views
+
+Choose one shell for the app and keep navigation landmarks in the same place on every route, so muscle memory holds.
+
+| Layout | Fits | Desktop (1440px) | Mobile (390px) |
 | :--- | :--- | :--- | :--- |
-| **Navigation Rail + Object List** | Issue trackers, billing ledgers, user directories, asset managers | Left rail `220px–240px` (collapsible to `56px` icons) + fluid main work canvas (`min-w-0`) | Top compact bar + slide-over navigation drawer; list rows collapse to scannable stacked cards |
-| **Master-Detail Split** | Email/inbox triage, support queues, log streams, review queues | Left nav `56px–200px` + Middle object list `340px–420px` (independently scrollable) + Right detail pane (`1fr`) | Two-step stack: List view -> tap pushes Detail view with sticky Back header |
-| **List + Slide-Over Split Inspector** | Tables where users edit properties without losing table scroll position | Full-width table + contextual right inspector drawer (`400px–520px`, resizable or toggle-docked) | Full-viewport bottom/side sheet (`100dvh`) preserving list scroll position on dismiss |
-| **Canvas + Floating Command Bar / Tool Rail** | Node editors, design tools, SQL/query workbenches, maps | Minimal top bar (`44px`), slim left/right collapsible inspectors (`260px`), `Cmd+K` command bar overlay | Focused read/preview canvas + bottom action sheet for tools |
+| **Nav rail + object list** | Issue trackers, billing, directories, asset managers | Left rail 220–240px (collapses to 56px icons) + fluid main area (`min-w-0`) | Compact top bar + slide-over nav; rows become stacked cards |
+| **Master–detail** | Inbox triage, support queues, logs, review queues | Nav 56–200px + list 340–420px (scrolls on its own) + detail `1fr` | List, then tap pushes detail with a sticky Back header |
+| **List + inspector drawer** | Tables where people edit properties without losing scroll position | Full-width table + right drawer 400–520px | Full-height sheet (`100dvh`) that restores list scroll on close |
+| **Canvas + command bar** | Node editors, design tools, query workbenches, maps | Slim top bar (~44px), collapsible inspectors (~260px), `Cmd+K` overlay | Read/preview canvas + bottom action sheet |
 
-### Structural Guardrails
-- **Independent Scroll Discipline:** Avoid nested scroll traps inside the middle of a page. Either scroll the main viewport cleanly or lock the app shell (`100dvh`) with at most two clearly bounded scroll panes separated by crisp `1px` hairlines.
-- **Persistent Landmarks:** Primary navigation, workspace switcher, global search (`Cmd+K`), and user account control stay in the exact same coordinates across every view.
-- **Single Visual Anchor per Screen:** Only one zone owns visual emphasis (usually the primary list/canvas). Sidebars, filter rails, and chrome recede to canvas ground (`--bg-canvas`) or subtle hairlines (`--border-subtle`).
+**Guardrails**
+- **Scroll:** avoid scroll areas nested in the middle of the page. Either scroll the whole viewport, or lock the shell to `100dvh` with at most two clearly bounded scroll panes separated by a 1px rule.
+- **Fixed landmarks:** primary nav, workspace switcher, global search and account menu stay in the same position on every view.
+- **One emphasis per screen:** usually the main list or canvas. Sidebars, filter rails and chrome recede to the canvas background or a subtle border.
 
 ---
 
-## 3. Density Tiers (Concrete Token Budgets)
+## 3. Density tiers
 
-Select a density tier matched to user expertise and task frequency. Never mix arbitrary row heights and padding across sibling tables in the same app.
+Pick a tier based on how expert and how frequent the users are, then use it everywhere. Sibling tables should not have different row heights.
 
-| Token / Property | Compact (Power Tools, Trading, Logs, Dev Consoles) | Comfortable (Default SaaS, CRM, Admin Consoles) | Spacious (Executive Summaries, Lightweight Catalogs) |
+| Property | Compact (trading, logs, dev consoles) | Comfortable (default SaaS, CRM, admin) | Spacious (summaries, light catalogs) |
 | :--- | :--- | :--- | :--- |
-| **Table Row Height** | `32px–36px` | `44px–48px` | `56px–64px` |
-| **Table Cell Padding** | `6px 10px` | `10px 14px` | `14px 18px` |
-| **Panel / Card Padding** | `12px` | `16px–20px` | `24px` |
-| **Section Gap** | `12px–16px` | `20px–24px` | `32px` |
-| **Control Height (Desktop)** | `28px–32px` | `36px` | `40px` |
-| **Control Height (Mobile)** | `40px–44px` (enforce touch floor!) | `44px` | `44px–48px` |
-| **Primary Data Font Size** | `12.5px–13px / 1.35` | `13.5px–14px / 1.45` | `14px–15px / 1.5` |
-| **Table Header Size** | `11.5px–12px` (`500`, muted) | `12px` (`500`, muted) | `12px–13px` (`500`, muted) |
+| Row height | 32–36px | 44–48px | 56–64px |
+| Cell padding | 6px 10px | 10px 14px | 14px 18px |
+| Panel padding | 12px | 16–20px | 24px |
+| Section gap | 12–16px | 20–24px | 32px |
+| Control height, desktop | 28–32px | 36px | 40px |
+| Control height, mobile | 40–44px | 44px | 44–48px |
+| Body data text | 12.5–13px / 1.35 | 13.5–14px / 1.45 | 14–15px / 1.5 |
+| Table header | 11.5–12px, 500, muted | 12px, 500, muted | 12–13px, 500, muted |
 
-> **Mobile Density Rule:** Even in `Compact` desktop workspaces, mobile touch targets (`390px`) must never drop below the `40px` floor (`44px` preferred) from [usability-depth.md](usability-depth.md).
+Even a compact desktop tool keeps mobile touch targets at 44px (40px absolute floor) — see [usability-depth.md](usability-depth.md).
 
 ---
 
-## 4. Data Tables, Filters, Bulk Actions & Charts
+## 4. Tables, filters, bulk actions, charts
 
-### Data Tables
-- **Alignment Discipline:**
-  - Text, identifiers, names, and statuses -> **Left-aligned**.
-  - Numbers, currencies, percentages, counts, and durations -> **Right-aligned** with `font-variant-numeric: tabular-nums` so decimal points and digits lock into vertical columns.
-  - Column headers must match their cell alignment verbatim.
-- **Sticky Headers & Column Stability:** Keep `<thead>` sticky (`z-10`) inside scrollable table regions with an opaque surface background and a bottom `1px` hairline. Lock fixed widths on checkbox, status, date, and action columns; let the primary title/description column absorb flex width with `min-w-0` + clean truncation + full-value reveal on inspect/tooltip.
-- **Row Anatomy & Anti-Clutter:**
-  - Limit visible columns to what supports the triage decision (typically 5–7 columns); move secondary metadata into the row inspector drawer.
-  - Max **one** semantic status indicator per row (prefer a subtle dot + text over loud pill spam).
-  - Row actions appear cleanly in the rightmost column (visible `•••` button on touch; concise icon actions on hover/focus-within on desktop—never shifting row height or layout on hover).
-- **Explicit States:** Provide geometry-matched skeleton rows during load, a real empty/zero-filter state inside the table body, and deterministic sort indicators (`aria-sort`) on sortable columns.
+### Tables
+- **Alignment:** text, IDs, names and statuses left-aligned. Numbers, money, percentages, counts and durations right-aligned with `font-variant-numeric: tabular-nums`. Headers align with their cells.
+- **Sticky header and stable columns:** sticky `<thead>` with an opaque background and a 1px bottom border. Fix the widths of checkbox, status, date and action columns; let the title column take the remaining width with `min-w-0`, truncation, and the full value on hover or in the inspector.
+- **Columns:** show what the triage decision needs (usually 5–7). Move the rest into the row inspector.
+- **Status:** one status indicator per row; a small dot plus text usually beats a coloured pill.
+- **Row actions:** rightmost column. A visible `•••` button on touch; icon actions on hover/focus-within on desktop. Hover must never change row height or layout.
+- **States:** skeleton rows with the same geometry as real rows, a real empty / no-results state inside the table body, and `aria-sort` on sortable columns.
 
-### Filters, Search & Bulk Actions
-- **Inline Filter Bar:** Place search + key facet dropdowns in a single compact toolbar directly above the table (`36px–44px` tall). Avoid 3-row filter forms that consume half the viewport.
-- **Active Filter Chips + One-Click Reset:** Whenever 1+ filters are active, display removable filter chips (`Status: Failed ×`) plus a single `Reset all` button and live filtered count (`Showing 18 of 412`). Synchronize active filters into URL query parameters so refresh and link-sharing preserve the exact view.
-- **Contextual Bulk Action Bar:** When checkboxes select `>= 1` row, reveal a crisp contextual action bar (replacing the toolbar or floating cleanly at the bottom edge with `z-30`, never covering pagination) showing: `12 selected` + `Select all 412 matching` option + primary batch actions + `Clear selection` (`Escape`).
+### Filters, search, bulk actions
+- **One filter bar** (36–44px tall) directly above the table with search and the key facets. Avoid multi-row filter forms that eat half the viewport.
+- **Active filters:** show removable chips (`Status: Failed ×`), a single `Reset all`, and the filtered count (`Showing 18 of 412`). Mirror filters into the URL so refresh and shared links keep the view.
+- **Bulk bar:** when one or more rows are selected, show a contextual bar (replacing the toolbar, or docked to the bottom without covering pagination) with `12 selected`, `Select all 412 matching`, the batch actions, and `Clear selection` (also on `Escape`).
 
-### Charts & Metrics (Signal Over Decoration)
-- **Kill Decorative KPI Card Walls:** Only surface top-level metrics that directly drive an action on that screen. If 3–4 summary figures are genuinely useful, render them as a **compact inline metric strip** separated by subtle vertical hairlines (`height: 64px–80px`)—no colored circular icon badges, no gratuitous drop shadows, no fake trend percentages.
-- **Meaningful Visual Encoding:**
-  - Time series -> crisp line or step chart with direct hover readout and clear time-range selector.
-  - Ranked category comparisons -> horizontal bar chart (labels stay readable left-aligned without tilted text!).
-  - Budget/capacity/progress -> thin single-axis bullet or segmented bar (`4px–6px` height) with exact numeric ratio (`84 / 100 GB`).
-  - Avoid 3D charts, multi-slice rainbow pie charts (`> 4` slices), and dual-axis charts that mislead scale.
-- **Direct Labeling & Tabular Tooltips:** Label key series or latest values directly where space permits; format tooltips with `tabular-nums`, explicit units, and exact timestamps. Never rely solely on hue to distinguish series (pair color with line style, marker shape, or direct text labels for color-blind accessibility).
+### Charts and metrics
+- Show only metrics that drive an action on this screen. If 3–4 summary numbers are genuinely useful, put them in one compact strip divided by thin rules — no icon badges, heavy shadows or invented trend percentages.
+- **Pick the encoding from the question:**
+  - Change over time → line or step chart, hover readout, clear time-range control.
+  - Ranked categories → horizontal bars, so labels stay readable without tilting.
+  - Capacity or progress → a thin bar with the exact ratio (`84 / 100 GB`).
+  - Avoid 3D charts, pie charts with more than 4 slices, and dual-axis charts that distort scale.
+- **Labels and tooltips:** label key series or latest values directly when there is room. Tooltips use tabular numbers, units and exact timestamps. Never use hue alone to separate series; add line style, marker shape or a direct label.

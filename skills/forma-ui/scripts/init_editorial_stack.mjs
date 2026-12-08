@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * init_editorial_stack.mjs — Zero-dependency Forma UI v3.0 production scaffolder.
+ * init_editorial_stack.mjs — Zero-dependency Forma UI v4 starter scaffolder for persuasion pages.
  *
- * Bootstraps an editorial atmospheric project wired to the 4-Layer Interlocked Spine:
- *   1. Bundled OFL editorial fonts + @font-face declarations
- *   2. Pixel-sampled palette tokens aligned with prep_occlusion.mjs --analyze-only
- *   3. GSAP 3 + ScrollTrigger + Lenis clock-sync & gsap.matchMedia() motion helper
- *   4. WebGL2 GLSL optical light-veil shader (DPR <= 2, IO pause, reduced-motion static)
- *   5. Canonical DESIGN.md starter locked to the 4-Layer Interlocked Spine
+ * Writes a starting point that you are expected to change once a concept is chosen:
+ *   1. Bundled OFL fonts + @font-face (an offline fallback, not a house style)
+ *   2. Palette tokens that can be replaced with values from prep_occlusion.mjs --analyze-only
+ *   3. Optional GSAP 3 + ScrollTrigger (+ Lenis) motion helper with gsap.matchMedia() reduced-motion handling
+ *   4. Optional WebGL2 light shader (DPR <= 2, pauses offscreen, static under reduced motion)
+ *   5. A DESIGN.md starter to fill in
  *
  * Stacks:
- *   - standalone-editorial (default): modular HTML + tokens.css + styles.css + motion.js + shader.js + app.js
- *   - vite-react-tailwind: Vite + React + Tailwind CSS v4 + GSAP + Lenis production project
+ *   - standalone-editorial (default): HTML + tokens.css + styles.css + motion.js + shader.js + app.js
+ *   - vite-react-tailwind: Vite + React + Tailwind CSS v4 + GSAP + Lenis project
  */
 
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ const BUNDLED_FONTS_DIR = path.resolve(__dirname, '..', 'assets', 'fonts');
 const VALID_STACKS = new Set(['standalone-editorial', 'vite-react-tailwind']);
 
 function printHelp() {
-  console.log(`forma-ui init_editorial_stack.mjs — v3.0 Editorial Atmospheric Stack Scaffolder
+  console.log(`forma-ui init_editorial_stack.mjs — starter scaffold for a persuasion page
 
 USAGE:
   node init_editorial_stack.mjs <target_dir> [options]
@@ -37,8 +37,8 @@ OPTIONS:
   -h, --help       Show this help message
 
 EXAMPLES:
-  node skills/forma-ui/scripts/init_editorial_stack.mjs ./my-flagship
-  node skills/forma-ui/scripts/init_editorial_stack.mjs ./my-app --stack vite-react-tailwind --name atelier-optics
+  node skills/forma-ui/scripts/init_editorial_stack.mjs ./my-launch
+  node skills/forma-ui/scripts/init_editorial_stack.mjs ./my-app --stack vite-react-tailwind --name product-launch
   node skills/forma-ui/scripts/init_editorial_stack.mjs /tmp/preview --dry-run
 `);
 }
@@ -184,14 +184,14 @@ function buildTokensCss(fontFiles, { urlPrefix, tailwindV4 }) {
 `
     : '';
 
-  return `/* Forma UI v3.0 — Editorial Atmospheric Tokens
- * Replace --plate-* values directly from:
- *   node skills/forma-art-landing/scripts/prep_occlusion.mjs <plate.png> --mode auto --analyze-only
+  return `/* Forma UI v4 — starter tokens. Replace these with your own palette.
+ * If the page is built around a photograph, you can sample starting values with:
+ *   node skills/forma-landing/scripts/prep_occlusion.mjs <plate.png> --mode auto --analyze-only
  */
 ${twBlock}
 ${fontFaces}
 :root {
-  /* Pixel-sampled optical plate palette (prep_occlusion.mjs --analyze-only) */
+  /* Starter palette (replace; prep_occlusion.mjs --analyze-only can sample one from an image) */
   --plate-ground: #f3efe6;
   --plate-surface: #fbf9f4;
   --plate-ink: #1a1917;
@@ -207,7 +207,7 @@ ${fontFaces}
 
   /* Unified motion grammar */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
   --dur-micro: 150ms;
   --dur-reveal: 520ms;
   --dur-chapter: 720ms;
@@ -223,14 +223,14 @@ ${fontFaces}
 
 function buildShaderJs() {
   return `/**
- * shader.js — Forma UI v3.0 WebGL2 GLSL optical light-veil / caustic shader.
+ * shader.js — Forma UI v4 optional WebGL2 light shader. Delete it if the concept doesn't need it.
  *
  * Production guardrails:
  *   - DPR hard-capped at <= 2
  *   - IntersectionObserver pauses GPU loop when offscreen
  *   - document.visibilitychange pauses when tab is backgrounded
- *   - prefers-reduced-motion: reduce renders 1 static atmospheric frame (0 rAF loop)
- *   - Graceful Canvas 2D warm optical veil fallback if WebGL2 is unavailable
+ *   - prefers-reduced-motion: reduce renders 1 static frame (0 rAF loop)
+ *   - Canvas 2D fallback if WebGL2 is unavailable
  */
 
 function parseCssHexOrRgb(raw, fallback) {
@@ -551,10 +551,11 @@ export function mountOpticalVeil(canvas, options = {}) {
 
 function buildStandaloneMotionJs() {
   return `/**
- * motion.js — Forma UI v3.0 GSAP 3 + ScrollTrigger + Lenis clock-sync helper
- * with gsap.matchMedia() reduced-motion teardown and zero-dep rAF fallback.
+ * motion.js — Forma UI v4 GSAP 3 + ScrollTrigger helper (Lenis is used only if you load it)
+ * with gsap.matchMedia() reduced-motion teardown and a dependency-free rAF fallback.
  *
- * Keep disableLenis: true on dense SaaS workspaces, tables, and form flows.
+ * Smooth scroll is off unless the concept needs it. Never use Lenis on tools,
+ * workspaces, tables or forms (pass disableLenis: true).
  */
 
 export function initEditorialMotion(options = {}) {
@@ -562,7 +563,7 @@ export function initEditorialMotion(options = {}) {
     gsap = globalThis.gsap || null,
     ScrollTrigger = globalThis.ScrollTrigger || null,
     Lenis = globalThis.Lenis || null,
-    disableLenis = false,
+    disableLenis = true,
     parallaxSelector = '[data-parallax-depth]',
     revealSelector = '[data-editorial-reveal]',
     onScrollProgress = null,
@@ -713,8 +714,10 @@ export function initEditorialMotion(options = {}) {
 
 function buildViteMotionJs() {
   return `/**
- * src/lib/motion.js — Production GSAP 3 + ScrollTrigger + Lenis clock-sync helper
- * with gsap.matchMedia() reduced-motion teardown.
+ * src/lib/motion.js — GSAP 3 + ScrollTrigger helper with optional Lenis smooth scroll
+ * and gsap.matchMedia() reduced-motion teardown.
+ * Pass disableLenis: true unless the concept needs smooth scroll; never use it on
+ * tools, workspaces, tables or forms.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -724,7 +727,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function initEditorialMotion(options = {}) {
   const {
-    disableLenis = false,
+    disableLenis = true,
     parallaxSelector = '[data-parallax-depth]',
     revealSelector = '[data-editorial-reveal]',
     onScrollProgress = null,
@@ -812,7 +815,7 @@ export function initEditorialMotion(options = {}) {
 }
 
 function buildStandaloneStylesCss() {
-  return `/* Forma UI v3.0 — Editorial Atmospheric Layout */
+  return `/* Forma UI v4 — starter layout. Restyle once the concept is chosen. */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -1169,8 +1172,8 @@ html, body {
 
 function buildStandaloneAppJs() {
   return `/**
- * app.js — Wires the WebGL2 optical light veil, GSAP/Lenis motion helper,
- * and live interactive artifact controls.
+ * app.js — Wires the optional WebGL2 shader, the motion helper,
+ * and the demo product panel controls.
  */
 import { mountOpticalVeil } from './shader.js';
 import { initEditorialMotion } from './motion.js';
@@ -1250,7 +1253,7 @@ function buildStandaloneIndexHtml(displayTitle) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${displayTitle} — Editorial Atmospheric Starter</title>
+  <title>${displayTitle} — Starter</title>
   <link rel="stylesheet" href="./tokens.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -1261,27 +1264,27 @@ function buildStandaloneIndexHtml(displayTitle) {
     <header class="topbar">
       <a class="brand-mark" href="#top">${displayTitle}</a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#spine">Architecture</a>
-        <a href="#artifact">Instrument</a>
+        <a href="#spine">What's included</a>
+        <a href="#artifact">Demo</a>
       </nav>
     </header>
 
     <main id="top" class="hero">
       <div>
-        <p class="kicker">Forma UI v3.0 · Pixel-Locked Optical Stage</p>
-        <h1>Daylight architecture for <em>quiet</em> software.</h1>
+        <p class="kicker">Forma UI v4 starter</p>
+        <h1>Replace this headline with <em>your</em> promise.</h1>
         <p class="lead">
-          Replace the default palette tokens with pixel-sampled values from your photographic plate, mount one real interactive product artifact, and verify every viewport in real headless Chrome.
+          This is placeholder structure. Choose a concept first, then replace the copy, palette, type and imagery, show the real product, and check desktop and mobile in headless Chrome.
         </p>
         <div class="actions">
           <button id="btn-cycle" type="button" class="btn btn-primary">Shift Light Condition</button>
-          <a href="#spine" class="btn btn-ghost">Inspect 4-Layer Spine</a>
+          <a href="#spine" class="btn btn-ghost">What's in this starter</a>
         </div>
       </div>
 
-      <aside id="artifact" class="artifact-frame" aria-label="Live optical calibration instrument">
+      <aside id="artifact" class="artifact-frame" aria-label="Demo product panel">
         <div class="artifact-head">
-          <h2 class="artifact-title">Optical Plate Bench</h2>
+          <h2 class="artifact-title">Demo panel</h2>
           <span id="preset-readout" class="mono-readout">North Daylight · 5600 K</span>
         </div>
 
@@ -1306,23 +1309,23 @@ function buildStandaloneIndexHtml(displayTitle) {
   </section>
 
   <section id="spine" class="chapter" data-editorial-reveal>
-    <h2>Four interlocked layers, zero isolated silos.</h2>
+    <h2>What this starter includes.</h2>
     <ul class="spine-list">
       <li>
-        <span class="spine-key">01 · Typography</span>
-        <span class="spine-desc">Bundled OFL Instrument Serif, Inter, and JetBrains Mono verified through document.fonts with zero silent system fallbacks.</span>
+        <span class="spine-key">Type</span>
+        <span class="spine-desc">Bundled OFL fonts as an offline fallback. Swap in a pairing that suits the concept and confirm it loads via document.fonts.</span>
       </li>
       <li>
-        <span class="spine-key">02 · Optical Ground</span>
-        <span class="spine-desc">Palette, hairlines, and directional ambient shadows synced to prep_occlusion.mjs pixel analysis plus a DPR-capped WebGL2 caustic light veil.</span>
+        <span class="spine-key">Palette</span>
+        <span class="spine-desc">Placeholder colour tokens. Replace them; prep_occlusion.mjs can sample a starting palette from a photograph. The WebGL2 shader is optional.</span>
       </li>
       <li>
-        <span class="spine-key">03 · Living Artifact</span>
-        <span class="spine-desc">Real interactive controls and Canvas/WebGL telemetry replace decorative icon grids and crude flat inline SVG hardware drawings.</span>
+        <span class="spine-key">Product</span>
+        <span class="spine-desc">A small working panel stands in for the real product. Show the actual interface or object rather than icon grids or hand-drawn SVG hardware.</span>
       </li>
       <li>
-        <span class="spine-key">04 · Unified Motion</span>
-        <span class="spine-desc">GSAP 3 + ScrollTrigger + Lenis clock sync with gsap.matchMedia() reduced-motion teardown and real-browser verification.</span>
+        <span class="spine-key">Motion</span>
+        <span class="spine-desc">Optional GSAP + ScrollTrigger helper with reduced-motion handling. Smooth scroll stays off unless the concept needs it. Verify with motion_check.mjs.</span>
       </li>
     </ul>
   </section>
@@ -1449,27 +1452,27 @@ export default function App() {
             ${displayTitle}
           </a>
           <nav className="flex items-center gap-6 text-sm text-[var(--plate-muted-ink)]" aria-label="Primary">
-            <a href="#spine" className="min-h-11 inline-flex items-center hover:text-[var(--plate-ink)]">Architecture</a>
-            <a href="#bench" className="min-h-11 inline-flex items-center hover:text-[var(--plate-ink)]">Instrument</a>
+            <a href="#spine" className="min-h-11 inline-flex items-center hover:text-[var(--plate-ink)]">What's included</a>
+            <a href="#bench" className="min-h-11 inline-flex items-center hover:text-[var(--plate-ink)]">Demo</a>
           </nav>
         </header>
 
         <main id="top" className="relative z-10 w-full max-w-[74rem] mx-auto px-6 md:px-14 py-14 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end flex-1">
           <div className="lg:col-span-7">
             <p className="font-mono text-xs tracking-[0.1em] uppercase text-[var(--plate-muted-ink)] mb-4">
-              Forma UI v3.0 · Vite + React + Tailwind v4
+              Forma UI v4 starter · Vite + React + Tailwind v4
             </p>
             <h1 className="font-display text-5xl md:text-7xl leading-[0.98] tracking-tight mb-6 max-w-[14ch]">
-              Daylight architecture for <em className="italic text-[var(--plate-accent)]">quiet</em> software.
+              Replace this headline with <em className="italic text-[var(--plate-accent)]">your</em> promise.
             </h1>
             <p className="text-base md:text-lg text-[var(--plate-muted-ink)] max-w-[48ch] mb-8">
-              Tokens are pre-wired to prep_occlusion.mjs pixel analysis, bundled OFL fonts, WebGL2 caustic light, and GSAP + ScrollTrigger + Lenis.
+              Placeholder structure: starter tokens, bundled fallback fonts, an optional WebGL2 shader and an optional GSAP motion helper. Choose a concept, then replace all of it.
             </p>
           </div>
 
           <aside id="bench" className="lg:col-span-5 bg-[var(--plate-surface)] border border-[var(--plate-hairline)] rounded-[var(--radius-frame)] shadow-[var(--shadow-ambient)] p-6 space-y-5">
             <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[var(--plate-hairline)]">
-              <h2 className="text-sm font-medium">Optical Plate Bench</h2>
+              <h2 className="text-sm font-medium">Demo panel</h2>
               <span className="font-mono text-xs text-[var(--plate-muted-ink)] tabular-nums">{active.label}</span>
             </div>
 
@@ -1506,9 +1509,9 @@ export default function App() {
       </section>
 
       <section id="spine" className="w-full max-w-[74rem] mx-auto px-6 md:px-14 py-16 border-t border-[var(--plate-hairline)]" data-editorial-reveal>
-        <h2 className="font-display text-4xl mb-6">Four interlocked layers, zero isolated silos.</h2>
+        <h2 className="font-display text-4xl mb-6">Replace this section.</h2>
         <p className="text-[var(--plate-muted-ink)] max-w-[60ch]">
-          Replace this chapter with your narrative sequence using pinned interactive artifacts, feathered foreground parallax plates, and calm reading plateaus.
+          Build the page sections from your concept and copy: what the product is, proof it works, how it fits the reader's day, and one clear next step.
         </p>
       </section>
     </div>
@@ -1520,47 +1523,48 @@ export default function App() {
 function buildDesignMd(slug, displayTitle, stack, tokensRelPath) {
   return `# DESIGN.md — ${displayTitle}
 
-> Scaffolded with Forma UI v3.0 (\`${stack}\`) — locked to the **4-Layer Interlocked Spine**.
+> Starter written by Forma UI v4 init_editorial_stack.mjs (\`${stack}\`). Fill it in before building, and keep it current.
 
-## 1. Design North Star
-- **Project Slug:** \`${slug}\`
-- **Physical Setting / Material World:** _Commit to one concrete setting before building (e.g., sunlit limestone conservatory, darkroom optical bench, brushed walnut studio, warm letterpress archive)._
-- **Visual Protagonist:** _Name the single interactive product artifact or photographic plate carrying screen one._
+## 1. Concept
+- **Project:** \`${slug}\`
+- **Concept (one sentence):** _The idea that ties the page to this product, e.g. "the hero is a pull request, and the bot reviews it as you watch". It should fail the swap test: it would not work for a competitor._
+- **Main subject:** _The one thing screen one shows — usually the real product, its interface, or its output._
+- **Surface type:** Persuasion page. Tools and workspaces in the same product follow their own rules (no smooth scroll, no decorative motion).
 
-## 2. The 4-Layer Interlocked Spine (Never Run as Silos)
-1. **Layer 1 · Editorial Typography & Craft**: Load bundled OFL fonts (\`Instrument Serif\`, \`Inter\`, \`JetBrains Mono\`) via local \`@font-face\`; verify \`document.fonts\` via \`inspect_page.mjs\` (zero silent Georgia/Arial fallbacks).
-2. **Layer 2 · Pixel-Sampled Optical Atmosphere**: Derive \`--plate-ground\`, \`--plate-surface\`, \`--plate-ink\`, \`--plate-muted-ink\`, \`--plate-accent\`, \`--plate-hairline\`, and \`--plate-shadow-tint\` directly from your primary plate via \`prep_occlusion.mjs --analyze-only\` and paste into \`${tokensRelPath}\`.
-3. **Layer 3 · Real Interactive Product Craft**: Mount a genuine interactive artifact, live Canvas/WebGL telemetry, or curated high-res photography. Hard ban on crude inline \`<svg>\` physical product mockups.
-4. **Layer 4 · Unified Motion & Real-Browser QA**: Synchronize GSAP 3 + ScrollTrigger + Lenis (\`gsap.ticker.lagSmoothing(0)\`, \`gsap.matchMedia()\` reduced-motion teardown), keep Lenis OFF on dense dashboards/forms, and pass \`inspect_page.mjs\` + \`motion_check.mjs\`.
+## 2. Decisions
+1. **Type:** _Pick a pairing that suits the concept. The bundled OFL fonts (\`Instrument Serif\`, \`Inter\`, \`JetBrains Mono\`) are an offline fallback, not a default. Load fonts locally with \`@font-face\` and confirm in \`inspect_page.mjs\` that they actually load._
+2. **Colour:** _Where the palette comes from (product, brand, photograph, the user's moment). One accent for action and state. Edit the tokens in \`${tokensRelPath}\`; if the page is built around a photograph, \`prep_occlusion.mjs --analyze-only\` can sample a starting palette — check contrast yourself._
+3. **Imagery:** _Source and single treatment. Show the real product (working HTML, a screenshot, a photograph). Don't draw physical products as flat inline \`<svg>\`._
+4. **Motion:** _Only what the concept needs. The GSAP helper and WebGL shader in this starter are optional — delete them if unused. Smooth scroll (Lenis) is off unless there is a reason; never on tools, tables or forms. Verify with \`motion_check.mjs\`._
 
-## 3. Canonical Token Contract (\`${tokensRelPath}\`)
-| Token | Role | Source |
-| --- | --- | --- |
-| \`--plate-ground\` | Primary canvas ground | \`prep_occlusion.mjs --analyze-only\` |
-| \`--plate-surface\` | Seated product/card plane | \`prep_occlusion.mjs --analyze-only\` |
-| \`--plate-ink\` | Primary readable copy (WCAG >= 4.5:1) | \`prep_occlusion.mjs --analyze-only\` |
-| \`--plate-muted-ink\` | Secondary metadata | \`prep_occlusion.mjs --analyze-only\` |
-| \`--plate-accent\` | Restrained focal hue | \`prep_occlusion.mjs --analyze-only\` |
-| \`--plate-hairline\` | Structural dividers | \`prep_occlusion.mjs --analyze-only\` |
-| \`--plate-shadow-tint\` | Directional ambient-occlusion tint | \`prep_occlusion.mjs --analyze-only\` |
-| \`--ease-editorial\` | \`cubic-bezier(0.22, 1, 0.36, 1)\` | Forma UI v3.0 |
-| \`--ease-exit\` | \`cubic-bezier(0.4, 0, 1, 1)\` | Forma UI v3.0 |
+## 3. Tokens (\`${tokensRelPath}\`)
+| Token | Role |
+| --- | --- |
+| \`--plate-ground\` | Page background |
+| \`--plate-surface\` | Panels and cards |
+| \`--plate-ink\` | Body text (≥ 4.5:1 against ground and surface) |
+| \`--plate-muted-ink\` | Secondary text (≥ 4.5:1) |
+| \`--plate-accent\` | The one accent: actions and state |
+| \`--plate-hairline\` | Dividers |
+| \`--plate-shadow-tint\` | Shadow colour |
+| \`--ease-editorial\` | \`cubic-bezier(0.22, 1, 0.36, 1)\` — entrances |
+| \`--ease-exit\` | \`cubic-bezier(0.55, 0, 1, 0.45)\` — exits |
 
-## 4. Hard Bans (First-Order & Second-Order Slop)
-- No silent display font fallbacks (\`display-font-fallback\` lint must be empty).
-- No crude flat inline \`<svg>\` drawings of physical hardware/objects (\`crude-svg-hero-illustration\` advisory must be empty).
-- No indigo-violet gradient-clip headlines, nested cards-in-cards, repeated identical status pills, pastel circular icon tiles, or gratuitous 4px accent bars.
-- WebGL2 canvases must cap \`dpr <= 2\`, pause offscreen via \`IntersectionObserver\`, and render 1 static frame under \`prefers-reduced-motion: reduce\`.
+## 4. Don't
+- Let a display font silently fall back to a system font (the \`display-font-fallback\` lint should be empty).
+- Draw physical products as flat inline \`<svg>\` (the \`crude-svg-hero-illustration\` advisory should be empty).
+- Use gradient-clipped headlines, cards inside cards, rows of identical status pills, pastel icon tiles or decorative accent bars.
+- Run WebGL without capping \`dpr <= 2\`, pausing offscreen (\`IntersectionObserver\`) and showing a still frame under \`prefers-reduced-motion: reduce\`.
 
-## 5. Verification Commands
+## 5. Checks
 \`\`\`bash
-# 1. Sample pixel palette from your photographic plate
-node skills/forma-art-landing/scripts/prep_occlusion.mjs ./plate.png --mode auto --analyze-only
+# Optional: sample a starting palette from a photograph
+node skills/forma-landing/scripts/prep_occlusion.mjs ./plate.png --mode auto --analyze-only
 
-# 2. Real-Chrome visual, typography, WebGL, contrast & anti-slop audit
+# Screenshots, fonts, contrast, layout and copy stress
 node skills/forma-ui/scripts/inspect_page.mjs ./index.html --size desktop,mobile --stress-probe
 
-# 3. Runtime motion & reduced-motion audit
+# Motion and reduced-motion
 node skills/forma-motion/scripts/motion_check.mjs ./index.html --frames 8 --interval 60
 \`\`\`
 `;
@@ -1659,7 +1663,7 @@ function main() {
     fs.writeFileSync(w.to, w.content, 'utf8');
   }
 
-  console.log(`Scaffolded Forma UI v3.0 (${plan.stack}) -> ${plan.targetDir}`);
+  console.log(`Scaffolded Forma UI v4 starter (${plan.stack}) -> ${plan.targetDir}`);
   console.log(`  Project: ${plan.displayTitle} (${plan.slug})`);
   console.log(`  Bundled fonts copied: ${plan.bundledFontsFound} (${plan.copies.length} asset file(s))`);
   console.log(`  Generated files (${plan.writes.length}): ${plan.writes.map((w) => w.rel).join(', ')}`);

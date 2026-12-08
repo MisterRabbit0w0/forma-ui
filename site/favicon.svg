@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 100 100" width="32" height="32">
+  <title>Forma UI</title>
+  <rect x="14" y="14" width="100" height="100" rx="18" fill="#18181B"/>
+  <path d="M37 34 H91 V47 H51 V94 H37 Z" fill="#F8F7F4"/>
+  <rect x="55" y="57" width="24" height="12" rx="1.5" fill="#F8F7F4"/>
+  <rect x="77" y="80" width="14" height="14" rx="2" fill="#E05A36"/>
+</svg>

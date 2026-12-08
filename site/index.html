@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forma UI — design skills that make AI coding agents check their UI</title>
+  <meta name="description" content="Open-source design skills for Claude Code, Cursor, Codex, Gemini CLI and Antigravity. Your agent plans like a designer, then checks its work in real Chrome.">
+  <link rel="canonical" href="https://misterrabbit0w0.github.io/forma-ui/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forma UI">
+  <meta property="og:title" content="Forma UI — your coding agent will look at the page before you do">
+  <meta property="og:description" content="Free, MIT-licensed design skills for AI coding agents: copy and concept before layout, verified motion, and real-Chrome checks at 1440 and 390.">
+  <meta property="og:url" content="https://misterrabbit0w0.github.io/forma-ui/">
+  <meta property="og:image" content="https://misterrabbit0w0.github.io/forma-ui/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Forma UI: your coding agent will look at the page before you do. A templated page with its findings marked.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#f3f3ef">
+  <link rel="preload" href="fonts/SchibstedGrotesk-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <!-- Analytics snippet slot: paste the client's analytics tag here (none installed).
+       Elements carry data-track / data-track-label; app.js forwards clicks to window.formaTrack(name, label) if defined. -->
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Forma UI","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","license":"https://opensource.org/licenses/MIT","url":"https://misterrabbit0w0.github.io/forma-ui/","codeRepository":"https://github.com/MisterRabbit0w0/forma-ui","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Header / nav -->
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="./" aria-label="Forma UI home">
+        <svg class="glyph" viewBox="14 14 100 100" width="28" height="28" aria-hidden="true"><rect x="14" y="14" width="100" height="100" rx="18" fill="#18181B"/><path d="M37 34 H91 V47 H51 V94 H37 Z" fill="#F8F7F4"/><rect x="55" y="57" width="24" height="12" rx="1.5" fill="#F8F7F4"/><rect x="77" y="80" width="14" height="14" rx="2" fill="#E05A36"/></svg>
+        <span>Forma UI</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#catches">What it catches</a>
+        <a href="#process">How it works</a>
+        <a href="#skills">Skills</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="nav-gh" href="https://github.com/MisterRabbit0w0/forma-ui" data-track="outbound_click" data-track-label="header_github">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <h1 id="hero-title">
+          <span class="h-line"><span>Your coding agent will look</span></span>
+          <span class="h-line"><span>at the page before you&nbsp;do.</span></span>
+        </h1>
+        <div class="hero-row">
+          <p class="hero-sub">Open-source design skills for Claude Code, Cursor, Codex, Gemini&nbsp;CLI and Antigravity. Your agent plans like a designer, builds verified motion, and checks its work in real&nbsp;Chrome.</p>
+          <div class="install" id="install">
+            <div class="cmd">
+              <code id="cmd-hero">npx skills add MisterRabbit0w0/forma-ui</code>
+              <button class="copy" type="button" data-copy="#cmd-hero" data-track="cta_click" data-track-label="hero_copy_install">
+                <span class="lbl lbl-idle">Copy</span>
+                <span class="lbl lbl-done" aria-hidden="true">Copied</span>
+                <span class="lbl lbl-manual" aria-hidden="true">Press ⌘C</span>
+              </button>
+            </div>
+            <p class="risk">Free, MIT-licensed, no account. Scripts need Node&nbsp;22+ and a Chrome you already have — zero runtime dependencies.</p>
+          </div>
+        </div>
+        <p class="self-check">
+          <a href="#proof">This page, run through its own checker</a>
+          <span class="self-checks">
+            <code>lint=[none]</code>
+            <code>ship=[ok]</code>
+            <code>overflow=0</code>
+            <code>contrastFail=0</code>
+          </span>
+        </p>
+      </div>
+    </section>
+
+    <!-- What it catches — signature pinned scroll sequence (desktop >= 1024px) -->
+    <section class="catches" id="catches" aria-labelledby="catches-title">
+      <div id="review-stage" class="review-runway">
+        <div class="review-sticky">
+          <div class="wrap">
+            <div class="stage-bar" aria-live="polite">
+              <span class="stage-status" id="stage-status">Before · <code>editorial-slop.html</code> — scroll to step through findings</span>
+              <div class="stage-controls">
+                <div class="stage-meter" aria-hidden="true"><span class="stage-meter-fill" id="stage-meter-fill"></span></div>
+                <div class="mode-switch" role="group" aria-label="Specimen view">
+                  <button type="button" class="mode-btn is-selected" data-mode="before" aria-pressed="true">Before</button>
+                  <button type="button" class="mode-btn" data-mode="after" aria-pressed="false">After</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="review" id="review-grid">
+              <div class="review-head">
+                <h2 id="catches-title">Six findings on a page you’ve seen a hundred times.</h2>
+                <p class="lede" id="stage-lede">This page lives in the Forma repo on purpose. <span class="only-desktop">Scroll to inspect every habit agents fall back on — then wipe to the same copy rebuilt cleanly.</span><span class="only-mobile">Zoomed crops show every habit agents fall back on, followed by the same copy rebuilt cleanly.</span></p>
+              </div>
+
+              <!-- Desktop & reduced-motion before/after comparison sheet -->
+              <figure class="sheet sheet-desktop" aria-label="Screenshot of a templated page with six findings marked and a wipe to the redesigned version">
+                <div class="shot" data-crop="top">
+                  <img class="shot-before" src="assets/specimen-top-1600.webp" srcset="assets/specimen-top-800.webp 800w, assets/specimen-top-1600.webp 1600w" sizes="(min-width: 1100px) 820px, 100vw" width="1600" height="700" alt="Before: serif headline ‘Archive the living city’ with ‘living’ in orange italics, uppercase monospace navigation, and a dark telemetry card on the right." decoding="async">
+                  <img class="shot-after" src="assets/after-top-1600.webp" srcset="assets/after-top-800.webp 800w, assets/after-top-1600.webp 1600w" sizes="(min-width: 1100px) 820px, 100vw" width="1600" height="700" alt="After: the same ‘Archive the living city’ copy redesigned as a light civic street index with sentence-case navigation, bold upright grotesk type, a real walk ledger and a schematic transect map." decoding="async">
+                  <span class="wipe-line" aria-hidden="true"></span>
+                  <span class="mark" data-f="1" style="--l:5.56%;--t:5.08%;--w:23.89%;--h:2.22%"><b>1</b></span>
+                  <span class="mark tag-left" data-f="2" style="--l:5.56%;--t:50.49%;--w:11.47%;--h:11.59%"><b>2</b></span>
+                  <span class="mark" data-f="3" style="--l:56.44%;--t:22.54%;--w:38%;--h:73.02%"><b>3</b></span>
+                </div>
+                <p class="seam"><span id="seam-label">Further down the same page</span></p>
+                <div class="shot" data-crop="lower">
+                  <img class="shot-before" src="assets/specimen-lower-1600.webp" srcset="assets/specimen-lower-800.webp 800w, assets/specimen-lower-1600.webp 1600w" sizes="(min-width: 1100px) 820px, 100vw" width="1600" height="378" alt="Before: a ‘01 · Living archive’ eyebrow over the heading, and three bare metrics with no source." decoding="async">
+                  <img class="shot-after" src="assets/after-lower-1600.webp" srcset="assets/after-lower-800.webp 800w, assets/after-lower-1600.webp 1600w" sizes="(min-width: 1100px) 820px, 100vw" width="1600" height="378" alt="After: ‘Every street keeps a ledger’ with the same three figures paired to footnotes and a raw-log link." decoding="async">
+                  <span class="wipe-line" aria-hidden="true"></span>
+                  <span class="mark" data-f="4 5" style="--l:5.56%;--t:11.18%;--w:11.43%;--h:4.12%"><b>4, 5</b></span>
+                  <span class="mark tag-left" data-f="6" style="--l:5.56%;--t:66.11%;--w:36.69%;--h:23.82%"><b>6</b></span>
+                </div>
+                <figcaption id="sheet-caption">Before: <code>tests/fixtures/editorial-slop.html</code> at 1440 × 900. Marks drawn from real <code>report.json</code> findings.</figcaption>
+
+                <!-- Shown statically only under prefers-reduced-motion: reduce on desktop -->
+                <div class="rm-after">
+                  <p class="seam">Same content, rebuilt with forma-landing — <code>lint=[none] · ship=[ok]</code></p>
+                  <div class="rm-pair">
+                    <img src="assets/after-top-800.webp" width="800" height="350" alt="Rebuilt hero of Living City as a light civic street index." loading="lazy" decoding="async">
+                    <img src="assets/after-lower-800.webp" width="800" height="189" alt="Rebuilt ledger band of Living City with sourced figures." loading="lazy" decoding="async">
+                  </div>
+                </div>
+              </figure>
+
+              <!-- Desktop legend in top-to-bottom reading order -->
+              <ol class="findings" aria-label="Findings">
+                <li><button type="button" data-f="1"><b class="badge">1</b><code>mono-label-saturation</code><span>18 uppercase monospace labels in the first two screens: a costume, not information.</span></button></li>
+                <li><button type="button" data-f="2"><b class="badge">2</b><code>italic-accent-headline</code><span>One italic word in a different colour inside the display heading.</span></button></li>
+                <li><button type="button" data-f="3"><b class="badge">3</b><code>default-split-hero</code><span>Headline on the left, a dashboard card on the right, a full-bleed backdrop behind both.</span></button></li>
+                <li><button type="button" data-f="4"><b class="badge">4</b><code>kicker-overuse</code><span>An eyebrow over every heading, so none of them ranks.</span></button></li>
+                <li><button type="button" data-f="5"><b class="badge">5</b><code>numbered-section-markers</code><span>01, 02, 03 on sections that aren’t steps.</span></button></li>
+                <li><button type="button" data-f="6"><b class="badge">6</b><code>unsourced-stat-row</code><span>98%, 4.2x, 120ms — and no source anywhere near them.</span></button></li>
+                <li class="finding-after"><button type="button" data-f="after"><b class="badge badge-ok">✓</b><code>lint=[none] · rebuilt</code><span>Same copy redesigned as a civic street index. Real type, real table, cited figures.</span></button></li>
+              </ol>
+
+              <!-- Mobile zoomed readable chapters (< 1024px, never pinned) -->
+              <div class="mobile-chapters" aria-label="Zoomed findings on mobile">
+                <figure class="mob-card">
+                  <div class="shot">
+                    <img src="assets/mob-specimen-left.webp" width="840" height="560" alt="Zoomed crop showing uppercase monospace navigation and the italic coloured word ‘living’ inside the serif headline." loading="lazy" decoding="async">
+                    <span class="mark" data-f="1" style="--l:8.21%;--t:6.36%;--w:45.5%;--h:2.77%"><b>1</b></span>
+                    <span class="mark tag-left" data-f="2" style="--l:8.21%;--t:63.11%;--w:21.85%;--h:14.48%"><b>2</b></span>
+                  </div>
+                  <figcaption>
+                    <p><b class="badge-inline">1</b> <code>mono-label-saturation</code> — 18 uppercase mono labels used as costume.</p>
+                    <p><b class="badge-inline">2</b> <code>italic-accent-headline</code> — one italic coloured word in the heading.</p>
+                  </figcaption>
+                </figure>
+                <figure class="mob-card">
+                  <div class="shot">
+                    <img src="assets/mob-specimen-card.webp" width="760" height="580" alt="Zoomed crop of the dark floating telemetry panel on the right half of the hero." loading="lazy" decoding="async">
+                    <span class="mark" data-f="3" style="--l:10.92%;--t:8.24%;--w:80%;--h:88.12%"><b>3</b></span>
+                  </div>
+                  <figcaption>
+                    <p><b class="badge-inline">3</b> <code>default-split-hero</code> — left headline, right telemetry card, full-bleed backdrop.</p>
+                  </figcaption>
+                </figure>
+                <figure class="mob-card">
+                  <div class="shot">
+                    <img src="assets/mob-specimen-lower.webp" width="900" height="378" alt="Zoomed crop of the ‘01 · Living archive’ eyebrow and three large unsourced statistics." loading="lazy" decoding="async">
+                    <span class="mark" data-f="4 5" style="--l:7.67%;--t:11.18%;--w:20.32%;--h:4.12%"><b>4, 5</b></span>
+                    <span class="mark tag-left" data-f="6" style="--l:7.67%;--t:66.11%;--w:65.22%;--h:23.82%"><b>6</b></span>
+                  </div>
+                  <figcaption>
+                    <p><b class="badge-inline">4, 5</b> <code>kicker-overuse</code> + <code>numbered-section-markers</code> — <code>01 ·</code> eyebrows above non-sequential sections.</p>
+                    <p><b class="badge-inline">6</b> <code>unsourced-stat-row</code> — 98%, 4.2x, 120ms with no source.</p>
+                  </figcaption>
+                </figure>
+                <figure class="mob-card mob-card-after">
+                  <div class="mob-ba">
+                    <img src="assets/specimen-top-800.webp" width="800" height="350" alt="Before: dark templated hero." loading="lazy" decoding="async">
+                    <img src="assets/after-top-800.webp" width="800" height="350" alt="After: light civic street index hero with zero lint findings." loading="lazy" decoding="async">
+                  </div>
+                  <figcaption>
+                    <p><b class="badge-inline badge-ok">✓</b> Same content rebuilt with <code>forma-landing</code> — <code>lint=[none] · ship=[ok]</code>.</p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="run">
+          <pre class="term" tabindex="0" aria-label="Terminal output of inspect_page.mjs on the templated page"><code><span class="prompt">$</span> node skills/forma-ui/scripts/inspect_page.mjs tests/fixtures/editorial-slop.html
+<span class="out">[PASS] editorial-slop (desktop 1440x900): consoleErr=0 | pageErr=0 | httpFail=0 | brokenImg=0 | overflow=0 | overlap=0 | occluded=0 | contrastFail=0 | microFont=0 | fonts=[system] | lint=[<em>kicker-overuse,numbered-section-markers,italic-accent-headline,mono-label-saturation,default-split-hero,unsourced-stat-row</em>] | ship=[<em>missing-description,missing-og,missing-twitter-card,missing-favicon</em>]</span></code></pre>
+          <div class="run-notes">
+            <p><strong>It still gets a PASS — nothing on it is broken.</strong> That’s the point: a page can be technically fine and look like every other one. Lint findings are questions the agent has to answer or fix. The four ship findings — no description, no OG image, no Twitter card, no favicon — block the launch.</p>
+            <p><strong>The same run looks for what breaks launches:</strong> horizontal overflow, overlapping or covered buttons, contrast under 4.5:1, text under 12px, fonts that silently fell back, blank canvases, layouts that split under long or mixed-language strings, and 15 ship checks from the title tag to LCP.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="wrap">
+        <div class="process-head">
+          <div>
+            <h2 id="process-title">It writes the copy before it draws a box.</h2>
+            <p class="lede"><code>forma-landing</code>, <code>forma-ui</code> and <code>forma-motion</code> run together on every landing page: questions first, words before layout, a motion plan beside the wireframe, and a handoff you can run without us.</p>
+          </div>
+          <p class="process-hint">Hover or focus stages 1, 2 or 7 below to highlight their real artefact.</p>
+        </div>
+
+        <ol class="stages" id="stages-list">
+          <li tabindex="0" data-art="brief"><h3>1. Intake</h3><code>brief.md §1</code><p>Five questions: who it’s for, what they do today, what’s different, what proof exists, what to click.</p></li>
+          <li tabindex="0" data-art="brief"><h3>2. Position</h3><code>brief.md §2</code><p>A positioning card, then one claim and three pillars, each tied to real proof.</p></li>
+          <li><h3>3. Copy deck</h3><code>copy.md</code><p>The whole page in words before any layout, from eight or more headline candidates.</p></li>
+          <li><h3>4. Concept</h3><code>concept.md §1</code><p>Three concepts. The one kept must pass the swap test and trip no formula alarm.</p></li>
+          <li><h3>5. Wireframe + motion</h3><code>concept.md §2</code><p>Every section gets a job, a visual artefact, an entrance, and its role in the signature sequence.</p></li>
+          <li><h3>6. Build</h3><code>index.html</code><p>Tokens first, real fonts loaded, one easing set, 390 composed alongside 1440.</p></li>
+          <li tabindex="0" data-art="og 404"><h3>7. Wire-up</h3><code>404.html · og.png</code><p>Forms that really send or say they don’t, analytics events, legal links, share card, favicon.</p></li>
+          <li><h3>8. Verify</h3><code>report.json</code><p>Both viewports, stress probe, <code>--ship</code>, runtime motion audit, scroll-film, blind review.</p></li>
+          <li><h3>9. Hand off</h3><code>HANDOFF.md</code><p>How to change words, colours and domain; deploy steps; every placeholder left.</p></li>
+        </ol>
+
+        <div class="artefacts" id="artefacts-strip" aria-label="Real artefacts produced during this page's build">
+          <figure class="artefact art-pos" data-art-id="brief">
+            <div class="art-frame art-frame-doc">
+              <dl class="pos">
+                <dt>For</dt><dd>developers and founders building UI with an AI coding agent</dd>
+                <dt>who</dt><dd>keep getting AI-looking pages and find broken parts after shipping,</dd>
+                <dt>is</dt><dd>Forma UI — open-source design skills (SKILL.md + scripts)</dd>
+                <dt>that</dt><dd>plan like a designer, add verified motion, and check the real render.</dd>
+              </dl>
+            </div>
+            <figcaption><strong>Positioning card</strong> · <code>process/brief.md</code> — written before&nbsp;layout.</figcaption>
+          </figure>
+          <figure class="artefact" data-art-id="og">
+            <div class="art-frame">
+              <img src="og.png" width="1200" height="630" alt="Open Graph share card for Forma UI (1200 by 630), designed and captured with inspect_page.mjs." loading="lazy" decoding="async">
+            </div>
+            <figcaption><strong>Share card</strong> · <code>og.png</code> — 1200 × 630, Chrome capture (70&nbsp;KB).</figcaption>
+          </figure>
+          <figure class="artefact" data-art-id="404">
+            <div class="art-frame">
+              <img src="assets/thumb-404-800.webp" width="800" height="500" alt="Screenshot of Forma UI's custom 404 page rendered at 1440 by 900 with a return link and install bar." loading="lazy" decoding="async">
+            </div>
+            <figcaption><strong>Missing route</strong> · <code>404.html</code> — same tokens and <code>--ship</code>&nbsp;check.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="skills" id="skills" aria-labelledby="skills-title">
+      <div class="wrap">
+        <div class="skills-head">
+          <h2 id="skills-title">Three skills, always paired on a launch page.</h2>
+          <p class="stdlib">Every script runs on the Node&nbsp;22+ or Python&nbsp;3.9+ standard library. Zero npm or pip installs; Chrome runs headless with a throwaway profile.</p>
+        </div>
+        <div class="skill-rows">
+          <article class="skill">
+            <div class="skill-id">
+              <h3>forma-landing</h3>
+              <p class="for">Pages that persuade: launches, products, studios, events.</p>
+            </div>
+            <div class="skill-body">
+              <ul>
+                <li>Runs the nine stages above, or hero-only directions compared side by side</li>
+                <li>Never invents proof: missing quotes or stats stay visible <code>[[placeholders]]</code></li>
+                <li><code>prep_occlusion.mjs</code> samples photo palettes and cuts out foregrounds</li>
+                <li>Ships <code>404.html</code>, OG card, favicon, deploy steps and a revision log</li>
+              </ul>
+              <figure class="skill-proof">
+                <div class="concept-sheet" role="table" aria-label="Stage 4 concept selection from process/concept.md">
+                  <div class="concept-row concept-head" role="row">
+                    <span role="columnheader">Concept</span>
+                    <span role="columnheader">Swap test</span>
+                    <span role="columnheader">Verdict</span>
+                  </div>
+                  <div class="concept-row is-chosen" role="row">
+                    <div role="cell"><strong>A. A page under review</strong> — open on a templated page with real findings marked; close with this page’s own report.</div>
+                    <div role="cell">Passes: rule IDs and reports require Forma’s actual tools.</div>
+                    <div role="cell"><span class="verdict verdict-ok">Chosen</span></div>
+                  </div>
+                  <div class="concept-row" role="row">
+                    <div role="cell"><strong>B. Statement of work</strong> — every stage set as a freelancer line item totalling $0&nbsp;MIT.</div>
+                    <div role="cell">Passes, but shows process rather than the browser checks.</div>
+                    <div role="cell"><span class="verdict">Rejected</span></div>
+                  </div>
+                  <div class="concept-row" role="row">
+                    <div role="cell"><strong>C. Two viewports</strong> — render every section side by side at 1440 and 390.</div>
+                    <div role="cell">Weak: any responsive tool could use it; fights a 390px phone.</div>
+                    <div role="cell"><span class="verdict">Rejected</span></div>
+                  </div>
+                </div>
+                <figcaption>Real Stage&nbsp;4 excerpt from <code>site/process/concept.md</code> — three concepts tested before any layout is drawn.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="skill">
+            <div class="skill-id">
+              <h3>forma-ui</h3>
+              <p class="for">Visual craft, review, dashboards and existing apps.</p>
+            </div>
+            <div class="skill-body">
+              <ul>
+                <li>Dashboards that open on the work, covering empty, loading, error and busy states</li>
+                <li>Refreshes, flow fixes and new features that keep field names, routes and brand</li>
+                <li><code>scan_tokens.py</code> flags conflicting tokens and <code>DESIGN.md</code> rules</li>
+                <li><code>build_compare.py</code> puts directions side by side (at most one shared axis)</li>
+                <li>Blind visual review by a fresh, zero-history reviewer</li>
+                <li>A UX risk probe for flows that save or submit</li>
+              </ul>
+              <figure class="skill-proof">
+                <img src="assets/thumb-dashboard-1200.webp" width="1200" height="620" alt="Meridian Ops incident and release dashboard from benchmarks/02-saas-workspace showing a filterable queue, state switcher (Live, Loading, Empty, Degraded, Error), and detail inspector." loading="lazy" decoding="async">
+                <figcaption>Real workspace from <code>benchmarks/02-saas-workspace/</code> — live, loading, empty, degraded and error states <span class="nowrap">(<code>lint=[none]</code>).</span></figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="skill">
+            <div class="skill-id">
+              <h3>forma-motion</h3>
+              <p class="for">Scroll sequences, entrances, micro-interactions and runtime QA.</p>
+            </div>
+            <div class="skill-body">
+              <ul>
+                <li><code>motion_check.mjs --audit</code> in real Chrome: rapid double-clicks, exits cut short by <code>setTimeout</code>, <code>scale(0)</code> pops</li>
+                <li>Focus return, scroll lock, Escape and reduced-motion parity</li>
+                <li class="li-wide"><code>--scroll-film</code> captures 13 forward + reverse frames and checks 50% forward against 50% reverse</li>
+              </ul>
+              <figure class="skill-proof">
+                <img src="assets/thumb-film-1200.webp" width="1200" height="582" alt="13-frame scroll-film contact sheet captured from this page's #review-stage showing findings 1 to 6 drawing in, the before-to-after wipe, and the reversible return to 50 percent." loading="lazy" decoding="async">
+                <figcaption id="film-caption">This page’s own <code>--scroll-film "#review-stage"</code> sheet: 13 frames, 12/12 active transitions, <code>#7 FWD 50%</code> vs <code>#13 REV 50%</code> diffRatio=0 (<code>reversible=true</code>).</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proof -->
+    <section class="proof" id="proof" aria-labelledby="proof-title">
+      <div class="wrap">
+        <h2 id="proof-title">What we can show you, and what we can’t yet.</h2>
+        <div class="proof-grid">
+          <div class="proof-col">
+            <h3>This page, checked by its own tools</h3>
+            <pre class="term term-dark" tabindex="0" aria-label="inspect_page output for this page"><code><span class="prompt">$</span> node skills/forma-ui/scripts/inspect_page.mjs site/index.html --size desktop,mobile --stress-probe --ship
+<span class="out" id="self-desktop">[PASS] index (desktop 1440x900): consoleErr=0 | pageErr=0 | httpFail=0 | brokenImg=0 | overflow=0 | overlap=0 | occluded=0 | contrastFail=0 | microFont=0 | fonts=[IBM Plex Mono,Schibsted Grotesk] | lint=[none] | ship=[ok] | stress(overflow=0px,clipped=0,overlap=0)</span>
+<span class="out" id="self-mobile">[PASS] index (mobile 390x844): consoleErr=0 | pageErr=0 | httpFail=0 | brokenImg=0 | overflow=0 | overlap=0 | occluded=0 | smallTouch=0 | contrastFail=0 | microFont=0 | fonts=[IBM Plex Mono,Schibsted Grotesk] | lint=[none] | ship=[ok] | stress(overflow=0px,clipped=0,overlap=0)</span></code></pre>
+            <p id="proof-summary">Both widths, with long-string stress and the ship checks on. The runtime motion audit, 13-frame scroll-film, a five-second test and four fresh zero-history blind visual reviews ran too; every raw line is in <a href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/site/HANDOFF.md" data-track="outbound_click" data-track-label="proof_handoff">site/HANDOFF.md</a>.</p>
+          </div>
+          <div class="proof-col">
+            <h3>What we don’t have yet</h3>
+            <blockquote class="placeholder" data-placeholder="testimonial">[[A quote from someone who shipped a page with Forma UI — we don’t have a real one yet, so this stays empty.]]</blockquote>
+            <p>This is how the skill handles missing proof on your page too: visible, and listed in the handoff.</p>
+            <p>A public comparison with other design skills is written up in <a href="https://github.com/MisterRabbit0w0/forma-ui/tree/main/evals" data-track="outbound_click" data-track-label="proof_evals">evals/</a> — same model, same briefs, a neutral rubric. No round has been run, so we make no comparative claims.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ — interruptible grid-rows accordion (interaction-patterns.md §7) -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-grid">
+        <h2 id="faq-title">Short answers to fair questions.</h2>
+        <div class="faq-list">
+          <div class="faq-item" data-open="false">
+            <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-p1">Will every page come out in a “Forma style”?</button></h3>
+            <div class="faq-body" id="faq-p1" hidden><div><p>There’s no house style to come out in. The agent writes three concepts from your product, keeps one that passes the swap test, and the checker flags the formulas it would otherwise fall back on — including ones earlier versions of Forma used.</p></div></div>
+          </div>
+          <div class="faq-item" data-open="false">
+            <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-p2">Will it make up testimonials or numbers?</button></h3>
+            <div class="faq-body" id="faq-p2" hidden><div><p>No. Missing quotes, customer counts or stats become visible <code>[[placeholders]]</code> and are listed in <code>HANDOFF.md</code>, so one email to the right person fills them.</p></div></div>
+          </div>
+          <div class="faq-item" data-open="false">
+            <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-p3">Can I use it on an app I already have?</button></h3>
+            <div class="faq-body" id="faq-p3" hidden><div><p>Yes. <code>forma-ui</code> picks one track — UI refresh, flow fix or new feature — scans your tokens and design docs first, and keeps field names, routes and brand as they are.</p></div></div>
+          </div>
+          <div class="faq-item" data-open="false">
+            <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-p4">Is it better than other design skills?</button></h3>
+            <div class="faq-body" id="faq-p4" hidden><div><p>We don’t know yet, and we won’t say so until we do. The comparison protocol is in <code>evals/</code>: six briefs, the same model and host for every contestant, a neutral rubric. No round has been published.</p></div></div>
+          </div>
+          <div class="faq-item" data-open="false">
+            <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-p5">What does it cost, and does it send anything anywhere?</button></h3>
+            <div class="faq-body" id="faq-p5" hidden><div><p>Nothing: it’s MIT-licensed. The scripts run on your machine; pages are served from a temporary local server to a headless Chrome with a throwaway profile.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final" aria-labelledby="final-title">
+      <div class="wrap">
+        <h2 id="final-title">Install it once. Every page after that gets checked at 1440 and&nbsp;390.</h2>
+        <div class="routes">
+          <div class="route">
+            <h3>Any SKILL.md agent</h3>
+            <div class="cmd">
+              <code id="cmd-skills">npx skills add MisterRabbit0w0/forma-ui</code>
+              <button class="copy" type="button" data-copy="#cmd-skills" data-track="cta_click" data-track-label="final_copy_skills">
+                <span class="lbl lbl-idle">Copy</span>
+                <span class="lbl lbl-done" aria-hidden="true">Copied</span>
+                <span class="lbl lbl-manual" aria-hidden="true">Press ⌘C</span>
+              </button>
+            </div>
+          </div>
+          <div class="route">
+            <h3>Antigravity plugin</h3>
+            <div class="cmd">
+              <code id="cmd-agy">git clone <span class="nowrap">https://github.com/MisterRabbit0w0/forma-ui.git</span> ~/.gemini/config/plugins/forma-ui</code>
+              <button class="copy" type="button" data-copy="#cmd-agy" data-track="cta_click" data-track-label="final_copy_antigravity">
+                <span class="lbl lbl-idle">Copy</span>
+                <span class="lbl lbl-done" aria-hidden="true">Copied</span>
+                <span class="lbl lbl-manual" aria-hidden="true">Press ⌘C</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="risk">MIT. Free. No account.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <p class="footer-what"><strong>Forma UI</strong> — open-source design skills for AI coding agents.</p>
+      <ul class="footer-links" aria-label="Project">
+        <li><a href="https://github.com/MisterRabbit0w0/forma-ui" data-track="outbound_click" data-track-label="footer_github">Source on GitHub</a></li>
+        <li><a href="https://github.com/MisterRabbit0w0/forma-ui#readme" data-track="outbound_click" data-track-label="footer_readme">README</a></li>
+        <li><a href="https://github.com/MisterRabbit0w0/forma-ui/tree/main/evals" data-track="outbound_click" data-track-label="footer_evals">Evaluation protocol</a></li>
+        <li><a href="https://github.com/MisterRabbit0w0/forma-ui/issues" data-track="outbound_click" data-track-label="footer_issues">Report an issue</a></li>
+      </ul>
+      <ul class="footer-links" aria-label="Legal">
+        <li><a href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/LICENSE" data-track="outbound_click" data-track-label="footer_license">MIT licence</a></li>
+        <li>No cookies; nothing loads from other servers.</li>
+        <li>Type: Schibsted Grotesk and IBM Plex Mono, SIL Open Font License.</li>
+      </ul>
+    </div>
+  </footer>
+  <p class="sr-only" aria-live="polite" id="live"></p>
+</body>
+</html>

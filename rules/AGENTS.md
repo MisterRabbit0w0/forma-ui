@@ -1,14 +1,11 @@
-# Forma UI v3.1 — Routing & Surface Gate
+# Forma UI v4 — routing
 
-Lazy-load strictly: read `skills/forma-ui/SKILL.md` + `references/fast-path.md` + **1** surface-matched manual only.
+For UI work, read `skills/forma-ui/SKILL.md`, then `references/fast-path.md` and one file for the surface. Nothing else until needed.
 
-## 4-Surface Mode Gate
+1. **Persuasion page** (landing, brand, launch, campaign, waitlist, exhibition) → load `skills/forma-landing/SKILL.md` and `skills/forma-motion/SKILL.md` together (plus `forma-ui` craft and review): position, copy, concept, motion plan, build, wire-up, ship, hand off. No invented proof.
+2. **Tool / workspace** (dashboard, admin, editor, docs, settings, forms) → `workspaces-and-dashboards.md` / `usability-depth.md`. Open on the work. No marketing hero, smooth-scroll hijacking or decorative WebGL.
+3. **Existing codebase** (refresh, flow fix, new feature) → `brownfield-renovation.md` + `scan_tokens.py`. Keep brand, stack, field names and routes.
+4. **Motion and interaction feel** → `skills/forma-motion/SKILL.md`.
+5. **Skip entirely** for backend/API work, non-visual refactors, and explicit one-line copy or colour edits (just make the edit).
 
-1. **Editorial Atmospheric** (brand, launch, marketing, exhibition): Activate `forma-art-landing` + `forma-motion`. Unite bundled OFL fonts (`skills/forma-ui/assets/fonts/`), pixel-sampled plates (`prep_occlusion.mjs`), straight-on live UI, GSAP+Lenis/WebGL2 where fit, and dual QA (`inspect_page.mjs` + `motion_check.mjs --audit --scroll-film`). Ban crude flat `<svg>` product drawings.
-2. **Functional Workspace** (dashboards, admin, SaaS tools, docs, forms): Load `workspaces-and-dashboards.md` / `usability-depth.md`. **Forbid** hero photography, occlusion, Lenis, WebGL2 decoration, and display-serif theatrics.
-3. **Brownfield Codebase** (UI refresh, flow fix, new feature): Load `brownfield-renovation.md` + `scan_tokens.py`; preserve existing brand, fonts, and stack.
-4. **Do Not Trigger**: Pure backend/API/non-visual refactors, or explicit 1-line copy/color edits (apply directly; no `.forma-ui/` or review loop).
-
-## Antigravity Native Acceleration
-
-Use `image-generator` for studio plates, `browser` + `inspect_page.mjs` for audits, and zero-history `invoke_subagent` for Blind Review & UX Risk Probing. Fall back to bundled CLI scripts on other hosts; report unverified checks honestly.
+Verify in a real browser with `inspect_page.mjs` (`--ship` for persuasion pages) and, where available, an independent reviewer with no build history. Report only checks that actually ran.

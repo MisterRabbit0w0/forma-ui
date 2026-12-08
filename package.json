@@ -1,7 +1,7 @@
 {
   "name": "forma-ui",
-  "version": "3.1.0",
-  "description": "Surface-gated 4-layer UI/UX engineering suite combining bundled OFL editorial typography, pixel-sampled Dual-Plane photography, functional workspace craft, brownfield governance, zero-accident runtime motion QA, and real-browser blind review.",
+  "version": "4.0.0",
+  "description": "UI/UX design suite for AI coding agents: landing pages delivered end-to-end (positioning, copy, concept, build, wiring, SEO, handoff), tools and dashboards, redesigns of existing codebases, and real-browser review with automated layout, contrast, font, slop-pattern and ship-readiness checks.",
   "type": "module",
   "private": false,
   "license": "MIT",
@@ -12,11 +12,11 @@
     "antigravity-plugin",
     "agent-skills",
     "ui-design",
+    "landing-page",
+    "copywriting",
     "ux-audit",
     "design-system",
     "motion-design",
-    "webgl2",
-    "gsap",
     "cdp",
     "blind-review"
   ],
@@ -42,7 +42,7 @@
     "compare": "python3 skills/forma-ui/scripts/build_compare.py",
     "scan-tokens": "python3 skills/forma-ui/scripts/scan_tokens.py",
     "curate-assets": "python3 skills/forma-ui/scripts/curate_assets.py",
-    "prep-occlusion": "node skills/forma-art-landing/scripts/prep_occlusion.mjs",
+    "prep-occlusion": "node skills/forma-landing/scripts/prep_occlusion.mjs",
     "motion-check": "node skills/forma-motion/scripts/motion_check.mjs"
   }
 }

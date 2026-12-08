@@ -399,6 +399,225 @@ class TestInspectPageCLI(unittest.TestCase):
             self.assertEqual(Path(plan["targets"][0]["serveRoot"]).resolve(), REPO_ROOT.resolve())
 
 
+EDITORIAL_LINT_IDS = {
+    "kicker-overuse",
+    "numbered-section-markers",
+    "italic-accent-headline",
+    "mono-label-saturation",
+    "default-split-hero",
+    "unsourced-stat-row",
+}
+
+SHIP_IDS = {
+    "missing-title",
+    "title-length",
+    "missing-description",
+    "missing-og",
+    "missing-twitter-card",
+    "missing-favicon",
+    "missing-lang",
+    "h1-count",
+    "img-missing-alt",
+    "img-missing-dimensions",
+    "heavy-image",
+    "legacy-image-format",
+    "page-weight",
+    "lcp",
+    "font-display",
+}
+
+
+def chrome_available() -> bool:
+    proc = run_cmd([
+        "node",
+        str(INSPECT_PAGE),
+        str(FIXTURES_DIR / "clean-page.html"),
+        "--dry-run",
+    ])
+    if proc.returncode != 0:
+        return False
+    try:
+        return bool(json.loads(proc.stdout).get("chromeBinary"))
+    except (ValueError, AttributeError):
+        return False
+
+
+def make_noise_png(width: int, height: int, seed: int = 7) -> bytes:
+    """Incompressible RGB PNG (pseudo-random pixels) for page-weight checks."""
+    import random
+
+    rng = random.Random(seed)
+
+    def chunk(ctype: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
+    raw_rows = b"".join(b"\x00" + bytes(rng.getrandbits(8) for _ in range(width * 3)) for _ in range(height))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(raw_rows, 1))
+        + chunk(b"IEND", b"")
+    )
+
+
+class TestEditorialLintAndShip(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        if not chrome_available():
+            raise unittest.SkipTest("Chrome/Chromium not found; skipping live inspect_page checks")
+
+    def _inspect(self, target: Path, out_dir: Path, *extra: str) -> subprocess.CompletedProcess:
+        return run_cmd([
+            "node",
+            str(INSPECT_PAGE),
+            str(target),
+            "--size",
+            "desktop",
+            "--out",
+            str(out_dir),
+            *extra,
+        ])
+
+    def test_help_and_dry_run_accept_ship_flag(self) -> None:
+        proc_help = run_cmd(["node", str(INSPECT_PAGE), "--help"])
+        self.assertEqual(proc_help.returncode, 0, proc_help.stderr)
+        self.assertIn("--ship", proc_help.stdout)
+
+        proc_dry = run_cmd([
+            "node",
+            str(INSPECT_PAGE),
+            str(FIXTURES_DIR / "editorial-slop.html"),
+            "--ship",
+            "--dry-run",
+        ])
+        self.assertEqual(proc_dry.returncode, 0, proc_dry.stderr)
+        plan = json.loads(proc_dry.stdout)
+        self.assertTrue(plan.get("dryRun"))
+        self.assertTrue(plan.get("ship"))
+
+    def test_editorial_slop_fixture_triggers_all_new_lint_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "slop"
+            proc = self._inspect(FIXTURES_DIR / "editorial-slop.html", out_dir)
+            # Lint and ship findings are advisory without --ship
+            self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
+            report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+            entry = report["results"][0]
+            self.assertTrue(entry["summary"]["passed"], proc.stdout)
+
+            rules = {f["rule"] for f in entry["lint"]["findings"]}
+            self.assertTrue(
+                EDITORIAL_LINT_IDS.issubset(rules),
+                f"Missing editorial lint ids: {sorted(EDITORIAL_LINT_IDS - rules)} (got {sorted(rules)})",
+            )
+            kicker = next(f for f in entry["lint"]["findings"] if f["rule"] == "kicker-overuse")
+            self.assertGreaterEqual(kicker["count"], 3)
+            self.assertLessEqual(len(kicker["samples"]), 5)
+
+            ship = entry["ship"]
+            self.assertFalse(ship["ok"])
+            self.assertIn("missing-og", ship["findings"])
+            self.assertIn("missing-favicon", ship["findings"])
+            self.assertEqual(set(ship["checks"].keys()), SHIP_IDS)
+            self.assertIn("ship=[", proc.stdout)
+            self.assertIn("missing-og", proc.stdout)
+
+    def test_ship_flag_fails_slop_fixture(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "slop-ship"
+            proc = self._inspect(FIXTURES_DIR / "editorial-slop.html", out_dir, "--ship")
+            self.assertNotEqual(proc.returncode, 0, proc.stdout)
+            self.assertIn("[FAIL]", proc.stdout)
+            report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+            self.assertFalse(report["totals"]["passed"])
+            self.assertGreater(report["totals"]["shipFindings"], 0)
+
+    def test_ship_ready_fixture_is_clean(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "ready"
+            proc = self._inspect(FIXTURES_DIR / "ship-ready.html", out_dir, "--ship")
+            self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
+            self.assertIn("lint=[none]", proc.stdout)
+            self.assertIn("ship=[ok]", proc.stdout)
+            report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+            entry = report["results"][0]
+            self.assertTrue(entry["summary"]["passed"])
+            rules = {f["rule"] for f in entry["lint"]["findings"]}
+            self.assertEqual(rules & EDITORIAL_LINT_IDS, set())
+            self.assertTrue(entry["ship"]["ok"], entry["ship"]["findings"])
+            self.assertEqual(entry["ship"]["findings"], [])
+            lcp = entry["ship"]["checks"]["lcp"]
+            self.assertIn("ms", lcp)
+            self.assertFalse(lcp["failed"])
+
+    def test_clean_page_has_no_editorial_lint(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "clean"
+            proc = run_cmd([
+                "node",
+                str(INSPECT_PAGE),
+                str(FIXTURES_DIR / "clean-page.html"),
+                "--out",
+                str(out_dir),
+            ])
+            self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
+            report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+            for entry in report["results"]:
+                rules = {f["rule"] for f in entry["lint"]["findings"]}
+                self.assertEqual(rules & EDITORIAL_LINT_IDS, set(), proc.stdout)
+                self.assertTrue(entry["summary"]["passed"])
+
+    def test_ship_weight_format_dimension_and_font_display_checks(self) -> None:
+        page = """<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Hi</title>
+  <style>
+    @font-face { font-family: "LocalProbe"; src: local("Arial"); }
+    body { margin: 0; padding: 24px; background: #fff; color: #111; font-family: system-ui, sans-serif; }
+    img { display: block; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>First heading</h1>
+  <h1>Second heading</h1>
+  <img src="noise.png" />
+</body>
+</html>
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            (tmp_path / "noise.png").write_bytes(make_noise_png(420, 420))
+            target = tmp_path / "heavy.html"
+            target.write_text(page, encoding="utf-8")
+            out_dir = tmp_path / "out"
+            proc = self._inspect(target, out_dir)
+            self.assertEqual(proc.returncode, 0, proc.stdout + "\n" + proc.stderr)
+            report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+            ship = report["results"][0]["ship"]
+            for expected in (
+                "title-length",
+                "missing-description",
+                "missing-lang",
+                "h1-count",
+                "img-missing-alt",
+                "img-missing-dimensions",
+                "heavy-image",
+                "legacy-image-format",
+                "font-display",
+            ):
+                self.assertIn(expected, ship["findings"], ship["findings"])
+            self.assertNotIn("missing-title", ship["findings"])
+            self.assertEqual(ship["checks"]["h1-count"]["count"], 2)
+            self.assertIn("LocalProbe", ship["checks"]["font-display"]["missing"])
+            heavy = ship["checks"]["heavy-image"]["images"][0]
+            self.assertGreater(heavy["kb"], 400)
+            self.assertEqual(heavy["format"], "png")
+
+
 class TestInitEditorialStackCLI(unittest.TestCase):
     def test_help_dry_run_and_both_scaffolds(self) -> None:
         self.assertTrue(INIT_EDITORIAL_STACK.is_file(), f"Missing {INIT_EDITORIAL_STACK}")

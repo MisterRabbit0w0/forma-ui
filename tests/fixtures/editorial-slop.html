@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editorial Slop Fixture</title>
+  <!-- Deliberately templated: triggers kicker-overuse, numbered-section-markers,
+       italic-accent-headline, mono-label-saturation, default-split-hero and
+       unsourced-stat-row. No OG tags, no favicon, no meta description. -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #11140f; color: #f3efe6; font-family: Georgia, "Times New Roman", serif; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; }
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      padding: 32px 80px 64px;
+      background-color: #1d2a1f;
+      background-image:
+        linear-gradient(180deg, rgba(10, 14, 10, 0.25), rgba(10, 14, 10, 0.75)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Crect width='1600' height='1000' fill='%23314a35'/%3E%3Ccircle cx='1200' cy='300' r='420' fill='%23587a52'/%3E%3Crect y='640' width='1600' height='360' fill='%23192418'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+    .topnav { display: flex; gap: 28px; margin-bottom: 96px; }
+    .topnav a { color: #f3efe6; text-decoration: none; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 64px; align-items: center; }
+    h1 { font-size: 64px; line-height: 1.05; font-weight: 400; margin: 0 0 24px; max-width: 12ch; }
+    h1 em { font-style: italic; color: #e8a25c; }
+    .lede { font-size: 19px; line-height: 1.55; max-width: 46ch; color: #e4dfd3; }
+    .panel {
+      background: rgba(18, 22, 18, 0.88);
+      border: 1px solid rgba(243, 239, 230, 0.22);
+      border-radius: 14px;
+      padding: 28px;
+      min-height: 460px;
+    }
+    .panel-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(243, 239, 230, 0.12); }
+    .panel-row span:last-child { color: #e4dfd3; }
+    section.chapter { padding: 96px 80px; max-width: 1200px; }
+    .chapter .kicker { margin: 0 0 12px; color: #e8a25c; font-size: 12px; }
+    h2 { font-size: 40px; font-weight: 400; margin: 0 0 16px; }
+    .chapter p { font-size: 18px; line-height: 1.6; max-width: 60ch; color: #e4dfd3; }
+    .stats { display: flex; gap: 64px; margin-top: 40px; }
+    .stat-value { font-size: 52px; line-height: 1; color: #f3efe6; }
+    .stat-label { font-size: 15px; color: #e4dfd3; margin-top: 8px; }
+    @media (max-width: 720px) {
+      .hero, section.chapter { padding-left: 20px; padding-right: 20px; }
+      .topnav { flex-wrap: wrap; gap: 4px 16px; margin-bottom: 48px; }
+      .topnav a { display: inline-flex; align-items: center; min-height: 44px; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      h1 { font-size: 44px; }
+      .stats { flex-wrap: wrap; gap: 24px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <nav class="topnav">
+      <a class="mono" href="#a">Archive</a>
+      <a class="mono" href="#b">Field notes</a>
+      <a class="mono" href="#c">Index</a>
+      <a class="mono" href="#d">Contact</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <h1>Archive the <em>living</em> city</h1>
+        <p class="lede">A quiet record of streets, rooftops and the people who keep them going, gathered one season at a time.</p>
+      </div>
+      <aside class="panel" aria-label="Field telemetry">
+        <div class="panel-row"><span class="mono">Station</span><span class="mono">North yard</span></div>
+        <div class="panel-row"><span class="mono">Status</span><span class="mono">Recording</span></div>
+        <div class="panel-row"><span class="mono">Signal</span><span class="mono">Stable</span></div>
+        <div class="panel-row"><span class="mono">Humidity</span><span class="mono">Moderate</span></div>
+        <div class="panel-row"><span class="mono">Light</span><span class="mono">Overcast</span></div>
+        <div class="panel-row"><span class="mono">Wind</span><span class="mono">Calm</span></div>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section class="chapter" id="a">
+      <p class="kicker mono">01 · Living archive</p>
+      <h2>Every street keeps a ledger</h2>
+      <p>We walk the same routes each week and note what changed: a shuttered bakery, a new mural, a tree that finally came down.</p>
+      <div class="stats">
+        <div><div class="stat-value">98%</div><div class="stat-label">streets revisited</div></div>
+        <div><div class="stat-value">4.2x</div><div class="stat-label">more entries per walk</div></div>
+        <div><div class="stat-value">120ms</div><div class="stat-label">median lookup</div></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="b">
+      <p class="kicker mono">02 · Field notes</p>
+      <h2>Notes written on the spot</h2>
+      <p>Entries are short and dated. Photographs come later, and only when they add something the words cannot.</p>
+    </section>
+
+    <section class="chapter" id="c">
+      <p class="kicker mono">03 · Index</p>
+      <h2>An index you can walk</h2>
+      <p>The index follows the map rather than the alphabet, so neighbouring entries are neighbouring places.</p>
+    </section>
+
+    <section class="chapter" id="d">
+      <p class="kicker mono">04 · Contact</p>
+      <h2>Send us a corner we missed</h2>
+      <p>Write to the studio with an address and a sentence about why it matters to you.</p>
+    </section>
+  </main>
+</body>
+</html>

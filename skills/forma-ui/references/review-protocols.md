@@ -1,131 +1,131 @@
-# Review Protocols & Subagent Dispatch Guide
+# Review Protocols and Reviewer Handoff
 
-This guide is for the **main builder/orchestrator agent**. Never review your own interface in the same conversation context—authors rationalize their own layout compromises and overlook blind-user confusion. Always separate **evidence capture** (local scripts), **visual judgment** (isolated Blind Visual Reviewer), and **functional stress probing** (isolated UX Risk Prober).
+This guide is for the agent that built the interface. Don't review your own work in the same conversation: authors explain away their own compromises and can't see what a first-time user would miss. Keep three things separate:
+
+- **Evidence** — screenshots and `report.json` from the local scripts.
+- **Visual judgment** — a fresh reviewer following [blind-visual-reviewer.md](blind-visual-reviewer.md).
+- **Usability probing** — a fresh prober following [ux-risk-prober.md](ux-risk-prober.md).
+
+The reviewer manuals define what is scored and how. This file only covers when to review, what to hand over, and when to stop.
 
 ---
 
-## 1. The 5 Review Modes (Decision Matrix)
+## 1. Which review to run
 
-Select the exact mode matching the user's task scope. Do not run heavyweight 3-round polish loops on trivial edits, and do not skip isolated verification on flagship builds.
+Match the review to the task. Small edits don't need review rounds; important builds shouldn't skip them.
 
-| Mode | When to Use | Required Evidence Capture | Reviewers Dispatched | Pass Bar & Stop Rule |
+| Review | When | Evidence | Reviewers | Done when |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Explore (Multi-Direction)** | Comparing 2–3 distinct design directions before full build ([design-direction.md](design-direction.md)) | `inspect_page.mjs` on all candidates (`--thumb` or `desktop,mobile`) + `build_compare.py` workbench (`compare.html`) | **Optional** quick Blind Visual Reviewer pass checking **4-Axis Divergence** (`<= 1` shared axis) + baseline legibility across candidates | Every candidate passes zero-error/zero-overflow check and genuinely diverges on >= 3 of 4 axes; user picks winner |
-| **2. New-Build: 1-Round vs. Multi-Round 9/10** | **1-Round (Default):** Standard 0->1 pages/apps.<br>**Multi-Round 9/10:** Flagship launches, user asks for "studio-grade / 9/10 polish", or Round 1 scores `< 8.5`. | `inspect_page.mjs <target> --size desktop,mobile --stress-probe --out .forma-ui/round-N` | **Both in parallel:**<br>1. Blind Visual Reviewer ([blind-visual-reviewer.md](blind-visual-reviewer.md))<br>2. UX Risk Prober ([ux-risk-prober.md](ux-risk-prober.md)) | **1-Round:** Zero Blockers + apply targeted fixes + delta re-capture.<br>**Multi-Round:** Up to **3 rounds** targeting `>= 9.0/10` + zero UX Blockers; **Anti-Drift Stop Rule** stops on plateau (`< +0.3`) or regression and restores Best Snapshot. |
-| **3. Brownfield Before/After** | Existing-codebase renovation ([brownfield-renovation.md](brownfield-renovation.md)) or Prototype-to-Code ([prototype-to-code.md](prototype-to-code.md)) | Capture `.forma-ui/baseline` before edits, `.forma-ui/after` post-edit, and stitch desktop + mobile via `inspect_page.mjs --stitch ... --label Before --stitch ... --label After` | **Track A / Proto-to-Code:** Blind Visual Reviewer on stitched Before/After PNGs + `report.json` delta.<br>**Track B (Flow Fix):** UX Risk Prober on live renovated route + Blind Visual Reviewer confirming zero visual regression. | Zero Logic-Safety invariant breaks, zero new `report.json` regressions vs baseline, clear net improvement over baseline. |
-| **4. Read-Only Audit** | User asks for a UI/UX critique of an existing URL or repo without code edits | `inspect_page.mjs <url> --size desktop,mobile --full --stress-probe` + `scan_tokens.py` (if local repo) | **Both in parallel:** Blind Visual Reviewer (visual rubric + subtraction list) + UX Risk Prober (live 6-probe failure report) | Deliver merged, prioritized report (`Visual Score + Top Defects + Subtraction + UX Risks + Token Drift`) with zero source edits. |
-| **5. Component Polish** | Single signature component build or elevation ([multipage-and-component-polish.md](multipage-and-component-polish.md)) | `inspect_page.mjs` standalone states (`--selector`, `--steps` or `--param/--states`, `--stress-probe`) + in-context mount (`desktop,mobile`) | Blind Visual Reviewer on standalone + in-context captures; UX Risk Prober focused on Probes #2 (stress), #3 (hitboxes), #4 (mobile 390), #5 (keyboard/focus) | All 7 micro-states crisp, zero hitbox/focus/stress breaks, visual protagonist clear in context. |
+| **Explore** | Comparing 2–3 directions before building ([design-direction.md](design-direction.md)) | `inspect_page.mjs` on every candidate (`--thumb` or `desktop,mobile`) + `build_compare.py` → `compare.html` | Optional quick visual review: are the directions genuinely different, and is each legible? | Every candidate renders without errors or overflow; the user picks one |
+| **New build** | Any new page or app. One round by default; up to 3 when the work is important, the user asks for high polish, or round 1 leaves significant problems | `inspect_page.mjs <target> --size desktop,mobile --stress-probe --out .forma-ui/<task>/round-N` | Visual reviewer and UX prober, in parallel | No blockers. Multi-round: stop at 3 rounds, or earlier on a plateau or regression, and keep the best version |
+| **Before / after** | Existing codebase ([brownfield-renovation.md](brownfield-renovation.md)) or prototype to code ([prototype-to-code.md](prototype-to-code.md)) | Baseline before editing, capture after, stitched desktop + mobile (`--stitch … --label Before --stitch … --label After`) | UI refresh / parity: visual reviewer on the stitched images + both reports. Flow fix: UX prober on the live route + visual reviewer checking for regressions | No logic-safety breaks, no new `report.json` regressions, a clear improvement over the baseline |
+| **Read-only audit** | The user wants a critique of an existing URL or repo, no edits | `inspect_page.mjs <url> --size desktop,mobile --full --stress-probe` + `scan_tokens.py` for a local repo | Visual reviewer and UX prober, in parallel | One merged, prioritised report (visual findings, what to remove, UX risks, token drift). No source edits |
+| **Component** | One component built or polished ([multipage-and-component-polish.md](multipage-and-component-polish.md)) | Standalone states (`--selector`, `--steps` or `--param`/`--states`, `--stress-probe`) + the component in its real parent at desktop and mobile | Visual reviewer on both captures; UX prober focused on stress copy, hit areas, 390px and keyboard/focus | All seven states hold up; no hit-area, focus or stress failures; the key element reads clearly in context |
 
 ---
 
-## 2. Clean Handoff Hygiene (Anti-Contamination Rules)
+## 2. What the reviewer gets — and nothing else
 
-Before dispatching **any** blind reviewer or UX prober:
-1. **Strip Builder Context:** Never pass your design rationale, CSS implementation details, trade-off excuses, or "what I tried" narratives.
-2. **Never Leak a Scripted Happy Path to the UX Prober:** Give only the URL, optional login credentials / mock flag, and a 1-sentence domain label so the prober must perform Blind Goal Inference.
-3. **Pass Exact Absolute Paths:** Include exact absolute file paths for every screenshot, `report.json`, and the reviewer manual itself (`<skill>/references/blind-visual-reviewer.md` or `<skill>/references/ux-risk-prober.md`).
-4. **Verify Files Exist First:** Confirm every screenshot and `report.json` was actually generated before dispatching.
+Each review uses a **fresh reviewer with no build history**. It receives exactly:
 
-### Clean Handoff Payload Templates
+1. The screenshots (absolute paths).
+2. `report.json` (absolute path).
+3. A goal of 2–4 lines: what the product is, who uses it, the main task, and the intended character.
+4. The reviewer manual (`<skill>/references/blind-visual-reviewer.md` or `ux-risk-prober.md`).
 
-#### Template A — Blind Visual Review Handoff (New-Build / Multi-Round / Component)
+Do not pass your rationale, CSS details, trade-offs, previous scores or a list of what you tried. Don't give the UX prober a scripted happy path: a URL, any login or mock-mode note, and a one-line domain label are enough, so it has to work out the goal itself. Confirm the files exist before you hand them over.
+
+Use a new reviewer for every round. You compare the rounds yourself.
+
+### Template A — visual review (new build, component, audit)
 ```text
-Read and follow EVERY rule in `<abs-skill-path>/references/blind-visual-reviewer.md`.
-You are an isolated Blind Visual Reviewer with zero build history.
+Read and follow every rule in <abs-skill-path>/references/blind-visual-reviewer.md.
+You have no history with this build.
 
-REVIEW MODE: <New-Build Round N | Component Polish | Read-Only Audit>
-PRODUCT GOAL (brief): <1–3 sentences: product type, target user, primary goal>
-DESIGN NORTH STAR: <1 concrete line, e.g., "Warm cotton letterpress editorial monograph">
-PREVIOUS ROUND SCORE (Round >= 2 only): <Round 1: 8.1/10 — check fixes + regressions>
+GOAL (2–4 lines): <product, user, main task, intended character>
 
-EVIDENCE FILES TO INSPECT:
-- Desktop screenshot: <abs-path>/desktop.png
-- Mobile screenshot: <abs-path>/mobile.png
-- Additional states/captures: <abs-path>/... (omit if none)
-- Automated audit JSON: <abs-path>/report.json
+FILES:
+- Desktop: <abs-path>/desktop.png
+- Mobile: <abs-path>/mobile.png
+- Other states: <abs-path>/... (omit if none)
+- Audit: <abs-path>/report.json
 
-Return ONLY the structured Blind Visual Review format specified in blind-visual-reviewer.md.
+Return only the report format defined in the manual.
 ```
 
-#### Template B — Brownfield Before/After or Prototype-Parity Handoff
+### Template B — before/after or prototype parity
 ```text
-Read and follow EVERY rule in `<abs-skill-path>/references/blind-visual-reviewer.md`.
-You are an isolated Blind Visual Reviewer auditing a <Brownfield Renovation | Prototype-to-Production> change.
+Read and follow every rule in <abs-skill-path>/references/blind-visual-reviewer.md.
+You have no history with this build.
 
-PRODUCT GOAL: <1–2 sentences + Track A/B/C or Parity target>
-LOCKED IDENTITY / CONSTRAINTS: <e.g., "Preserve existing nav order and brand teal #0F766E">
+GOAL (2–4 lines): <product and user; UI refresh / flow fix / new feature / parity; what must not change, e.g. "keep nav order and brand teal #0F766E">
 
-EVIDENCE FILES TO INSPECT:
-- Desktop stitched comparison: <abs-path>/compare-desktop.png (Left = Before/Prototype, Right = After/Production)
-- Mobile stitched comparison: <abs-path>/compare-mobile.png (Left = Before/Prototype, Right = After/Production)
-- Baseline report.json: <abs-path>/baseline/report.json
-- Updated report.json: <abs-path>/after/report.json
+FILES:
+- Desktop comparison: <abs-path>/compare-desktop.png (left = before/prototype, right = after/production)
+- Mobile comparison: <abs-path>/compare-mobile.png (same order)
+- Baseline audit: <abs-path>/baseline/report.json
+- New audit: <abs-path>/after/report.json
 
-Evaluate: (1) Score the updated After/Production render using the 10-point rubric, (2) explicitly list every net improvement vs Before/Prototype, and (3) flag any visual regression, token drift, or layout parity break as a Blocking Defect.
+Review the right-hand version as the manual describes, list what improved over the left, and flag any regression, token drift or parity break as blocking.
 ```
 
-#### Template C — Isolated UX Risk Prober Handoff
+### Template C — UX probe
 ```text
-Read and follow EVERY rule in `<abs-skill-path>/references/ux-risk-prober.md`.
-You are an isolated UX Risk Prober with zero build history.
+Read and follow every rule in <abs-skill-path>/references/ux-risk-prober.md.
+You have no history with this build.
 
-TARGET URL / FILE: <http://localhost:PORT/... or file://...>
-DOMAIN CONTEXT (1 line only): <e.g., "Invoice approval workspace for finance operators">
-OPTIONAL ACCESS NOTE: <e.g., "No login required; local mock mode" — ZERO click instructions>
-AUTOMATED AUDIT JSON: <abs-path>/report.json (includes --stress-probe results)
+TARGET: <http://localhost:PORT/... or file://...>
+DOMAIN (one line): <e.g. "Invoice approval workspace for finance staff">
+ACCESS: <e.g. "No login; local mock mode" — no click instructions>
+AUDIT: <abs-path>/report.json (includes --stress-probe results)
 
-Execute Blind Goal Inference first, then run all 6 Autonomous Risk Probes on the live interface at Desktop (1440x900), Mobile (390x844), and Keyboard-Only.
-Return ONLY the structured UX Risk Probe Report specified in ux-risk-prober.md.
+Infer the goal first, then run all six probes at 1440×900, 390×844 and keyboard-only.
+Return only the report format defined in the manual.
 ```
 
 ---
 
-## 3. Antigravity Native Subagent Dispatch Templates
+## 3. Dispatching in Antigravity
 
-When running inside **Antigravity**, dispatch both isolated reviewers in parallel using `invoke_subagent` so they run in completely clean conversations with zero shared builder history:
+Start both reviewers in the same turn with `invoke_subagent` so they run in parallel, in clean conversations. Wait for both before planning fixes.
 
-### Dispatch 1 — Blind Visual Reviewer (`TypeName: "research"` or vision-capable reader)
-Use a fresh read-only subagent that reads the manual, views all screenshots via `read_file`, reads `report.json`, and returns the scored critique:
+**Visual reviewer** — a read-only subagent that can view images with `read_file`:
 
 ```json
 {
   "TypeName": "research",
-  "TaskName": "Blind Visual Review (Round 1)",
-  "Task": "Read <abs-skill-path>/references/blind-visual-reviewer.md and execute a strict isolated blind visual review.\n\nPRODUCT GOAL: <1-3 lines>\nDESIGN NORTH STAR: <1 line>\n\nInspect these files using read_file (images + JSON):\n- <abs-path>/.forma-ui/round-1/desktop.png\n- <abs-path>/.forma-ui/round-1/mobile.png\n- <abs-path>/.forma-ui/round-1/report.json\n\nOutput the exact structured Blind Visual Review report required by blind-visual-reviewer.md."
+  "Role": "Blind Visual Reviewer",
+  "Prompt": "<Template A or B, filled in, with absolute paths to .forma-ui/<task>/round-N/desktop.png, mobile.png and report.json>"
 }
 ```
 
-### Dispatch 2 — Live UX Risk Prober (`TypeName: "browser"`)
-Use the native Antigravity `browser` subagent to open the live page cold, infer the goal blindly, click real buttons, resize to `390x844`, test keyboard focus/Escape, and submit invalid inputs:
+**UX prober** — the `browser` subagent, which opens the live page, clicks, resizes and uses the keyboard:
 
 ```json
 {
   "TypeName": "browser",
-  "TaskName": "Isolated UX Risk Probe",
-  "Task": "Read <abs-skill-path>/references/ux-risk-prober.md first (if file read is available; otherwise apply the 6-probe protocol below) and perform an isolated UX Risk Probe on <http://localhost:3000/...>.\n\nDOMAIN CONTEXT: <1 line only — no scripted happy path>.\nAUTOMATED REPORT (if readable): <abs-path>/.forma-ui/round-1/report.json\n\nExecute in order:\n1. Open at 1440x900 cold, state your Inferred Primary Goal, complete it end-to-end, and test full page reload persistence.\n2. Stress copy/counts (35-char unbroken word, mixed CJK+English, 0/100 boundary counts) and check overflow/clipping.\n3. Verify click targets, row action bubbling, and zero overlap/occlusion.\n4. Resize to 390x844 mobile: verify zero horizontal scroll, >=40px/44px touch targets, zero hover-only actions, and zero sticky/keyboard occlusion.\n5. Navigate strictly via keyboard (Tab/Shift+Tab/Enter/Escape): verify focus-visible ring, modal focus trap, and focus restoration.\n6. Test invalid form submit, destructive action friction/Undo, and error recovery.\n\nReturn a severity-ranked UX Risk Report (Blocker / Major / Minor) with exact repro steps and observed evidence."
+  "Role": "UX Risk Prober",
+  "Prompt": "<Template C, filled in>. If you cannot read the manual, run these in order: 1) open at 1440x900, state the goal you infer, complete it, reload and check what persists; 2) stress copy and counts (long unbroken word, mixed CJK and English, 0 and 100 items) and look for overflow or clipping; 3) check click targets, row-action bubbling, overlaps; 4) at 390x844 check horizontal scroll, touch targets (44px, 40px minimum), hover-only actions, sticky bars or keyboard covering content; 5) keyboard only: focus ring, modal focus trap, focus return; 6) invalid submit, destructive-action friction or Undo, error recovery. Return findings ranked Blocker / Major / Minor with repro steps and evidence."
 }
 ```
 
-> **Tip:** Launch Dispatch 1 and Dispatch 2 in the **same turn** so visual grading and live UX probing execute concurrently. Wait for both responses before planning your diff-scoped fix round.
-
 ---
 
-## 4. Host-Neutral Fallback (Non-Antigravity Hosts & Limited Environments)
+## 4. Other hosts and limited environments
 
-When running in Claude Code, Cursor, Codex, OpenCode, or headless CLI environments where Antigravity's native `invoke_subagent` (`research`/`browser`) is unavailable, degrade gracefully without ever fabricating visual verification:
+Without Antigravity's subagents (Claude Code, Cursor, Codex, OpenCode, headless CLI), fall back as follows. Never invent a visual verdict.
 
-| Host Capability | Visual Review Fallback | UX Probing Fallback |
+| Host can… | Visual review | UX probing |
 | :--- | :--- | :--- |
-| **Host supports isolated subagents + image vision** (e.g., Claude Code `Task` / Agent tool) | Spawn a fresh subagent with Template A/B pointing to `blind-visual-reviewer.md`, screenshots, and `report.json`. | Spawn a fresh subagent with Playwright/MCP browser or `inspect_page.mjs --steps ... --stress-probe` using Template C. |
-| **Host has image vision, NO subagents** | Inspect every PNG directly yourself in a dedicated **Critique Turn** applying the 10-point rubric strictly, and **disclose explicitly** in your delivery note that review was self-executed (not blind-isolated). | Script interactive verification via `inspect_page.mjs --steps` (form fill, modal open, Escape, mobile `390x844`, `--stress-probe`) and audit `report.json` + step screenshots thoroughly. |
-| **Text-only host (NO image vision AND NO browser)** | **Never fabricate a visual score or claim "looks great."** Run `inspect_page.mjs` (if Chrome exists) or `scan_tokens.py` + static audits, report objective `report.json` metrics only, and explicitly state: *"Visual pixel inspection was not performed in this text-only environment — open `<shot-paths>` to visually confirm."* | Verify automated DOM/geometry/contrast/stress checks via `inspect_page.mjs --stress-probe` (if headless Chrome is available) and report exact unverified interactive areas honestly. |
+| **Spawn subagents and see images** (e.g. Claude Code's Task/Agent tool) | Fresh subagent with Template A or B. | Fresh subagent with a browser tool (Playwright/MCP) or `inspect_page.mjs --steps … --stress-probe`, using Template C. |
+| **See images, no subagents** | Review the PNGs yourself in a separate critique step, following the manual strictly, and say in your delivery note that the review was not independent. | Script the flows with `inspect_page.mjs --steps` (fill forms, open modals, `Escape`, 390×844, `--stress-probe`) and read `report.json` and the step screenshots. |
+| **Text only** | Don't give a visual score or say it "looks great". Run `inspect_page.mjs` if Chrome is available (otherwise `scan_tokens.py` and static checks), report only what `report.json` measures, and say: *"Visual inspection was not performed in this text-only environment — open `<shot paths>` to confirm."* | Report the automated geometry, contrast and stress results, and list which interactions were not verified. |
 
 ---
 
-## 5. Post-Review Synthesis & Fix Dispatch
+## 5. After the reviews
 
-Once both reviewers report back:
-1. **Merge & Deduplicate:** Combine Visual Blocking Defects and UX `Blocker` / `Major` findings into one ordered defect list (fix UX Blockers + `report.json` crashes/overflows before aesthetic micro-tweaks).
-2. **Apply Diff-Scoped Fixes:** Edit only the targeted components/tokens; never churn passing sections ([multipage-and-component-polish.md](multipage-and-component-polish.md)).
-3. **Apply Subtraction Pass:** Execute the reviewer's Subtraction Recommendations (removing redundant borders, wrappers, badges, or copy) before re-capturing.
-4. **Re-Capture Delta & Close:** Run `inspect_page.mjs` on the updated views. In Multi-Round 9/10 mode, dispatch Round `N+1` until `>= 9.0` with zero Blockers or the Anti-Drift Stop Rule triggers; always deliver the highest-scoring verified snapshot.
+1. **Merge.** Combine the visual reviewer's blocking defects with the prober's Blocker and Major findings into one ordered list. Fix usability blockers and `report.json` errors or overflow before visual details.
+2. **Fix only what's listed.** Leave passing sections alone ([multipage-and-component-polish.md](multipage-and-component-polish.md)).
+3. **Remove what the reviewer said to remove** — redundant borders, wrappers, badges, copy — before re-capturing.
+4. **Re-capture and decide.** Run `inspect_page.mjs` on the changed views. If another round is warranted, start a fresh reviewer. Stop after 3 rounds, or as soon as a round doesn't clearly improve or makes things worse, and deliver the best verified version.

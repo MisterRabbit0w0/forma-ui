@@ -221,7 +221,7 @@ class TestSuiteIntegrity(unittest.TestCase):
         self.assertTrue(skills_dir.is_dir(), "Missing skills/ directory")
         skill_dirs = sorted(p for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
         self.assertGreaterEqual(len(skill_dirs), 3, "Expected at least 3 skills under skills/")
-        expected_names = {"forma-ui", "forma-art-landing", "forma-motion"}
+        expected_names = {"forma-ui", "forma-landing", "forma-motion"}
         actual_names = {p.name for p in skill_dirs}
         self.assertTrue(
             expected_names.issubset(actual_names),
@@ -418,7 +418,7 @@ class TestSuiteIntegrity(unittest.TestCase):
         self.assertTrue(ofl.is_file(), f"Missing OFL license file: {ofl}")
         self.assertIn("SIL OPEN FONT LICENSE", ofl.read_text(encoding="utf-8").upper())
 
-    def test_v31_progressive_disclosure_budgets_workdir_and_version(self) -> None:
+    def test_progressive_disclosure_budgets_workdir_and_version(self) -> None:
         agents_md = REPO_ROOT / "rules" / "AGENTS.md"
         skill_md = REPO_ROOT / "skills" / "forma-ui" / "SKILL.md"
         workdir_md = REPO_ROOT / "skills" / "forma-ui" / "references" / "workdir.md"
@@ -442,8 +442,8 @@ class TestSuiteIntegrity(unittest.TestCase):
 
         plugin_data = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))
         pkg_data = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin_data.get("version"), "3.1.0", "plugin.json version must be 3.1.0")
-        self.assertEqual(pkg_data.get("version"), "3.1.0", "package.json version must be 3.1.0")
+        self.assertEqual(plugin_data.get("version"), "4.0.0", "plugin.json version must be 4.0.0")
+        self.assertEqual(pkg_data.get("version"), "4.0.0", "package.json version must be 4.0.0")
 
 
 if __name__ == "__main__":
