@@ -4,11 +4,11 @@
 
 # Forma UI
 
-**集 AI Agent Skill 与交互式 Lab 于一体的可复用前端设计原语库。**
+**风格中立的 AI Agent 前端设计与交互工程 Skill：普遍化设计判断 + 零依赖交互机制原语 + 真实 Chrome 视觉验收。**
 
-[English](README.md) · 简体中文 · MIT · v5.0.0
+[English](README.md) · 简体中文 · MIT · v6.0.0
 
-所有原语均按 **OR（按需组合）** 设计，不为凑齐规则而强行堆叠。[`skills/forma-ui/primitives/`](skills/forma-ui/primitives/) 中同一套零依赖代码原语，同时驱动 `npx skills add` 安装的 Agent Skill 与 [`site/`](site/) 下的 GitHub Pages 交互实验室。
+Forma UI **不预设任何固定审美风格**——不强制绑定色板、字体组合、圆角尺寸、信息密度或图标库。它由轻量的渐进披露设计判断协议（1 份入口 + 3 份按需参考，总计约 300 行）、4 个风格中立的零依赖交互机制原语，以及真实 Chrome 渲染验收脚本组成。
 
 ---
 
@@ -24,31 +24,37 @@ git clone https://github.com/MisterRabbit0w0/forma-ui.git ~/.gemini/config/plugi
 
 ---
 
-## 核心原语清单（均取 OR 按需组合）
+## 工作方式
 
-| 原语 | 文件 | 可选分支（OR） |
-| --- | --- | --- |
-| 色彩、栅格与字体 | [`tokens.css`](skills/forma-ui/primitives/tokens.css) | 90/10 苹果中性色（`#181818` / `#6A6A6A`）**∨** OKLCH 暖纸/黑曜夜色 · 单一 OKLCH `--accent-h` · Geist **∨** Maple Mono CN · 严格 `4px` 栅格 · `8–40px` 分级圆角 |
-| 表面材质 | [`surface.css`](skills/forma-ui/primitives/surface.css) | 哑光纯面（Matte）**∨** Liquid Glass（顶部高光唇、底部强调色焦散、内描边、双层阴影、折射模糊与指针微光；参考 [Liquid Glass](https://liquidglass.onemorethink.dev/docs)） |
-| 弹簧曲线 | [`motion.css`](skills/forma-ui/primitives/motion.css) | CSS `linear()` 二阶弹簧采样：`crisp`（`ζ=0.88`）**∨** `spica`（`ζ=0.62`）**∨** `jelly`（`ζ=0.44`）· 按意图显隐基础类 · 克制减弱动效 |
-| 运行时物理 | [`physics.js`](skills/forma-ui/primitives/physics.js) | 帧率无关解析弹簧 `stepSpring`、滑动触觉透镜 `attachTactileLens`、带初速度拖拽 `attachDragSpring`、指针高光 |
-| 桌面多级菜单 | [`safe-triangle.js`](skills/forma-ui/primitives/safe-triangle.js) | 同时实现开启延时（`110ms`）+ 关闭延时（`220ms`）+ 几何安全三角区（Safe Triangle） |
-| 意图显隐与主题 | [`intent.js`](skills/forma-ui/primitives/intent.js) | 悬停/聚焦/滚动临近显隐次要控件 + 点击坐标圆形扩散 View Transition 主题切换 |
-| 图标规范 | [`icons.js`](skills/forma-ui/primitives/icons.js) | [Reicon](https://reicon.dev/docs) 规格：`18px` 本体、`1.5px` 线宽、居中于 `24×24` 透明外框 |
-| 真实渲染验收 | [`check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | 本机 Chrome `1440×900` & `390×844` 截图，只报影响真实视觉的缺陷（报错、断图、横向溢出、遮挡重叠、严重低对比度），零无意义压力测试噪音 |
+1. **先按任务规模与页面类型路由**（[`SKILL.md`](skills/forma-ui/SKILL.md)）：
+   - **明确小改动**：直接修改，不走方向仪式与盲审。
+   - **说服 / 品牌 / 发布 / 编辑页**：写文案前先定非默认首屏骨架，按产品推导调性、色彩、字体与图标语言（[`craft-and-direction.md`](skills/forma-ui/references/craft-and-direction.md)）。
+   - **工具 / 后台 / 设置页 / 工作台**：首屏直出业务对象与核心操作，覆盖表单、空态、报错恢复、弹窗无障碍闭环与“标签即说明”精简控件文案（[`surfaces-and-usability.md`](skills/forma-ui/references/surfaces-and-usability.md)）。
+   - **存量项目改造**：明确单轨（清噪 / 改布局 / 缩步骤），严守既有品牌变量、组件与图标库、路由和表单契约；发现 `DESIGN.md` 冲突先呈现再改。
+2. **动手前先写 6 行具体决策**：用户与主视口、唯一主角与主动作、品类基线与有据偏离、五轴调性（安静↔喧闹、粗粝↔精致、疏↔密、轻↔重、活泼↔庄重）、产品派生视觉系统、动效手感与关键状态。
+3. **默认原生 CSS 动效，机制原语严格按需引入**（[`mechanisms-and-verify.md`](skills/forma-ui/references/mechanisms-and-verify.md)）。
+4. **真实 Chrome 看图与独立盲审**：按产品实际目标视口实测（支持任意 `--size WxH` 及 `desktop`/`tablet`/`mobile` 别名）与关键交互态，过 3 秒测试、480px 缩略图与“换产品名”检验，最后以 Show, Not Tell 与逐行删字自检收口。
+
+---
+
+## 内置风格中立工程原语（按需选用，零依赖）
+
+| 文件 | 能力 |
+| --- | --- |
+| [`primitives/physics.js`](skills/forma-ui/primitives/physics.js) | 帧率无关二阶解析弹簧（`stepSpring`，`crisp` / `balanced` / `bouncy`）、滑动选中指示器（`attachTactileLens`）、速度接力拖拽（`attachDragSpring`） |
+| [`primitives/motion.css`](skills/forma-ui/primitives/motion.css) | CSS `linear()` 弹簧曲线、键盘与触屏无障碍的 `.f-intent-zone` 次级操作显隐、点击原点 View Transition 过渡、克制的 `prefers-reduced-motion` |
+| [`primitives/safe-triangle.js`](skills/forma-ui/primitives/safe-triangle.js) | 桌面悬浮多级菜单：开启延时（`110ms`）+ 关闭延时（`220ms`）+ 对角线安全三角区算法 |
+| [`primitives/intent.js`](skills/forma-ui/primitives/intent.js) | 滚动临近意图区（`initIntentZones`）+ 点击坐标圆形扩散主题切换辅助（`createThemeController`） |
+| [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | 本机 Chrome 任意目标视口（`--size WxH` 与 `desktop`/`tablet`/`mobile`）渲染抓取、多 `--steps`（`click`/`hover`/`fill`/`key`/`scroll`/`wait`）交互态验收与真实视觉缺陷检查 |
+
+> **关于交互实验室（`site/`）**：[`site/`](site/) 是部署于 GitHub Pages 的独立机制体验站，仅同步并运行 `site/primitives/` 下的 4 个风格中立原语；展示站自身视觉样式（[`site/lab-theme.css`](site/lab-theme.css)、[`site/lab-icons.js`](site/lab-icons.js)）已与 Agent Skill 彻底解耦，不会被 `npx skills add` 打包或强加给用户项目。
 
 ---
 
 ## 本地开发与校验
 
 ```bash
-npm run sync   # 同步 skills/forma-ui/primitives/ -> site/primitives/
-npm run check  # 本机 Chrome 双视口渲染验收 site/index.html
-npm test       # 运行同步一致性、几何算法与真实渲染测试
+npm run sync   # 同步 4 个风格中立工程原语 -> site/primitives/
+npm run check  # 本机 Chrome 双视口验收 site/index.html
+npm test       # 运行反固化断言、同步一致性、物理/几何算法与 Chrome 渲染测试
 ```
-
-## 参考与致谢
-
-- [Liquid Glass](https://liquidglass.onemorethink.dev/docs) — 光学玻璃交互语言参考
-- [Reicon](https://reicon.dev/docs) — `18px / 1.5px` 图标规范
-- [Spica](https://misterrabbit0w0.github.io) — OKLCH 暖纸/黑曜色阶与 `ω/ζ` 弹簧物理文法

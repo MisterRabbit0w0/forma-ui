@@ -1,88 +1,98 @@
 ---
 name: forma-ui
 description: >-
-  Composable UI primitives and real-browser visual craft for AI coding agents:
-  Apple-minimal 90/10 neutral & OKLCH color system, Geist or Maple Mono
-  typography, 4px grid, 8–40px scaled radii, Reicon 18px/1.5px icons, optional
-  Liquid Glass optical surfaces, ω/ζ spring physics (crisp / spica / jelly),
-  intent-revealed controls, Safe Triangle desktop menus, and pragmatic
-  real-Chrome visual verification. Every primitive is OR-composable — combine
-  only what serves the interface. 可复用的前端设计原语与真实浏览器视觉验收：
-  90/10 中性色与 OKLCH 色阶、Geist 或 Maple Mono 排版、4px 栅格、Reicon 图标、
-  可选 Liquid Glass 光学表面、ω/ζ 弹簧物理、按意图显隐控件、安全三角多级菜单与
-  真实渲染目检（全部原语按 OR 按需组合，不堆砌）。
+  Style-neutral UI/UX design craft, interaction mechanics, and real-browser
+  visual verification for AI coding agents. Routes by task scope and surface
+  type (persuasion pages, workspaces/dashboards, existing-codebase renovation,
+  read-only review), commits concrete product-derived visual decisions before
+  coding, pairs native CSS motion with optional zero-dependency engineering
+  primitives (spring physics, Safe Triangle menus, intent controls), and checks
+  rendered pixels in real Chrome. 风格中立的前端设计与交互工程 Skill：按任务与页面类型路由（说服页、工作台、存量改造、只读评审），写代码前确立基于产品的视觉与状态决策，按需组合零依赖交互机制原语，并以真实 Chrome 渲染与盲看验收交付。
 metadata:
-  version: "5.0.0"
-  compatibility: "Any SKILL.md host (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ and local Chrome for check_visual.mjs. Zero npm or pip dependencies."
+  version: "6.0.0"
+  compatibility: "Host-neutral SKILL.md (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ and local Chrome for check_visual.mjs. Zero npm or pip dependencies."
 ---
 
 # Forma UI
 
-Code primitives first, quiet interfaces second, real pixels last.
+Derive the visual language from the product, keep interaction mechanics reusable, and verify real pixels in Chrome.
 
-Every primitive in this skill is an **OR ingredient**, not a mandatory checklist. Pick the smallest coherent combination that fits the product, copy or import the ready-to-run files from `primitives/` instead of reinventing tokens from prose, and verify the actual rendered screen in Chrome.
+Forma UI has **no default house aesthetic**. It does not prescribe a fixed palette, font family, corner radius, density, or icon pack. Read little: start with this file, and open **at most one** on-demand reference matched to your task.
 
 ---
 
-## 1. Use the executable primitives directly
+## 1. Route by scope & surface first
 
-Before writing custom CSS variables, easing curves, or menu timers, reuse the files in [primitives/](primitives/):
+Classify before touching CSS. The task determines the workflow and what "good" looks like.
 
-| Primitive | File | What it locks in code |
+| Task / Surface | Workflow | Read on demand |
 | --- | --- | --- |
-| Color, Grid, Type, Radii | [tokens.css](primitives/tokens.css) | 90/10 neutral + OKLCH `--accent-h`, `neutral` OR `warm` palette, `light` OR `dark`, `geist` OR `maple`, strict 4px grid, 8–40px radii, Reicon 24×24 / 18px container, circular View Transition theme ripple |
-| Surface Finish | [surface.css](primitives/surface.css) | `matte` (flat Apple neutral) **OR** `glass` (Liquid Glass top specular lip, bottom accent caustic, Fresnel rim, dual shadow, blur & pointer glint) |
-| Spring Curves | [motion.css](primitives/motion.css) | CSS `linear()` sampled 2nd-order springs: `crisp` (`ζ=0.88`) **OR** `spica` (`ζ=0.62`) **OR** `jelly` (`ζ=0.44`), tactile press scale, intent-reveal utility, respectful reduced motion |
-| Runtime Physics | [physics.js](primitives/physics.js) | Analytical `stepSpring`, sliding tactile lens (`attachTactileLens`), velocity-handoff drag (`attachDragSpring`), pointer glint (`attachPointerGlint`) |
-| Multi-Level Menu | [safe-triangle.js](primitives/safe-triangle.js) | Open delay (`110ms`) + close delay (`220ms`) + geometric Safe Triangle keeping submenu B open while sweeping diagonally from parent A |
-| Intent & Theme | [intent.js](primitives/intent.js) | Scroll/hover/focus intent zones (`initIntentZones`) + click-origin circular View Transition theme switcher (`createThemeController`) |
-| Icons | [icons.js](primitives/icons.js) | Reicon-spec (`18px` glyph, `1.5px` stroke, `24×24` transparent frame) minimal SVG helpers |
+| **Small explicit edit** (user named element + exact change: copy tweak, spacing nudge, swap color) | Edit directly. Skip direction ceremony and blind review. Eyeball affected area in viewport if layout/style changed. *(Vague "make it look better" is NOT a small edit.)* | — |
+| **Persuasion / Brand / Launch / Editorial page** | Commit the 6 lines below, choose a non-default hero skeleton before writing copy, build, verify, blind-review, subtract. | [craft-and-direction.md](references/craft-and-direction.md) |
+| **Tool / Dashboard / Settings / Forms / Workspace** | Open directly on real objects & controls: 1-line compact header, first row/controls fully visible in the target viewport, zero marketing hero or explanatory prose. Cover key states, forms, and label-only control copy. | [surfaces-and-usability.md](references/surfaces-and-usability.md) |
+| **Existing codebase (Brownfield)** | Pick one track: **Tidy noise** / **Upgrade layout** / **Rework flow**. Keep brand assets, existing CSS variables, component/icon library, routes, and form contracts. Surface `DESIGN.md` conflicts instead of silently overwriting. | [surfaces-and-usability.md](references/surfaces-and-usability.md) |
+| **Multi-direction comparison** | Compare directions by grayscale wireframe first; any two directions share **≤ 1 trait** across hero skeleton, typography, palette, and visual anchor. | [craft-and-direction.md](references/craft-and-direction.md) |
+| **Read-only UI/UX review** | Inspect real screenshots + flows; report prioritized issues, 3-second test, and score/gaps without modifying files. | [mechanisms-and-verify.md](references/mechanisms-and-verify.md) |
 
 ---
 
-## 2. Composable OR rules
+## 2. Commit 6 concrete lines before coding
 
-Choose the branches that belong to the task — never force every technique onto one screen, and never dump primitives into dry separated demo boxes:
+For any new screen, overhaul, or non-trivial component, decide these 6 lines first (in your plan or reply — no extra spec file). Replace vague adjectives ("clean", "premium", "modern") with observable choices; if a line stays vague, it is not decided yet:
 
-1. **Layout & information restraint**
-   - No box-in-box, no nested cards, no redundant divider lines.
-   - No marketing slogans, subtitles, eyebrow tags, or prose paragraphs explaining the interface.
-   - Establish hierarchy through alignment, weight contrast, lightness contrast, and **1.5× generous whitespace** — leave space open rather than filling it.
-
-2. **Visual, color & surface (OR)**
-   - Apple-minimal restraint: **90% neutral** (black / white / grey, or subtly tinted OKLCH neutral) + **10% single accent** marking the primary action or active datum.
-   - No gradients, neon glow, high-saturation clutter, or heavy shadowed card stacks.
-   - Pick **Matte** (`data-surface="matte"`) **OR** **Liquid Glass** (`data-surface="glass"`, inspired by [Liquid Glass](https://liquidglass.onemorethink.dev/docs)) — use Liquid Glass sparingly on tactile controls, sliding lenses, docks, and overlays, never as a wrapper around every text block.
-   - Pick **Pure Neutral** (`#FFFFFF`, `#181818`, `#6A6A6A`) **OR** **OKLCH Warm Paper / Obsidian Night** (`data-palette="warm"`).
-
-3. **Typography, grid & icons (OR)**
-   - **Geist** (default proportional UI) **OR** **Maple Mono CN** (monospaced indie-tech / code / calm reading voice) **OR** **Geist for UI + Maple Mono CN for code & tabular metrics** ([references/primitives.md](references/primitives.md)).
-   - Default UI scale: **18px Bold (600/700)** titles (`#181818`), **16px / 14px Regular or Medium (400/500)** body (`#6A6A6A` for secondary text). Increase scale only when a composition calls for a clear focal anchor.
-   - **Strict 4px spacing grid** with zero exceptions.
-   - **Scaled radii from 8px to 40px** by component size and elevation (small controls 8–16px, panels/overlays 24–40px, pills 999px).
-   - **Reicon** ([reicon.dev/docs](https://reicon.dev/docs)): 18px icon body, 1.5px stroke, centered inside a 24px × 24px transparent box.
-
-4. **Interaction & desktop menus (OR)**
-   - **Intent-revealed controls**: keep secondary actions invisible/quiet at rest; reveal smoothly on hover, keyboard focus, scroll proximity, or active manipulation.
-   - **Desktop multi-level menus**: combine open delay + close delay + geometric Safe Triangle (`safe-triangle.js`) so diagonal travel from parent A toward submenu B never misfires on sibling items.
-   - **Motion profile (OR)**: `crisp` for high-frequency tools, `spica` for lively balanced interfaces, `jelly` for playful tactile surfaces.
+1. **User, task & primary viewport**: who uses it, on what primary device, to accomplish what.
+2. **Single protagonist & single primary action**: one unmistakable focal subject and one primary action per screen/state; state how secondary actions step back.
+3. **Category baseline & deliberate departure**: what structure users already expect (keep it), plus one product-grounded departure (skip if no product reason).
+4. **Five-axis tone**: place the product on `quiet↔loud`, `raw↔refined`, `airy↔dense`, `light↔heavy`, `playful↔solemn` with product evidence — never flatten an expressive or dense product back into quiet minimalism.
+5. **Product-derived visual system**: concrete font stack (≤ 2 families + mono when tabular/code), ground/surface/accent/state colors and *why they belong to this product*, visual anchor, corner/edge grammar, and icon family/stroke (or typographic symbols).
+6. **Motion feel & critical states**: primary action feedback, one state transition's spatial origin, first-entry choreography (if applicable), plus required states (empty, loading, error + recovery, success).
 
 ---
 
-## 3. Real-browser visual verification
+## 3. Universal craft floor (applies across all styles)
 
-Never judge layout from source code or computed styles alone. After building, render in real Chrome at `1440×900` and `390×844` and **inspect the screenshots with your own eyes** for alignment, line breaks, whitespace, and occlusion ([references/render-verify.md](references/render-verify.md)):
+- **Show, don't tell & deletion self-test**: let live output, visual proof, state transitions, and control form speak instead of narrating the UI with words. Before delivering, check every line of copy — if deleting it still leaves the user clear, delete it.
+- **Surfaces over borders**: group by whitespace, alignment, and subtle tonal surface shifts — not box-in-box nesting, repeated colored status pills on every row, or decorative pastel icon circles. Reserve hairlines for high-density tables or intentional structural grids.
+- **Readability is a ship gate**: judge font size and line-height at 100% real viewport size (reading body 15–18px, UI 14–16px, high-density tools 13–14px; body line-height 1.5–1.75; multiline CJK titles 1.2–1.35). Actively prevent stray 1–2 char CJK orphans and split number+unit pairs (`nowrap`). Never shrink secondary labels below legible contrast just to look "delicate".
+- **Realistic product data**: write uneven, domain-authentic names, counts (`1,238`, `+1.83%`), varied timestamps, and concrete action verbs on buttons ("Save draft", "Dispatch now"). Never ship placeholder names, round fake stats, or generic "Learn more".
+- **Consistent control grammar**: buttons, inputs, tabs, badges, and drawers share one coherent logic for radii, elevation, focus rings, active feedback, and keyboard/touch reachability.
+- **Finish with subtraction**: strip filler copy, duplicate metrics, eyebrow pills, and decorative borders that do not strengthen the protagonist or task.
+
+---
+
+## 4. Style-agnostic interaction mechanics (optional)
+
+Default to **native CSS transitions + tone-matched `cubic-bezier`** (exits 30–40% faster than enters; animate `transform`/`opacity`/`clip-path`, never layout properties). Reach for zero-dependency code in [primitives/](primitives/) **only when the interaction actually needs it** — never copy primitives into a page just to use them:
+
+| Mechanic | File | Use only when |
+| --- | --- | --- |
+| Spring & drag physics | [physics.js](primitives/physics.js) | Velocity-handoff drag/flick, magnetic snap, or sliding active indicator (`attachTactileLens`, `attachDragSpring`, `stepSpring`) |
+| Spring curves & reduced motion | [motion.css](primitives/motion.css) | CSS `linear()` 2nd-order spring curves (`crisp` / `balanced` / `bouncy`), `.f-intent-zone` reveal, and respectful `prefers-reduced-motion` |
+| Desktop hover submenus | [safe-triangle.js](primitives/safe-triangle.js) | Multi-level desktop menus needing open delay (`110ms`), close delay (`220ms`), and geometric Safe Triangle diagonal forgiveness |
+| Intent zones & theme ripple | [intent.js](primitives/intent.js) | Scroll/hover/focus-revealed secondary row actions (`initIntentZones`) or click-origin View Transition switcher (`createThemeController`) |
+
+---
+
+## 5. Real-browser verification & blind check
+
+Never ship from source inspection alone. Render the product's **actual target viewport(s)** in real Chrome (single-device tasks check only that device; responsive web checks primary + opposite viewport, e.g. `--size 1280x720,mobile` or default `desktop,mobile`):
 
 ```bash
 node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
+  --size desktop,mobile \
+  --steps "state: click #trigger; fill #search test; key Escape; wait 220" \
   --out .forma-ui/shots
 ```
 
-Fix only real visual/runtime defects (broken renders, console errors, horizontal overflow, overlapping/occluded controls, silent font fallback, unreadable contrast, awkward wrapping or cramped spacing). Do not distort good design to satisfy artificial corner-case thresholds.
+1. **Clear real visual/runtime defects**: console/page errors, broken images, horizontal overflow, occluded/overlapping controls, silent font fallback, unreadable contrast.
+2. **Inspect rendered PNGs at 100% AND at 480px**: pass the **3-second test** (clear protagonist & primary action), check CJK/text wrapping, numeric-to-visual calibration, spacing rhythm, and narrow-screen reachability.
+3. **Independent blind review (new screens & overhauls)**: when the host supports isolated subagents, hand screenshots + original brief (no code, no rationale) to a fresh reviewer using [mechanisms-and-verify.md](references/mechanisms-and-verify.md).
+4. **Honest delivery**: report what changed, which viewports/states were actually verified, any blind-review findings fixed, and anything not verified.
 
 ---
 
-## 4. Deep references (open only when needed)
+## 6. On-demand references (open only when triggered)
 
-- [references/primitives.md](references/primitives.md) — full OR decision guide, Geist vs. Maple Mono criteria, Liquid Glass & Safe Triangle anatomy, Reicon usage.
-- [references/render-verify.md](references/render-verify.md) — `check_visual.mjs` flags, interactive `--steps` capture, and visual eye-check checklist.
+- [references/craft-and-direction.md](references/craft-and-direction.md) — persuasion hero skeletons, 5-axis tone & fuzzy-word translation, product-derived color/type/icons, multi-direction divergence test.
+- [references/surfaces-and-usability.md](references/surfaces-and-usability.md) — object-led workspaces/dashboards, forms & 8 UI states, settings/control copy discipline (label-is-the-description), brownfield 3-track renovation & `DESIGN.md` conflict rules.
+- [references/mechanisms-and-verify.md](references/mechanisms-and-verify.md) — 6 motion engineering guardrails, optional primitives guide, `check_visual.mjs` usage, and blind visual/UX review protocol.

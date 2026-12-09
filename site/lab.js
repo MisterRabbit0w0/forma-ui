@@ -3,12 +3,23 @@ import {
   stepSpring,
   attachTactileLens,
   attachDragSpring,
-  attachPointerGlint,
   prefersReducedMotion,
 } from './primitives/physics.js';
 import { createSafeTriangleMenu } from './primitives/safe-triangle.js';
 import { createThemeController, initIntentZones } from './primitives/intent.js';
-import { ICONS } from './primitives/icons.js';
+import { ICONS } from './lab-icons.js';
+
+function attachPointerGlint(scope = document) {
+  const onMove = (e) => {
+    const target = e.target.closest('.f-control, .f-glint');
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    target.style.setProperty('--glint-x', `${(e.clientX - r.left).toFixed(1)}px`);
+    target.style.setProperty('--glint-y', `${(e.clientY - r.top).toFixed(1)}px`);
+  };
+  scope.addEventListener('pointermove', onMove, { passive: true });
+  return () => scope.removeEventListener('pointermove', onMove);
+}
 
 const root = document.documentElement;
 const INSTALL_CMD = 'npx skills add MisterRabbit0w0/forma-ui';
@@ -19,8 +30,8 @@ const MENU_DATA = {
     { kind: 'axis', axis: 'surface', val: 'glass', label: 'Liquid Glass', meta: 'Optics · Rim' },
   ],
   palette: [
-    { kind: 'axis', axis: 'palette', val: 'neutral', label: 'Apple Neutral', meta: '#FFF · #181818' },
-    { kind: 'axis', axis: 'palette', val: 'warm', label: 'OKLCH Paper', meta: 'L0.98 · H75' },
+    { kind: 'axis', axis: 'palette', val: 'neutral', label: 'Pure Neutral', meta: '#FFF · #181818' },
+    { kind: 'axis', axis: 'palette', val: 'warm', label: 'Warm Paper', meta: 'L0.98 · H75' },
   ],
   type: [
     { kind: 'axis', axis: 'type', val: 'geist', label: 'Geist', meta: 'Proportional' },
@@ -28,37 +39,34 @@ const MENU_DATA = {
   ],
   motion: [
     { kind: 'axis', axis: 'motion', val: 'crisp', label: 'Crisp', meta: 'ω24 · ζ0.88' },
-    { kind: 'axis', axis: 'motion', val: 'spica', label: 'Spica', meta: 'ω19 · ζ0.62' },
-    { kind: 'axis', axis: 'motion', val: 'jelly', label: 'Jelly', meta: 'ω17.5 · ζ0.40' },
+    { kind: 'axis', axis: 'motion', val: 'balanced', label: 'Balanced', meta: 'ω19 · ζ0.68' },
+    { kind: 'axis', axis: 'motion', val: 'bouncy', label: 'Bouncy', meta: 'ω17.5 · ζ0.42' },
   ],
   files: [
-    { kind: 'file', val: 'tokens.css', label: 'tokens.css', meta: 'OKLCH · 4px' },
-    { kind: 'file', val: 'surface.css', label: 'surface.css', meta: 'Matte ∨ Glass' },
-    { kind: 'file', val: 'motion.css', label: 'motion.css', meta: 'linear()' },
+    { kind: 'file', val: 'motion.css', label: 'motion.css', meta: 'linear() · a11y' },
     { kind: 'file', val: 'physics.js', label: 'physics.js', meta: 'ω/ζ · Drag' },
     { kind: 'file', val: 'safe-triangle.js', label: 'safe-triangle.js', meta: '110ms · Δ' },
     { kind: 'file', val: 'intent.js', label: 'intent.js', meta: 'Reveal · VT' },
-    { kind: 'file', val: 'icons.js', label: 'icons.js', meta: 'Reicon 1.5px' },
   ],
 };
 
 const PRESETS = {
-  apple: { theme: 'light', palette: 'neutral', surface: 'matte', type: 'geist', motion: 'crisp', hue: null },
-  paper: { theme: 'light', palette: 'warm', surface: 'glass', type: 'maple', motion: 'spica', hue: 355 },
-  obsidian: { theme: 'dark', palette: 'warm', surface: 'glass', type: 'geist', motion: 'spica', hue: 352 },
-  jelly: { theme: 'light', palette: 'neutral', surface: 'glass', type: 'geist', motion: 'jelly', hue: 256 },
+  minimal: { theme: 'light', palette: 'neutral', surface: 'matte', type: 'geist', motion: 'crisp', hue: null },
+  paper: { theme: 'light', palette: 'warm', surface: 'glass', type: 'maple', motion: 'balanced', hue: 355 },
+  obsidian: { theme: 'dark', palette: 'warm', surface: 'glass', type: 'geist', motion: 'balanced', hue: 352 },
+  bouncy: { theme: 'light', palette: 'neutral', surface: 'glass', type: 'geist', motion: 'bouncy', hue: 256 },
 };
 
 const MOTION_READOUT = {
   crisp: 'ω24 · ζ0.88',
-  spica: 'ω19 · ζ0.62',
-  jelly: 'ω17.5 · ζ0.40',
+  balanced: 'ω19 · ζ0.68',
+  bouncy: 'ω17.5 · ζ0.42',
 };
 
 const MARK_RADIUS = {
   crisp: '3.2',
-  spica: '5.5',
-  jelly: '8.5',
+  balanced: '5.5',
+  bouncy: '8.5',
 };
 
 const segControllers = new Map();
@@ -95,7 +103,7 @@ function playTick(kind = 'tap') {
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 
   const now = audioCtx.currentTime;
-  const mode = root.getAttribute('data-motion') || 'spica';
+  const mode = root.getAttribute('data-motion') || 'balanced';
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
 
@@ -120,7 +128,7 @@ function playTick(kind = 'tap') {
     osc.connect(gain).connect(audioCtx.destination);
     osc.start(now);
     osc.stop(now + 0.02);
-  } else if (mode === 'jelly') {
+  } else if (mode === 'bouncy') {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(kind === 'detent' ? 380 : 320, now);
     osc.frequency.exponentialRampToValueAtTime(540, now + 0.028);
@@ -166,7 +174,7 @@ function getState() {
     palette: root.getAttribute('data-palette') || 'warm',
     surface: root.getAttribute('data-surface') || 'glass',
     type: root.getAttribute('data-type') || 'geist',
-    motion: root.getAttribute('data-motion') || 'spica',
+    motion: root.getAttribute('data-motion') || 'balanced',
     hue: isMono ? null : Math.round(currentHue),
   };
 }
@@ -215,7 +223,7 @@ function syncUI(instantLenses = false) {
     if (ctl && matched) ctl.setActive(matched, instantLenses);
   });
 
-  const label = MOTION_READOUT[st.motion] || MOTION_READOUT.spica;
+  const label = MOTION_READOUT[st.motion] || MOTION_READOUT.balanced;
   const w1 = document.getElementById('wave-readout');
   const w2 = document.getElementById('lens-clone-readout');
   if (w1) w1.textContent = label;
@@ -493,7 +501,7 @@ function tickHue(ts) {
   hueRaf = 0;
   const dt = hueLastTs ? (ts - hueLastTs) / 1000 : 1 / 60;
   hueLastTs = ts;
-  const prof = FORMA_PHYSICS[root.getAttribute('data-motion') || 'spica'] || FORMA_PHYSICS.spica;
+  const prof = FORMA_PHYSICS[root.getAttribute('data-motion') || 'balanced'] || FORMA_PHYSICS.balanced;
   const res = stepSpring(hueSpring, hueTargetX, prof.travel, dt, 0.15);
   hueSpring.x = res.x;
   hueSpring.v = res.v;
@@ -590,7 +598,7 @@ if (slideTrack && slideThumb) {
     if (sliding) return;
     const dt = slideLastTs ? (ts - slideLastTs) / 1000 : 1 / 60;
     slideLastTs = ts;
-    const prof = FORMA_PHYSICS[root.getAttribute('data-motion') || 'spica'] || FORMA_PHYSICS.spica;
+    const prof = FORMA_PHYSICS[root.getAttribute('data-motion') || 'balanced'] || FORMA_PHYSICS.balanced;
     const res = stepSpring(slideSpring, slideTarget, prof.travel, dt, 0.2);
     slideSpring.x = res.x;
     slideSpring.v = res.v;
@@ -807,31 +815,24 @@ const exportBtn = document.getElementById('nav-export');
 
 function buildActiveSnippet() {
   const st = getState();
-  const prof = FORMA_PHYSICS[st.motion] || FORMA_PHYSICS.spica;
-  const accentLine = st.hue === null
-    ? '  data-accent="ink"'
-    : `  style="--accent-h: ${st.hue};"`;
-  return `# Install Forma UI Skill
+  const prof = FORMA_PHYSICS[st.motion] || FORMA_PHYSICS.balanced;
+  return `# Install Forma UI (Style-Neutral Agent Skill)
 npx skills add MisterRabbit0w0/forma-ui
 
 # Antigravity Plugin
 git clone https://github.com/MisterRabbit0w0/forma-ui.git \\
   ~/.gemini/config/plugins/forma-ui
 
-<!-- Active OR Primitives -->
-<html
-  data-theme="${st.theme}"
-  data-palette="${st.palette}"
-  data-surface="${st.surface}"
-  data-type="${st.type}"
-  data-motion="${st.motion}"
-${accentLine}
->
-<link rel="stylesheet" href="./primitives/tokens.css" />
-<link rel="stylesheet" href="./primitives/surface.css" />
+<!-- Optional style-agnostic mechanics (bring your own product palette & type) -->
+<html data-motion="${st.motion}">
 <link rel="stylesheet" href="./primitives/motion.css" />
+<script type="module">
+  import { stepSpring, attachTactileLens, attachDragSpring } from './primitives/physics.js';
+  import { createSafeTriangleMenu } from './primitives/safe-triangle.js';
+  import { initIntentZones, createThemeController } from './primitives/intent.js';
+</script>
 
-/* Active physics: ω=${prof.travel.omega}, ζ=${prof.travel.zeta} */`;
+/* Active spring profile (${st.motion}): ω=${prof.travel.omega}, ζ=${prof.travel.zeta} */`;
 }
 
 async function loadPrimitiveSource(file) {
@@ -855,7 +856,7 @@ async function openSheetFor(srcKey, trigger) {
   });
 
   if (srcKey === 'active') {
-    sheetTitle.textContent = 'Skill & Active Tokens';
+    sheetTitle.textContent = 'Skill & Mechanics';
     sheetCode.textContent = buildActiveSnippet();
   } else {
     sheetTitle.textContent = srcKey;

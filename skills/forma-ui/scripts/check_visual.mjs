@@ -2,20 +2,69 @@
 /**
  * check_visual.mjs — Pragmatic real-browser visual verifier for Forma UI.
  *
- * Captures 1440x900 desktop and 390x844 mobile screenshots in real Chrome and
- * reports ONLY defects that directly impact visual truth or runtime integrity:
+ * Captures target viewports in real Chrome (default aliases: desktop 1440x900,
+ * tablet 768x1024, mobile/phone 390x844, or any custom WxH such as 1280x720,
+ * 1920x1080, 400x600@2x) and reports ONLY defects that directly impact visual
+ * truth or runtime integrity:
  *   - Console / page errors and broken images
  *   - Real horizontal overflow
  *   - Overlapping or occluded interactive controls
  *   - Silent font-loading fallback
  *   - Severe unreadable text contrast
  *
+ * Supports interactive --steps chains: click, hover, fill, key, scroll, wait.
  * Zero npm dependencies (Node 22+ & local Chrome).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { launchChrome, startLocalStaticServer } from './chrome_cdp.mjs';
+
+const VIEWPORT_ALIASES = {
+  desktop: { name: 'desktop', width: 1440, height: 900, dpr: 2, isMobile: false },
+  tablet: { name: 'tablet', width: 768, height: 1024, dpr: 2, isMobile: true },
+  mobile: { name: 'mobile', width: 390, height: 844, dpr: 2, isMobile: true },
+  phone: { name: 'mobile', width: 390, height: 844, dpr: 2, isMobile: true },
+};
+
+const KEY_DEFS = {
+  Escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
+  Enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
+  Tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
+  Space: { key: ' ', code: 'Space', keyCode: 32 },
+  Backspace: { key: 'Backspace', code: 'Backspace', keyCode: 8 },
+  ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+  ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+  ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+  ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+};
+
+export function parseViewportSpec(raw) {
+  const token = String(raw || '').trim().toLowerCase();
+  if (!token) throw new Error('Empty viewport specification');
+  if (VIEWPORT_ALIASES[token]) return { ...VIEWPORT_ALIASES[token] };
+
+  const m = token.match(/^(\d{2,5})x(\d{2,5})(?:@(\d+(?:\.\d+)?)x?)?$/);
+  if (!m) {
+    throw new Error(
+      `Invalid --size "${raw}". Use desktop, tablet, mobile, or WxH (e.g. 1280x720, 1920x1080, 400x600@2x).`,
+    );
+  }
+  const width = Number(m[1]);
+  const height = Number(m[2]);
+  const dpr = m[3] ? Number(m[3]) : 2;
+  if (width < 200 || height < 200 || width > 7680 || height > 7680 || !(dpr > 0 && dpr <= 4)) {
+    throw new Error(`Out-of-range viewport "${raw}"`);
+  }
+  return {
+    name: `${width}x${height}`,
+    width,
+    height,
+    dpr,
+    isMobile: Math.min(width, height) <= 520,
+  };
+}
 
 function parseArgs(argv) {
   const opts = {
@@ -38,11 +87,6 @@ function parseArgs(argv) {
   }
   return opts;
 }
-
-const VIEWPORTS = {
-  desktop: { name: 'desktop', width: 1440, height: 900, dpr: 2, isMobile: false },
-  mobile: { name: 'mobile', width: 390, height: 844, dpr: 2, isMobile: true },
-};
 
 async function runStepChain(page, rawStep) {
   const colonIdx = rawStep.indexOf(':');
@@ -69,9 +113,65 @@ async function runStepChain(page, rawStep) {
         el.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
         el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
       })()`);
+    } else if (cmd.startsWith('fill ')) {
+      const rest = cmd.slice(5).trim();
+      const firstSpace = rest.search(/\s/);
+      const sel = firstSpace === -1 ? rest : rest.slice(0, firstSpace);
+      const val = firstSpace === -1 ? '' : rest.slice(firstSpace + 1).trim();
+      await page.evaluate(`(() => {
+        const el = document.querySelector(${JSON.stringify(sel)});
+        if (!el) throw new Error('Selector not found: ' + ${JSON.stringify(sel)});
+        el.focus();
+        const proto = el.tagName === 'TEXTAREA'
+          ? HTMLTextAreaElement.prototype
+          : el.tagName === 'SELECT'
+            ? HTMLSelectElement.prototype
+            : HTMLInputElement.prototype;
+        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+        if (setter) setter.call(el, ${JSON.stringify(val)});
+        else el.value = ${JSON.stringify(val)};
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+    } else if (cmd.startsWith('key ')) {
+      const rawKey = cmd.slice(4).trim();
+      const def = KEY_DEFS[rawKey] || { key: rawKey, code: rawKey, keyCode: rawKey.length === 1 ? rawKey.charCodeAt(0) : 0 };
+      await page.send('Input.dispatchKeyEvent', {
+        type: 'rawKeyDown',
+        key: def.key,
+        code: def.code,
+        windowsVirtualKeyCode: def.keyCode,
+        nativeVirtualKeyCode: def.keyCode,
+      });
+      await page.send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: def.key,
+        code: def.code,
+        windowsVirtualKeyCode: def.keyCode,
+        nativeVirtualKeyCode: def.keyCode,
+      });
+    } else if (cmd.startsWith('scroll ')) {
+      const target = cmd.slice(7).trim();
+      if (/^-?\d+$/.test(target)) {
+        await page.evaluate(`(async () => {
+          window.scrollTo({ top: ${Number(target)}, behavior: 'instant' });
+          window.dispatchEvent(new Event('scroll'));
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        })()`);
+      } else {
+        await page.evaluate(`(async () => {
+          const el = document.querySelector(${JSON.stringify(target)});
+          if (!el) throw new Error('Selector not found: ' + ${JSON.stringify(target)});
+          el.scrollIntoView({ behavior: 'instant', block: 'center' });
+          window.dispatchEvent(new Event('scroll'));
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        })()`);
+      }
     } else if (cmd.startsWith('wait ')) {
       const ms = Number(cmd.slice(5).trim()) || 200;
       await new Promise((r) => setTimeout(r, ms));
+    } else {
+      throw new Error(`Unsupported step action "${cmd}". Supported: click, hover, fill, key, scroll, wait.`);
     }
   }
   return label;
@@ -209,10 +309,14 @@ const AUDIT_EXPR = `(() => {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.target) {
-    console.error('Usage: node check_visual.mjs <file-or-url> [--root dir] [--size desktop,mobile] [--steps "label: click #id; wait 200"] [--out dir]');
+    console.error(
+      'Usage: node check_visual.mjs <file-or-url> [--root dir] [--size desktop,mobile|1280x720,tablet,...] ' +
+        '[--steps "label: click #id; fill #q text; key Escape; scroll 600; wait 200"] [--out dir]',
+    );
     process.exit(1);
   }
 
+  const viewports = opts.sizes.map(parseViewportSpec);
   fs.mkdirSync(opts.out, { recursive: true });
   const isUrl = /^https?:\/\//i.test(opts.target);
   let server = null;
@@ -229,10 +333,8 @@ async function main() {
   const report = { generatedAt: new Date().toISOString(), target: opts.target, captures: [], passed: true };
 
   try {
-    for (const sizeKey of opts.sizes) {
-      const vp = VIEWPORTS[sizeKey];
-      if (!vp) continue;
-
+    for (let idx = 0; idx < viewports.length; idx++) {
+      const vp = viewports[idx];
       const page = await browser.cdp.createPage();
       const consoleErrors = [];
       const pageErrors = [];
@@ -253,7 +355,7 @@ async function main() {
       fs.writeFileSync(fullPath, await page.screenshot({ fullPage: true, maxHeight: 10000 }));
 
       const stateShots = [];
-      if (vp.name === 'desktop' && opts.steps.length) {
+      if (idx === 0 && opts.steps.length) {
         for (const stepSpec of opts.steps) {
           const label = await runStepChain(page, stepSpec);
           const shotPath = path.join(opts.out, `${vp.name}--${label}.png`);
@@ -274,7 +376,7 @@ async function main() {
       if (!ok) report.passed = false;
 
       report.captures.push({
-        viewport: vp.name,
+        name: vp.name,
         passed: ok,
         consoleErrors,
         pageErrors,
@@ -303,7 +405,10 @@ async function main() {
   process.exit(report.passed ? 0 : 2);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isEntrypoint = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

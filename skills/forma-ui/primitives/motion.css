@@ -1,47 +1,48 @@
 /* ==========================================================================
-   Forma UI — Motion Primitives (motion.css)
-   Canonical OR physics profiles (crisp | spica | jelly), automatically
-   upgraded to exact CSS linear() samples of 2nd-order damped oscillators.
+   Forma UI — Style-Agnostic Motion & Intent Primitives (motion.css)
+   Opt-in mechanics:
+   - CSS linear() sampled 2nd-order spring curves (crisp | balanced | bouncy)
+   - Intent-revealed secondary controls (.f-intent-zone / .f-intent-target)
+   - Click-origin circular View Transition helper (paired with intent.js)
+   - Respectful prefers-reduced-motion (strips spatial motion, keeps opacity)
+   Zero color, font, radius, or surface assumptions.
    ========================================================================== */
 
 :root {
-  --dur-press: 120ms;
-  --dur-fast: 180ms;
-  --dur-base: 260ms;
-  --dur-exit: 170ms;
-  --dur-spring: 420ms;
+  --f-dur-press: 110ms;
+  --f-dur-fast: 160ms;
+  --f-dur-enter: 240ms;
+  --f-dur-exit: 150ms;
+  --f-dur-spring: 380ms;
 
-  /* Cubic-bezier fallbacks */
-  --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
-  --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spica: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-jelly: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --f-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --f-ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+  --f-ease-spring-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+  --f-ease-spring-balanced: cubic-bezier(0.22, 1, 0.36, 1);
+  --f-ease-spring-bouncy: cubic-bezier(0.34, 1.48, 0.64, 1);
 
-  /* Active profile defaults to Spica (balanced lively spring) */
-  --ease-active: var(--ease-spica);
-  --dur-active: var(--dur-spring);
-  --press-scale: 0.96;
+  --f-ease-active: var(--f-ease-spring-balanced);
+  --f-dur-active: var(--f-dur-spring);
+  --f-press-scale: 0.97;
 }
 
-/* Exact mathematical samples of 2nd-order spring equations (ω / ζ) */
 @supports (transition-timing-function: linear(0, 1)) {
   :root {
-    /* Crisp: ζ ≈ 0.88 — utilitarian tools, fast settle, minimal overshoot */
-    --ease-crisp: linear(
+    /* Crisp: ω = 24, ζ = 0.88 — fast settle, minimal overshoot */
+    --f-ease-spring-crisp: linear(
       0, 0.141 6%, 0.382 12%, 0.614 19%, 0.789 27%, 0.902 36%,
       0.962 46%, 0.990 58%, 1.001 72%, 1.002 86%, 1
     );
-    /* Spica: ω = 19, ζ = 0.62 — lively tactile character */
-    --ease-spica: linear(
+    /* Balanced: ω = 19, ζ = 0.68 — lively tactile settle */
+    --f-ease-spring-balanced: linear(
       0, 0.0908 5.6%, 0.2888 11.1%, 0.5148 16.7%, 0.7199 22.2%,
       0.8801 27.8%, 0.9892 33.3%, 1.052 38.9%, 1.0788 44.4%,
       1.081 50%, 1.0691 55.6%, 1.0513 61.1%, 1.033 66.7%,
       1.0174 72.2%, 1.0059 77.8%, 0.9985 83.3%, 0.9946 88.9%,
       0.9933 94.4%, 1
     );
-    /* Jelly: ω = 18, ζ = 0.44 — expressive playful bounce */
-    --ease-jelly: linear(
+    /* Bouncy: ω = 18, ζ = 0.44 — expressive playful overshoot (small widgets only) */
+    --f-ease-spring-bouncy: linear(
       0, 0.0723 4.5%, 0.2444 9.1%, 0.4615 13.6%, 0.6803 18.2%,
       0.8712 22.7%, 1.0179 27.3%, 1.115 31.8%, 1.1657 36.4%,
       1.1781 40.9%, 1.1629 45.5%, 1.1309 50%, 1.0919 54.5%,
@@ -52,43 +53,41 @@
   }
 }
 
-/* ── Motion Profile OR Switches ── */
 [data-motion="crisp"] {
-  --ease-active: var(--ease-crisp);
-  --dur-active: 280ms;
-  --press-scale: 0.975;
+  --f-ease-active: var(--f-ease-spring-crisp);
+  --f-dur-active: 260ms;
+  --f-press-scale: 0.98;
 }
 
-[data-motion="spica"] {
-  --ease-active: var(--ease-spica);
-  --dur-active: 420ms;
-  --press-scale: 0.955;
+[data-motion="balanced"] {
+  --f-ease-active: var(--f-ease-spring-balanced);
+  --f-dur-active: 380ms;
+  --f-press-scale: 0.965;
 }
 
-[data-motion="jelly"] {
-  --ease-active: var(--ease-jelly);
-  --dur-active: 520ms;
-  --press-scale: 0.935;
+[data-motion="bouncy"] {
+  --f-ease-active: var(--f-ease-spring-bouncy);
+  --f-dur-active: 480ms;
+  --f-press-scale: 0.94;
 }
 
-/* Tactile Press Utility */
 .f-pressable {
-  transition: transform var(--dur-active) var(--ease-active);
+  transition: transform var(--f-dur-active) var(--f-ease-active);
 }
 
 .f-pressable:active {
-  transform: scale(var(--press-scale));
-  transition-duration: var(--dur-press);
+  transform: scale(var(--f-press-scale));
+  transition-duration: var(--f-dur-press);
 }
 
-/* Intent-Revealed Control Base */
+/* Intent-revealed secondary controls (accessible on keyboard & touch) */
 .f-intent-target {
   opacity: 0;
   transform: translateY(2px);
   pointer-events: none;
   transition:
-    opacity var(--dur-fast) var(--ease-calm),
-    transform var(--dur-base) var(--ease-active);
+    opacity var(--f-dur-fast) var(--f-ease-out),
+    transform var(--f-dur-enter) var(--f-ease-out);
 }
 
 .f-intent-zone:hover .f-intent-target,
@@ -99,7 +98,6 @@
   pointer-events: auto;
 }
 
-/* Touch devices without hover always reveal essential actions cleanly */
 @media (hover: none) {
   .f-intent-target {
     opacity: 1;
@@ -108,24 +106,46 @@
   }
 }
 
-/* Respectful Reduced Motion (gentle opacity fades, never 0.01ms !important) */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --press-scale: 1;
-  }
+/* Click-origin circular View Transition helper (driven by intent.js) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
+::view-transition-new(root) {
+  animation: forma-theme-reveal 440ms var(--f-ease-out) both;
+}
+
+@keyframes forma-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Respectful Reduced Motion: remove spatial motion, keep calm opacity fades */
+@media (prefers-reduced-motion: reduce) {
   .f-pressable,
-  .f-intent-target,
-  .f-control,
-  .f-overlay,
-  .f-lens {
-    transform: none !important;
-    transition-property: opacity, background-color, color, box-shadow;
+  .f-pressable:active,
+  .f-intent-target {
+    scale: none;
+    transform: none;
+    transition-property: opacity, background-color, color, border-color;
     transition-duration: 140ms;
     transition-timing-function: ease-out;
   }
 
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
     animation-duration: 140ms;
     animation-name: none;
   }

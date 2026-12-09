@@ -3,16 +3,15 @@
   lang="zh-CN"
   data-theme="light"
   data-palette="warm"
-  data-accent="sakura"
   data-surface="glass"
   data-type="geist"
-  data-motion="spica"
+  data-motion="balanced"
 >
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Forma — Tactile UI Primitives Lab &amp; Skill</title>
-  <meta name="description" content="Playable optical and physics UI primitives lab (OKLCH 90/10, Geist or Maple Mono, Reicon, Liquid Glass, ω/ζ springs, intent controls, Safe Triangle menus) packaged as an Agent Skill." />
+  <title>Forma UI — Style-Neutral UI Craft Skill &amp; Mechanics Lab</title>
+  <meta name="description" content="Style-neutral AI Agent UI/UX design skill paired with zero-dependency interaction mechanics (spring physics, Safe Triangle menus, intent controls, real-Chrome verification)." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
   <!-- Geist (default proportional UI) -->
@@ -25,10 +24,10 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/maple-mono-cn@2.0.0/dist/MapleMono-CN-Medium/result.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/maple-mono-cn@2.0.0/dist/MapleMono-CN-SemiBold/result.css" media="print" onload="this.media='all'" />
 
-  <!-- Exact same canonical primitives shipped by `npx skills add` -->
-  <link rel="stylesheet" href="./primitives/tokens.css" />
-  <link rel="stylesheet" href="./primitives/surface.css" />
+  <!-- Shared style-agnostic mechanics synced from skills/forma-ui/primitives/ -->
   <link rel="stylesheet" href="./primitives/motion.css" />
+  <!-- Site-local showcase theme (decoupled from the style-neutral Agent Skill) -->
+  <link rel="stylesheet" href="./lab-theme.css" />
   <link rel="stylesheet" href="./lab.css" />
 </head>
 <body>
@@ -99,23 +98,23 @@
           </div>
         </div>
 
-        <!-- Coherent OR Presets -->
+        <!-- Showcase Demo Presets (site-local) -->
         <div id="presets-menu" class="f-overlay presets-pop" role="menu" data-open="false" hidden>
-          <button class="preset-item" type="button" data-preset="apple">
-            <span class="preset-name">Apple</span>
+          <button class="preset-item" type="button" data-preset="minimal">
+            <span class="preset-name">Minimal</span>
             <span class="preset-spec">Neutral · Matte · Geist · Crisp</span>
           </button>
           <button class="preset-item" type="button" data-preset="paper">
             <span class="preset-name">Paper</span>
-            <span class="preset-spec">OKLCH · Glass · Maple · Spica</span>
+            <span class="preset-spec">Warm · Glass · Maple · Balanced</span>
           </button>
           <button class="preset-item" type="button" data-preset="obsidian">
             <span class="preset-name">Obsidian</span>
-            <span class="preset-spec">Dark · Glass · Geist · Spica</span>
+            <span class="preset-spec">Dark · Glass · Geist · Balanced</span>
           </button>
-          <button class="preset-item" type="button" data-preset="jelly">
-            <span class="preset-name">Gel</span>
-            <span class="preset-spec">Neutral · Glass · Geist · Jelly</span>
+          <button class="preset-item" type="button" data-preset="bouncy">
+            <span class="preset-name">Bouncy</span>
+            <span class="preset-spec">Neutral · Glass · Geist · Bouncy</span>
           </button>
         </div>
       </nav>
@@ -158,7 +157,7 @@
           <div class="specimen-glyphs" aria-hidden="true">
             <span>Aa</span>
             <span>0123456789</span>
-            <span id="wave-readout">ω19 · ζ0.62</span>
+            <span id="wave-readout">ω19 · ζ0.68</span>
           </div>
         </div>
 
@@ -170,7 +169,7 @@
               <div class="specimen-glyphs">
                 <span>Aa</span>
                 <span>0123456789</span>
-                <span id="lens-clone-readout">ω19 · ζ0.62</span>
+                <span id="lens-clone-readout">ω19 · ζ0.68</span>
               </div>
             </div>
           </div>
@@ -227,8 +226,8 @@
         <div class="seg" data-axis="motion" role="tablist" aria-label="Physics">
           <div class="f-lens" aria-hidden="true"></div>
           <button class="seg-btn" type="button" role="tab" data-val="crisp" aria-selected="false">Crisp</button>
-          <button class="seg-btn is-active" type="button" role="tab" data-val="spica" aria-selected="true">Spica</button>
-          <button class="seg-btn" type="button" role="tab" data-val="jelly" aria-selected="false">Jelly</button>
+          <button class="seg-btn is-active" type="button" role="tab" data-val="balanced" aria-selected="true">Balanced</button>
+          <button class="seg-btn" type="button" role="tab" data-val="bouncy" aria-selected="false">Bouncy</button>
         </div>
 
         <div class="seg" data-axis="palette" role="tablist" aria-label="Ground">
@@ -239,8 +238,8 @@
       </div>
 
       <div class="foot-links">
-        <a href="https://liquidglass.onemorethink.dev/docs" target="_blank" rel="noopener">Liquid Glass</a>
-        <a href="https://reicon.dev/docs" target="_blank" rel="noopener">Reicon</a>
+        <a href="https://github.com/MisterRabbit0w0/forma-ui#readme" target="_blank" rel="noopener">Docs</a>
+        <a href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
         <a href="https://github.com/MisterRabbit0w0/forma-ui" target="_blank" rel="noopener">MIT</a>
       </div>
     </footer>
@@ -250,14 +249,13 @@
   <div id="sheet-scrim" class="sheet-scrim" hidden>
     <div id="sheet-drawer" class="f-overlay sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-head">
-        <h2 id="sheet-title" class="sheet-title">Skill &amp; Tokens</h2>
-        <div class="sheet-tabs" id="sheet-file-tabs" role="tablist" aria-label="Primitive files">
-          <button class="sheet-tab is-active" type="button" data-sheet-src="active">Active</button>
-          <button class="sheet-tab" type="button" data-sheet-src="tokens.css">tokens</button>
-          <button class="sheet-tab" type="button" data-sheet-src="surface.css">surface</button>
+        <h2 id="sheet-title" class="sheet-title">Skill &amp; Mechanics</h2>
+        <div class="sheet-tabs" id="sheet-file-tabs" role="tablist" aria-label="Shared mechanic files">
+          <button class="sheet-tab is-active" type="button" data-sheet-src="active">Install</button>
           <button class="sheet-tab" type="button" data-sheet-src="motion.css">motion</button>
           <button class="sheet-tab" type="button" data-sheet-src="physics.js">physics</button>
           <button class="sheet-tab" type="button" data-sheet-src="safe-triangle.js">triangle</button>
+          <button class="sheet-tab" type="button" data-sheet-src="intent.js">intent</button>
         </div>
         <div class="sheet-head-actions">
           <button id="sheet-copy" class="row-btn f-control f-pressable" type="button">Copy</button>

@@ -1,36 +1,36 @@
 /**
- * Forma UI — Canonical Spring Physics & Tactile Lens Primitives (physics.js)
+ * Forma UI — Style-Agnostic Spring Physics & Tactile Indicator Primitives (physics.js)
  * Zero-dependency ESM. Frame-rate independent analytical 2nd-order oscillator.
- * Profiles (OR):
- *   - crisp : ζ = 0.88 (utilitarian tools, near-critical damping, crisp stop)
- *   - spica : ω = 19, ζ = 0.62 (balanced lively tactile feel)
- *   - jelly : ω = 18, ζ = 0.42 (expressive velocity stretch & press squish)
+ * Profiles:
+ *   - crisp    : ω = 24, ζ = 0.88 (utilitarian tools, near-critical settle)
+ *   - balanced : ω = 19, ζ = 0.68 (lively tactile UI)
+ *   - bouncy   : ω = 17.5, ζ = 0.42 (expressive small widgets & playful drag)
  */
 
 export const FORMA_PHYSICS = Object.freeze({
   crisp: Object.freeze({
     travel: { omega: 24.0, zeta: 0.88 },
     scale: { omega: 24.0, zeta: 0.86 },
-    hoverSwellX: 0.014,
-    hoverSwellY: 0.014,
-    pressSquish: 0.025,
+    hoverSwellX: 0.012,
+    hoverSwellY: 0.012,
+    pressSquish: 0.022,
     velocityStretch: 0.012,
   }),
-  spica: Object.freeze({
-    travel: { omega: 19.0, zeta: 0.62 },
-    scale: { omega: 18.0, zeta: 0.54 },
-    hoverSwellX: 0.032,
-    hoverSwellY: 0.036,
-    pressSquish: 0.055,
-    velocityStretch: 0.055,
+  balanced: Object.freeze({
+    travel: { omega: 19.0, zeta: 0.68 },
+    scale: { omega: 18.0, zeta: 0.60 },
+    hoverSwellX: 0.024,
+    hoverSwellY: 0.028,
+    pressSquish: 0.045,
+    velocityStretch: 0.05,
   }),
-  jelly: Object.freeze({
-    travel: { omega: 17.5, zeta: 0.40 },
-    scale: { omega: 15.0, zeta: 0.36 },
-    hoverSwellX: 0.048,
-    hoverSwellY: 0.056,
-    pressSquish: 0.088,
-    velocityStretch: 0.125,
+  bouncy: Object.freeze({
+    travel: { omega: 17.5, zeta: 0.42 },
+    scale: { omega: 15.5, zeta: 0.38 },
+    hoverSwellX: 0.042,
+    hoverSwellY: 0.048,
+    pressSquish: 0.08,
+    velocityStretch: 0.11,
   }),
 });
 
@@ -88,7 +88,7 @@ export function stepSpring(state, target, params, dt, eps = 0.001) {
 /**
  * Velocity-aligned squash-and-stretch factor (area-preserving approximation).
  */
-export function computeVelocityDeform(vx, vy, maxStretch = 0.06) {
+export function computeVelocityDeform(vx, vy, maxStretch = 0.05) {
   const speed = Math.hypot(vx, vy);
   if (speed < 12 || maxStretch <= 0) {
     return { angleDeg: 0, sx: 1, sy: 1, speed };
@@ -104,7 +104,7 @@ export function computeVelocityDeform(vx, vy, maxStretch = 0.06) {
 }
 
 /**
- * Tactile sliding lens (Travel + Hover Swell + Press Squish).
+ * Continuous spring-driven sliding active indicator (tabs, segmented controls).
  */
 export function attachTactileLens(container, itemSelector, lensEl, options = {}) {
   if (!container || !lensEl) return { setActive() {}, sync() {}, destroy() {} };
@@ -113,8 +113,8 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     const name =
       (typeof options.getProfile === 'function' && options.getProfile()) ||
       document.documentElement.getAttribute('data-motion') ||
-      'spica';
-    return FORMA_PHYSICS[name] || FORMA_PHYSICS.spica;
+      'balanced';
+    return FORMA_PHYSICS[name] || FORMA_PHYSICS.balanced;
   };
 
   let activeItem =
@@ -138,12 +138,7 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     if (!el) return null;
     const cr = container.getBoundingClientRect();
     const ir = el.getBoundingClientRect();
-    return {
-      x: ir.left - cr.left,
-      y: ir.top - cr.top,
-      w: ir.width,
-      h: ir.height,
-    };
+    return { x: ir.left - cr.left, y: ir.top - cr.top, w: ir.width, h: ir.height };
   }
 
   function applyDom() {
@@ -157,8 +152,8 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     rafId = 0;
     const dt = lastTs ? (ts - lastTs) / 1000 : 1 / 60;
     lastTs = ts;
-
     const prof = getProfile();
+
     let tScaleX = 1;
     let tScaleY = 1;
     if (pressed) {
@@ -192,7 +187,6 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     scaleY.x = rky.x; scaleY.v = rky.v;
 
     applyDom();
-
     if (!(rx.settled && ry.settled && rw.settled && rh.settled && rkx.settled && rky.settled)) {
       rafId = requestAnimationFrame(tick);
     } else {
@@ -225,20 +219,15 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     const item = e.target.closest(itemSelector);
     if (!item || !container.contains(item)) return;
     hoveredItem = item;
-    if (options.followHover) {
-      moveTo(item);
-    } else {
-      kick();
-    }
+    if (options.followHover) moveTo(item);
+    else kick();
   };
-
   const onPointerLeave = () => {
     hoveredItem = null;
     pressed = false;
     if (activeItem) moveTo(activeItem);
     kick();
   };
-
   const onPointerDown = (e) => {
     const item = e.target.closest(itemSelector);
     if (!item || !container.contains(item)) return;
@@ -246,13 +235,11 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     moveTo(item);
     kick();
   };
-
   const onPointerUp = () => {
     if (!pressed) return;
     pressed = false;
     kick();
   };
-
   const onResize = () => {
     const target = (options.followHover && hoveredItem) || activeItem;
     if (target) moveTo(target, true);
@@ -266,16 +253,10 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
 
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
   if (ro) ro.observe(container);
-
-  if (activeItem) {
-    requestAnimationFrame(() => moveTo(activeItem, true));
-  }
+  if (activeItem) requestAnimationFrame(() => moveTo(activeItem, true));
 
   return {
-    setActive(el, instant = false) {
-      activeItem = el;
-      moveTo(el, instant);
-    },
+    setActive(el, instant = false) { activeItem = el; moveTo(el, instant); },
     sync(instant = true) {
       activeItem =
         container.querySelector(`${itemSelector}[aria-selected="true"], ${itemSelector}.is-active`) ||
@@ -295,8 +276,7 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
 }
 
 /**
- * Draggable spring surface with real pointer velocity handoff, optional
- * velocity-aligned squash-and-stretch, and target retargeting.
+ * Draggable spring surface with real pointer velocity handoff & rubber clamping.
  */
 export function attachDragSpring(el, options = {}) {
   if (!el) return { impulse() {}, setTarget() {}, reset() {}, destroy() {} };
@@ -306,8 +286,8 @@ export function attachDragSpring(el, options = {}) {
   const velocityDeform = Boolean(options.velocityDeform);
 
   const getProfile = () => {
-    const name = document.documentElement.getAttribute('data-motion') || 'spica';
-    return FORMA_PHYSICS[name] || FORMA_PHYSICS.spica;
+    const name = document.documentElement.getAttribute('data-motion') || 'balanced';
+    return FORMA_PHYSICS[name] || FORMA_PHYSICS.balanced;
   };
 
   const sx = { x: options.initialX || 0, v: 0 };
@@ -315,15 +295,8 @@ export function attachDragSpring(el, options = {}) {
   let targetX = sx.x;
   let targetY = sy.x;
   let dragging = false;
-  let startX = 0;
-  let startY = 0;
-  let baseX = 0;
-  let baseY = 0;
-  let prevX = 0;
-  let prevY = 0;
-  let prevT = 0;
-  let rafId = 0;
-  let lastTs = 0;
+  let startX = 0, startY = 0, baseX = 0, baseY = 0, prevX = 0, prevY = 0, prevT = 0;
+  let rafId = 0, lastTs = 0;
 
   function render(settled = false) {
     const prof = getProfile();
@@ -337,18 +310,7 @@ export function attachDragSpring(el, options = {}) {
     } else {
       el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0)`;
     }
-
-    if (typeof options.onMove === 'function') {
-      options.onMove({
-        x: sx.x,
-        y: sy.x,
-        vx: sx.v,
-        vy: sy.v,
-        dragging,
-        settled,
-        deform,
-      });
-    }
+    options.onMove?.({ x: sx.x, y: sy.x, vx: sx.v, vy: sy.v, dragging, settled, deform });
   }
 
   function tick(ts) {
@@ -370,46 +332,31 @@ export function attachDragSpring(el, options = {}) {
     sy.x = ry.x; sy.v = ry.v;
     const settled = rx.settled && ry.settled;
     render(settled);
-
-    if (!settled) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      lastTs = 0;
-    }
+    if (!settled) rafId = requestAnimationFrame(tick);
+    else lastTs = 0;
   }
 
   function kick() {
-    if (!rafId) {
-      lastTs = 0;
-      rafId = requestAnimationFrame(tick);
-    }
+    if (!rafId) { lastTs = 0; rafId = requestAnimationFrame(tick); }
   }
 
   const clampRubber = (val, limit) => {
     const abs = Math.abs(val);
-    if (abs <= limit) return val;
-    return Math.sign(val) * (limit + (abs - limit) * 0.24);
+    return abs <= limit ? val : Math.sign(val) * (limit + (abs - limit) * 0.24);
   };
 
   const onDown = (e) => {
     if (e.button !== 0 && e.pointerType !== 'touch') return;
     if (e.target.closest('button, a, input')) return;
     dragging = true;
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     el.setPointerCapture?.(e.pointerId);
     el.dataset.dragging = 'true';
-    startX = e.clientX;
-    startY = e.clientY;
-    baseX = sx.x;
-    baseY = sy.x;
-    prevX = e.clientX;
-    prevY = e.clientY;
+    startX = e.clientX; startY = e.clientY;
+    baseX = sx.x; baseY = sy.x;
+    prevX = e.clientX; prevY = e.clientY;
     prevT = performance.now();
-    sx.v = 0;
-    sy.v = 0;
+    sx.v = 0; sy.v = 0;
     options.onGrab?.();
     render(false);
   };
@@ -418,15 +365,11 @@ export function attachDragSpring(el, options = {}) {
     if (!dragging) return;
     const now = performance.now();
     const dt = Math.max((now - prevT) / 1000, 0.004);
-    const nextX = clampRubber(baseX + (e.clientX - startX), maxX);
-    const nextY = clampRubber(baseY + (e.clientY - startY), maxY);
     sx.v = Math.max(-2200, Math.min(2200, (e.clientX - prevX) / dt));
     sy.v = Math.max(-2200, Math.min(2200, (e.clientY - prevY) / dt));
-    sx.x = nextX;
-    sy.x = nextY;
-    prevX = e.clientX;
-    prevY = e.clientY;
-    prevT = now;
+    sx.x = clampRubber(baseX + (e.clientX - startX), maxX);
+    sy.x = clampRubber(baseY + (e.clientY - startY), maxY);
+    prevX = e.clientX; prevY = e.clientY; prevT = now;
     render(false);
   };
 
@@ -437,10 +380,7 @@ export function attachDragSpring(el, options = {}) {
     el.releasePointerCapture?.(e.pointerId);
     if (typeof options.resolveTarget === 'function') {
       const resolved = options.resolveTarget({ x: sx.x, y: sy.x, vx: sx.v, vy: sy.v });
-      if (resolved) {
-        targetX = resolved.x;
-        targetY = resolved.y;
-      }
+      if (resolved) { targetX = resolved.x; targetY = resolved.y; }
     }
     options.onRelease?.({ x: sx.x, y: sy.x, vx: sx.v, vy: sy.v });
     kick();
@@ -450,31 +390,16 @@ export function attachDragSpring(el, options = {}) {
   el.addEventListener('pointermove', onMove);
   el.addEventListener('pointerup', onUp);
   el.addEventListener('pointercancel', onUp);
-
   render(true);
 
   return {
     setTarget(nx, ny, instant = false) {
-      targetX = nx;
-      targetY = ny;
-      if (instant || prefersReducedMotion()) {
-        sx.x = nx; sy.x = ny; sx.v = 0; sy.v = 0;
-        render(true);
-      } else {
-        kick();
-      }
+      targetX = nx; targetY = ny;
+      if (instant || prefersReducedMotion()) { sx.x = nx; sy.x = ny; sx.v = 0; sy.v = 0; render(true); }
+      else kick();
     },
-    impulse(vx, vy) {
-      sx.v += vx;
-      sy.v += vy;
-      kick();
-    },
-    reset() {
-      dragging = false;
-      targetX = 0; targetY = 0;
-      sx.x = 0; sy.x = 0; sx.v = 0; sy.v = 0;
-      render(true);
-    },
+    impulse(vx, vy) { sx.v += vx; sy.v += vy; kick(); },
+    reset() { dragging = false; targetX = 0; targetY = 0; sx.x = 0; sy.x = 0; sx.v = 0; sy.v = 0; render(true); },
     destroy() {
       if (rafId) cancelAnimationFrame(rafId);
       el.removeEventListener('pointerdown', onDown);
@@ -483,19 +408,4 @@ export function attachDragSpring(el, options = {}) {
       el.removeEventListener('pointercancel', onUp);
     },
   };
-}
-
-/**
- * Track pointer coordinates for Liquid Glass optical specular glint.
- */
-export function attachPointerGlint(root = document) {
-  const onMove = (e) => {
-    const target = e.target.closest('.f-control, .f-glint');
-    if (!target) return;
-    const r = target.getBoundingClientRect();
-    target.style.setProperty('--glint-x', `${(e.clientX - r.left).toFixed(1)}px`);
-    target.style.setProperty('--glint-y', `${(e.clientY - r.top).toFixed(1)}px`);
-  };
-  root.addEventListener('pointermove', onMove, { passive: true });
-  return () => root.removeEventListener('pointermove', onMove);
 }

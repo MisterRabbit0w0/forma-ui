@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Syncs canonical primitives from skills/forma-ui/primitives/ into site/primitives/
- * so the GitHub Pages Lab runs the exact same code shipped by `npx skills add`.
+ * Syncs canonical style-agnostic interaction mechanics from
+ * skills/forma-ui/primitives/ into site/primitives/ so the GitHub Pages Lab
+ * runs the exact same physics, motion, Safe Triangle, and intent code shipped
+ * by `npx skills add`. Site-specific visual styling stays decoupled in site/.
  */
 
 import fs from 'node:fs';
@@ -20,4 +22,4 @@ for (const name of files) {
   fs.copyFileSync(srcPath, path.join(DST, name));
 }
 
-console.log(`Synced ${files.length} primitives -> site/primitives/`);
+console.log(`Synced ${files.length} style-agnostic primitives -> site/primitives/`);

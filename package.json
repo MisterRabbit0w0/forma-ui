@@ -1,7 +1,7 @@
 {
   "name": "forma-ui",
-  "version": "5.0.0",
-  "description": "Composable UI primitives packaged as both an AI Agent Skill (npx skills add) and an interactive GitHub Pages Lab.",
+  "version": "6.0.0",
+  "description": "Style-neutral UI/UX design craft skill, zero-dependency interaction mechanics, and real-Chrome visual verification for AI coding agents.",
   "type": "module",
   "private": false,
   "license": "MIT",
@@ -11,13 +11,12 @@
   "keywords": [
     "antigravity-plugin",
     "agent-skills",
-    "design-primitives",
-    "oklch",
-    "liquid-glass",
+    "ui-design",
+    "style-neutral",
     "spring-physics",
     "safe-triangle",
-    "reicon",
-    "ui-lab"
+    "visual-verification",
+    "design-craft"
   ],
   "repository": {
     "type": "git",
