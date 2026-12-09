@@ -51,7 +51,7 @@ For any new screen, overhaul, or non-trivial component, decide these 6 lines fir
 
 ## 3. Universal craft floor (applies across all styles)
 
-- **Show, don't tell & deletion self-test**: let live output, visual proof, state transitions, and control form speak instead of narrating the UI with words. Before delivering, check every line of copy — if deleting it still leaves the user clear, delete it.
+- **Show, don't make me read**: outside long-form reading/docs, let visual magnitude (inline bars, gauges, scale contrast, state changes), live output, and control form speak so users scan in a glance instead of reading sentences. Front-load verbs/nouns, cap UI copy to one scannable line, and run the deletion test — if removing a line still leaves the user clear, delete it.
 - **Surfaces over borders**: group by whitespace, alignment, and subtle tonal surface shifts — not box-in-box nesting, repeated colored status pills on every row, or decorative pastel icon circles. Reserve hairlines for high-density tables or intentional structural grids.
 - **Readability is a ship gate**: judge font size and line-height at 100% real viewport size (reading body 15–18px, UI 14–16px, high-density tools 13–14px; body line-height 1.5–1.75; multiline CJK titles 1.2–1.35). Actively prevent stray 1–2 char CJK orphans and split number+unit pairs (`nowrap`). Never shrink secondary labels below legible contrast just to look "delicate".
 - **Realistic product data**: write uneven, domain-authentic names, counts (`1,238`, `+1.83%`), varied timestamps, and concrete action verbs on buttons ("Save draft", "Dispatch now"). Never ship placeholder names, round fake stats, or generic "Learn more".

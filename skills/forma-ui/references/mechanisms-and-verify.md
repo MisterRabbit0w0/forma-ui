@@ -43,7 +43,7 @@ node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
 Clear all visual-truth failures first: console/page errors, broken images, horizontal overflow at target viewports, overlapping or occluded controls, silent custom-font fallback, and unreadable text contrast.
 
 Then **open every PNG at 100%** and verify what automation misses:
-1. **3-second test**: protagonist and primary action are immediately obvious.
+1. **3-second & Don't-make-me-read test**: on non-reading UIs, protagonist, state, and primary action must be scannable by layout, visual magnitude, and keywords alone — if understanding the screen requires reading prose sentences (fails 480px masked-text scan), simplify and encode visually.
 2. **Wrapping & orphans**: no stray 1–2 char CJK orphan lines, no broken numbers+units, no clipped labels.
 3. **Numeric-to-visual calibration**: gauges, needle positions, progress bars, and summary counters match their printed numbers accurately, and paired tabular numbers align cleanly across rows.
 4. **Calm & hierarchy**: no card-in-card clutter, no repeated noisy status pills, aligned vertical anchor lines, and zero redundant helper copy that fails the deletion test.

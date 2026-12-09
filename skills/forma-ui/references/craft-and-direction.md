@@ -40,7 +40,7 @@ Models default to a 50/50 split (text left, box right) because they write headli
 
 Rules:
 - Above the fold in the primary target viewport (e.g., `1280×720` / `1440×900` desktop, or mobile for mobile-first pages), headline, visual anchor, and primary action must lock together as one frame (no orphan top-left text heap with empty right space).
-- **Show, Not Tell**: prove capability through a live interactive instrument, real output specimen, or concrete visual before/after — never adjective-heavy feature bullets, eyebrow pills, or 3-column prose cards narrating what the product does.
+- **Show, Not Tell (scan in 3 seconds)**: prove capability through a live interactive instrument, real output specimen, or concrete visual before/after — never require visitors to read 3-line prose paragraphs, adjective-heavy feature bullets, or eyebrow pills to understand what the product does.
 - Vary section cadence down the page: never repeat the exact same layout rhythm twice in a row.
 
 ---
