@@ -264,18 +264,66 @@ const AUDIT_EXPR = `(() => {
     const l1 = lum(c1), l2 = lum(c2);
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   };
+  const blendOver = (fg, bg) => {
+    const a = fg.a + bg.a * (1 - fg.a);
+    if (a <= 0) return { r: 255, g: 255, b: 255, a: 0 };
+    return {
+      r: (fg.r * fg.a + bg.r * bg.a * (1 - fg.a)) / a,
+      g: (fg.g * fg.a + bg.g * bg.a * (1 - fg.a)) / a,
+      b: (fg.b * fg.a + bg.b * bg.a * (1 - fg.a)) / a,
+      a,
+    };
+  };
+  const mediaEls = Array.from(document.querySelectorAll('img, picture, video, canvas, svg')).filter(isVisible);
   const effectiveBg = (el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let acc = { r: 0, g: 0, b: 0, a: 0 };
     let cur = el;
-    while (cur && cur.nodeType === 1) {
-      const bg = parseRgba(getComputedStyle(cur).backgroundColor);
-      if (bg && bg.a > 0.75) return bg;
+    while (cur && cur.nodeType === 1 && cur !== document.body && cur !== document.documentElement) {
+      const st = getComputedStyle(cur);
+      if (acc.a < 0.85 && st.backgroundImage && st.backgroundImage !== 'none') {
+        return null;
+      }
+      const bg = parseRgba(st.backgroundColor);
+      if (bg && bg.a > 0.02) {
+        acc = blendOver(acc, bg);
+        if (acc.a >= 0.92) return acc;
+      }
       cur = cur.parentElement;
     }
-    return parseRgba(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+    if (acc.a < 0.85) {
+      if (cx >= 0 && cx <= vw && cy >= 0 && cy <= vh && typeof document.elementsFromPoint === 'function') {
+        const stack = document.elementsFromPoint(cx, cy);
+        const startIdx = stack.indexOf(el);
+        const below = startIdx >= 0 ? stack.slice(startIdx + 1) : stack;
+        for (const node of below) {
+          if (node === document.body || node === document.documentElement) break;
+          if (/^(IMG|PICTURE|VIDEO|CANVAS|SVG)$/.test(node.tagName)) return null;
+          const nst = getComputedStyle(node);
+          if (nst.backgroundImage && nst.backgroundImage !== 'none') return null;
+          const nbg = parseRgba(nst.backgroundColor);
+          if (nbg && nbg.a > 0.02) {
+            acc = blendOver(acc, nbg);
+            if (acc.a >= 0.92) return acc;
+          }
+        }
+      } else {
+        for (const m of mediaEls) {
+          if (m === el || el.contains(m)) continue;
+          const mr = m.getBoundingClientRect();
+          if (cx >= mr.left && cx <= mr.right && cy >= mr.top && cy <= mr.bottom) return null;
+        }
+      }
+    }
+    const bodyBg = parseRgba(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+    const base = bodyBg.a > 0.02 ? bodyBg : { r: 255, g: 255, b: 255, a: 1 };
+    return acc.a > 0.02 ? blendOver(acc, { ...base, a: 1 }) : { ...base, a: 1 };
   };
 
   const contrastFails = [];
-  const textEls = Array.from(document.querySelectorAll('h1, h2, h3, p, a, button, span, li'))
+  const textEls = Array.from(document.querySelectorAll('h1, h2, h3, p, a, button, span, li, label, td, th'))
     .filter((el) => isVisible(el) && el.children.length === 0 && (el.textContent || '').trim().length > 1);
   for (const el of textEls) {
     const st = getComputedStyle(el);
@@ -294,6 +342,247 @@ const AUDIT_EXPR = `(() => {
     }
   }
 
+  const advisories = [];
+  if (document.documentElement.scrollHeight > vh && document.documentElement.scrollHeight <= vh + 80) {
+    const sh = Math.round(document.documentElement.scrollHeight);
+    advisories.push(
+      'Single-screen spill: scrollHeight (' + sh + 'px) exceeds viewport (' + vh + 'px) by ' + (sh - vh) + 'px — tighten spacing to fit 100vh cleanly.'
+    );
+  }
+
+  let slicedCount = 0;
+  for (const el of Array.from(document.querySelectorAll('h1, h2, h3, button')).filter(isVisible)) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 14 && r.height < 110 && r.top < vh - 8 && r.bottom > vh + 8) {
+      const txt = (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 24);
+      advisories.push(
+        'Viewport fold (' + vh + 'px) slices across "' + txt + '" (' + Math.round(r.top) + '..' + Math.round(r.bottom) + 'px) — adjust above-the-fold vertical rhythm.'
+      );
+      if (++slicedCount >= 3) break;
+    }
+  }
+
+  let orphanCount = 0;
+  for (const el of Array.from(document.querySelectorAll('h1, h2, h3, p')).filter(isVisible)) {
+    const txt = (el.textContent || '').trim();
+    if (txt.length < 8 || !/[\u4e00-\u9fff]/.test(txt)) continue;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+      if (rects.length < 2) continue;
+      const lines = [];
+      for (const r of rects) {
+        const prev = lines[lines.length - 1];
+        if (prev && Math.abs(prev.top - r.top) < 6) {
+          prev.right = Math.max(prev.right, r.right);
+          prev.left = Math.min(prev.left, r.left);
+        } else {
+          lines.push({ top: r.top, left: r.left, right: r.right });
+        }
+      }
+      if (lines.length >= 2) {
+        const firstW = lines[0].right - lines[0].left;
+        const lastW = lines[lines.length - 1].right - lines[lines.length - 1].left;
+        if (firstW > 120 && lastW > 0 && lastW < firstW * 0.18 && lastW < 42) {
+          advisories.push('Possible 1-2 char CJK orphan tail line in "' + txt.slice(-14) + '" — tighten copy or balance wrapping.');
+          if (++orphanCount >= 3) break;
+        }
+      }
+    } catch {
+      // ignore range errors
+    }
+  }
+
+  let borderedBoxes = 0;
+  let badgeBoxes = 0;
+  for (const el of Array.from(document.querySelectorAll('article, section, div, li')).filter(isVisible)) {
+    const r = el.getBoundingClientRect();
+    const st = getComputedStyle(el);
+    const hasBorder =
+      parseFloat(st.borderTopWidth) >= 1 &&
+      parseFloat(st.borderBottomWidth) >= 1 &&
+      parseFloat(st.borderLeftWidth) >= 1 &&
+      parseFloat(st.borderRightWidth) >= 1;
+    if (r.width > 160 && r.height > 75 && hasBorder) {
+      borderedBoxes++;
+    }
+  }
+  for (const el of Array.from(document.querySelectorAll('span, button, a, div')).filter(isVisible)) {
+    const r = el.getBoundingClientRect();
+    if (r.height <= 30 && r.width <= 130 && r.width > 24) {
+      const st = getComputedStyle(el);
+      const hasBorder =
+        parseFloat(st.borderTopWidth) >= 1 &&
+        parseFloat(st.borderBottomWidth) >= 1 &&
+        parseFloat(st.borderLeftWidth) >= 1 &&
+        parseFloat(st.borderRightWidth) >= 1;
+      const bg = parseRgba(st.backgroundColor);
+      if (parseFloat(st.borderRadius) >= 4 && (hasBorder || (bg && bg.a > 0.05))) badgeBoxes++;
+    }
+  }
+  if (borderedBoxes >= 5) {
+    advisories.push(
+      'Boxed card grid detected (' + borderedBoxes + ' four-sided bordered containers) — for browse catalogs and lists, replace 4-sided card boxes with open horizontal hairlines and column gutters.'
+    );
+  } else if (borderedBoxes >= 4 && badgeBoxes >= 6) {
+    advisories.push(
+      'High box/badge density (' + borderedBoxes + ' bordered boxes, ' + badgeBoxes + ' badges/controls) — consider hairlines + whitespace + plain-text normal states.'
+    );
+  }
+
+  // Washed-out light-on-light chrome advisory (bleached header + outline-only initial actions on light canvas)
+  const pageBodyBg = parseRgba(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+  const pageLum = pageBodyBg.a > 0.1 ? lum(pageBodyBg) : 1;
+  if (pageLum > 0.85) {
+    const topHeader = Array.from(document.querySelectorAll('header')).find((h) => isVisible(h) && h.getBoundingClientRect().top < 80);
+    const headerBg = topHeader ? effectiveBg(topHeader) : null;
+    const headerLum = headerBg ? lum(headerBg) : 1;
+    const aboveFoldBtns = Array.from(document.querySelectorAll('button, a.btn, a[class*="btn"]')).filter((b) => {
+      if (!isVisible(b)) return false;
+      const r = b.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= vh && r.width >= 56 && r.height >= 28;
+    });
+    const filledStrongBtns = aboveFoldBtns.filter((b) => {
+      const bg = parseRgba(getComputedStyle(b).backgroundColor);
+      return bg && bg.a >= 0.85 && lum(bg) < 0.45;
+    }).length;
+    if (topHeader && headerLum > 0.85 && aboveFoldBtns.length >= 3 && filledStrongBtns === 0) {
+      advisories.push(
+        'Washed-out light-on-light chrome (pale header + outline-only buttons on light canvas) — anchor tonal contrast with a solid brand/dark structural header band or crisp filled primary controls.'
+      );
+    }
+  }
+
+  for (const btn of Array.from(document.querySelectorAll('form button[type="submit"], form input[type="submit"], [role="dialog"] button[type="submit"], aside button[type="submit"]')).filter(isVisible)) {
+    if (btn.disabled && btn.getAttribute('aria-busy') !== 'true') {
+      const txt = (btn.textContent || btn.value || 'Submit').trim().slice(0, 24);
+      advisories.push(
+        'Form submit button "' + txt + '" is disabled while idle — keep Submit clickable during editing so clicking it validates all fields and shows inline errors.'
+      );
+      break;
+    }
+  }
+
+  if (vw <= 520) {
+    let crampedBtns = 0;
+    for (const btn of Array.from(document.querySelectorAll('button')).filter(isVisible)) {
+      const r = btn.getBoundingClientRect();
+      const txt = (btn.textContent || '').trim();
+      if (txt.length >= 2 && r.width >= 44 && r.height > 0 && r.height < 34) {
+        advisories.push(
+          'Mobile button "' + txt.slice(0, 20) + '" is only ' + Math.round(r.height) + 'px tall (< 36px) — keep comfortable mobile touch targets and allow natural vertical scroll instead of cramming all rows into 100vh.'
+        );
+        if (++crampedBtns >= 2) break;
+      }
+    }
+  }
+
+  // AI-slop advisories (non-blocking diagnostics to catch template habits in-turn)
+  for (const ft of Array.from(document.querySelectorAll('footer')).filter(isVisible)) {
+    if (ft.closest('blockquote, article, dialog, [role="dialog"], aside')) continue;
+    const links = ft.querySelectorAll('a[href]').length;
+    const ftxt = (ft.textContent || '').replace(/\s+/g, ' ').trim();
+    const fDots = (ftxt.match(/·/g) || []).length;
+    if (links === 0 && ftxt.length > 0) {
+      advisories.push(
+        'Linkless explanatory <footer> ("' + ftxt.slice(0, 48) + '") — omit <footer> when there are no real navigation or legal links; never dump specs, counts, legends, or rules in a footer.'
+      );
+      break;
+    } else if (fDots >= 2) {
+      advisories.push(
+        'Footer uses repeated "·" separator chains ("' + ftxt.slice(0, 48) + '") — keep footers minimal and avoid middle-dot metadata strings.'
+      );
+      break;
+    }
+  }
+
+  const visibleBodyText = (document.body.innerText || '');
+  const midDotCount = (visibleBodyText.match(/·/g) || []).length;
+  if (midDotCount >= 5) {
+    advisories.push(
+      'Excessive "·" middle-dot separators (' + midDotCount + ' found) — replace AI-style "A · B · C" metadata chains with column alignment, whitespace gaps, or natural punctuation.'
+    );
+  }
+
+  let cjkMonoSample = null;
+  let kickerHits = 0;
+  let kickerSample = null;
+  const monoRe = /^(ui-monospace|monospace|["']?(?:ibm plex mono|jetbrains mono|fira code|sfmono|sf mono|menlo|monaco|consolas|roboto mono|space mono|source code pro))/i;
+  for (const el of Array.from(document.querySelectorAll('p, span, small, div, figcaption, label')).filter(isVisible)) {
+    if (el.children.length > 1) continue;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length > 120) continue;
+    const st = getComputedStyle(el);
+    const fs = parseFloat(st.fontSize) || 14;
+    if (!cjkMonoSample && fs <= 13.5 && /[\u4e00-\u9fff]/.test(txt) && monoRe.test((st.fontFamily || '').trim())) {
+      cjkMonoSample = txt.slice(0, 28);
+    }
+    if (fs <= 13) {
+      const isOrdinalOrPlate = /^(?:0[1-9]\s*[\/|·—-]|FIG\.?\s*0?\d|PLATE\s*0?\d)/i.test(txt);
+      const isCapsKicker =
+        st.textTransform === 'uppercase' &&
+        (parseFloat(st.letterSpacing) || 0) >= 1 &&
+        /^[A-Z0-9\s\/·&—-]+$/.test(txt.toUpperCase()) &&
+        txt.length >= 4 &&
+        el.nextElementSibling &&
+        /^H[1-3]$/.test(el.nextElementSibling.tagName);
+      if (isOrdinalOrPlate || isCapsKicker) {
+        kickerHits++;
+        if (!kickerSample) kickerSample = txt.slice(0, 32);
+      }
+    }
+  }
+  if (cjkMonoSample) {
+    advisories.push(
+      'Chinese small text styled with monospace font ("' + cjkMonoSample + '") — reserve monospace strictly for numbers, codes, and IDs; use clean sans/serif for CJK labels.'
+    );
+  }
+  if (kickerHits >= 2) {
+    advisories.push(
+      'AI kicker/ordinal/figure-plate pattern (' + kickerHits + ' hits, e.g. "' + kickerSample + '") — remove "01 / SECTION" hats, tracked-out uppercase eyebrows above headings, and "FIG. 01 / PLATE 01" hero labels.'
+    );
+  }
+
+  let borderLeftStrips = 0;
+  for (const el of Array.from(document.querySelectorAll('div, li, article, section, span, button')).filter(isVisible)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 20 || r.width > vw * 0.95) continue;
+    const st = getComputedStyle(el);
+    const bl = parseFloat(st.borderLeftWidth) || 0;
+    const bt = parseFloat(st.borderTopWidth) || 0;
+    const br = parseFloat(st.borderRightWidth) || 0;
+    if (bl >= 2.5 && bt <= 1 && br <= 1) borderLeftStrips++;
+  }
+  if (borderLeftStrips >= 2) {
+    advisories.push(
+      'Decorative colored left-border strips detected (' + borderLeftStrips + ' elements) — remove border-left callout patches on summary tiles/rows; use clean typography, alignment, and real data bars.'
+    );
+  }
+
+  if (vw >= 1200) {
+    const heroSection = Array.from(document.querySelectorAll('section, main > div')).find((el) => {
+      if (!isVisible(el)) return false;
+      const r = el.getBoundingClientRect();
+      return r.top >= -20 && r.top < 200 && r.height >= 340 && r.width >= vw * 0.7;
+    });
+    if (heroSection) {
+      const heroImg = Array.from(heroSection.querySelectorAll('img')).find((img) => {
+        if (!isVisible(img)) return false;
+        const r = img.getBoundingClientRect();
+        return r.width >= 260 && r.height >= 200 && r.top < vh;
+      });
+      if (heroImg) {
+        const ir = heroImg.getBoundingClientRect();
+        if (ir.left >= vw * 0.42 && ir.width <= vw * 0.50 && ir.right <= vw - 32) {
+          advisories.push(
+            'Default 2-column text-left + boxed-photo-right hero detected — avoid trapping the hero visual in a right-hand picture frame; consider full-bleed visual stage, seamless ground-melted object, or instrument-first composition.'
+          );
+        }
+      }
+    }
+  }
+
   return {
     viewport: { width: vw, height: vh },
     scrollHeight: document.documentElement.scrollHeight,
@@ -303,6 +592,7 @@ const AUDIT_EXPR = `(() => {
     overlapping: overlapping.slice(0, 10),
     occluded: occluded.slice(0, 10),
     contrastFails: contrastFails.slice(0, 10),
+    advisories,
   };
 })()`;
 
@@ -358,12 +648,51 @@ async function main() {
       if (idx === 0 && opts.steps.length) {
         for (const stepSpec of opts.steps) {
           const label = await runStepChain(page, stepSpec);
+          const stepCheck = await page.evaluate(`(() => {
+            const vw = window.innerWidth;
+            const sw = document.documentElement.scrollWidth;
+            const scrollX = Math.round(window.scrollX);
+            const overflowPx = Math.max(0, sw - vw, scrollX);
+            const brokenImages = Array.from(document.querySelectorAll('img'))
+              .filter((img) => {
+                const st = getComputedStyle(img);
+                return st.display !== 'none' && st.visibility !== 'hidden' && (!img.complete || img.naturalWidth === 0);
+              })
+              .map((img) => img.getAttribute('src') || '<img>');
+            const clippedDialogs = Array.from(document.querySelectorAll('[role="dialog"], dialog, aside'))
+              .filter((el) => {
+                const st = getComputedStyle(el);
+                if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) return false;
+                if (el.getAttribute('aria-hidden') === 'true') return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 80 && r.height > 80 && (r.right > vw + 2 || r.left < -2);
+              }).length;
+            return {
+              overflowPx,
+              scrollX,
+              clippedDialogs,
+              brokenImages,
+              scrollY: Math.round(window.scrollY),
+              activeTag: document.activeElement ? document.activeElement.tagName : 'BODY',
+            };
+          })()`);
+          if (stepCheck.clippedDialogs > 0 || stepCheck.scrollX > 0) {
+            metrics.advisories.push(
+              `Step "${label}": open drawer/dialog extends outside viewport (scrollX=${stepCheck.scrollX}px, clippedDialogs=${stepCheck.clippedDialogs}) — use focus({ preventScroll: true }) and overflow-x: clip on html/body.`,
+            );
+          }
+          if (/key\s+Escape/i.test(stepSpec) && stepCheck.activeTag === 'BODY') {
+            metrics.advisories.push(
+              `Step "${label}": focus dropped to <body> after Escape — restore focus to a connected trigger or fallback control.`,
+            );
+          }
           const shotPath = path.join(opts.out, `${vp.name}--${label}.png`);
           fs.writeFileSync(shotPath, await page.screenshot());
-          stateShots.push({ label, path: shotPath });
+          stateShots.push({ label, path: shotPath, ...stepCheck });
         }
       }
 
+      const stepOk = stateShots.every((s) => s.overflowPx === 0 && s.brokenImages.length === 0 && s.clippedDialogs === 0);
       const ok =
         consoleErrors.length === 0 &&
         pageErrors.length === 0 &&
@@ -371,7 +700,8 @@ async function main() {
         metrics.brokenImages.length === 0 &&
         metrics.overlapping.length === 0 &&
         metrics.occluded.length === 0 &&
-        metrics.contrastFails.length === 0;
+        metrics.contrastFails.length === 0 &&
+        stepOk;
 
       if (!ok) report.passed = false;
 
@@ -389,8 +719,12 @@ async function main() {
           `err=${consoleErrors.length + pageErrors.length} | overflow=${metrics.overflowPx}px | ` +
           `brokenImg=${metrics.brokenImages.length} | overlap=${metrics.overlapping.length} | ` +
           `occluded=${metrics.occluded.length} | contrastFail=${metrics.contrastFails.length} | ` +
+          `advisories=${metrics.advisories.length} | ` +
           `fonts=[${metrics.loadedFonts.join(', ')}]`,
       );
+      for (const adv of metrics.advisories) {
+        console.log(`  [ADVISORY] ${vp.name}: ${adv}`);
+      }
 
       await page.close();
     }

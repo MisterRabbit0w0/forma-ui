@@ -12,7 +12,7 @@ Avoid these 6 real-world interaction bugs:
 1. **No layout-property animation**: never transition `width`, `height`, or `grid-template-columns` on content-bearing panels/sidebars (causes text squishing and reflow). Use `transform`, `opacity`, `clip-path: inset(...)`, or fixed-width inner content with outer clip.
 2. **No non-uniform scale on text/media**: never stretch text or images with mismatched `scale(sx, sy)` during container morphs.
 3. **Interruptible overlay exits**: never rely on bare `setTimeout` to hide modals/drawers (rapid toggle clicks leave overlays stuck). Cancel pending close timers on re-open or finish via `transitionend` + safe fallback.
-4. **Complete modal a11y loop**: save `lastTrigger`, lock background scroll, close on `Escape`, and restore `lastTrigger.focus()` on close.
+4. **Complete modal & lightbox a11y loop**: always set `html, body { overflow-x: clip }` and call `focus({ preventScroll: true })` when moving focus into a transitioning slide-over drawer (so the browser never horizontally scrolls toward an off-canvas `translateX(100%)` transform), store `{ triggerEl, triggerSelector }`, lock background scroll, close **only the topmost active overlay** on `Escape` (never double-dismiss an underlying detail view), support `ArrowLeft`/`ArrowRight` on gallery lightboxes without scrolling the background, and restore focus resiliently (`if (triggerEl?.isConnected && triggerEl.offsetParent !== null) triggerEl.focus(); else (document.querySelector(triggerSelector) || fallbackToolbarButton)?.focus();`) so `Escape` never drops focus to `<body>` even if filtering or submission re-rendered the trigger row.
 5. **Respectful `prefers-reduced-motion: reduce`**: strip translation, scale, and loops while preserving calm `120–160ms` `opacity`/color fades. Never use `animation-duration: 0.01ms !important` globally, and disable `:active` scale via `transform: none; scale: none;` (not `scale: 1`).
 6. **Zero-seam scroll & filter transitions**: pre-hide scroll-reveal elements before first paint (never flash-visible then fade-reset), and use absolute positioning + `pointer-events: none` on exiting clones so remaining grid/list items do not jump.
 
@@ -34,13 +34,18 @@ Match `--size` to the product's actual target viewport(s) instead of assuming tw
 
 ```bash
 node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
-  --size 1280x720,mobile \
+  --size desktop,1280x720,mobile \
   --steps "err: click #open; fill #email bad; click [type=submit]; wait 200" \
   --steps "closed: key Escape; wait 220" \
   --out .forma-ui/shots
 ```
 
-Clear all visual-truth failures first: console/page errors, broken images, horizontal overflow at target viewports, overlapping or occluded controls, silent custom-font fallback, and unreadable text contrast.
+Clear all visual-truth failures first: console/page errors, broken images (on initial load and every `--steps` interactive state), horizontal overflow at target viewports, overlapping or occluded controls, silent custom-font fallback, and unreadable text contrast. Also inspect and clear `[ADVISORY]` diagnostics (accidental `10–80px` single-screen vertical spills, fold-sliced headings/CTAs at `1440×900` / `1280×720` / `390×844`, CJK 1–2 char orphan tail lines, high bordered-box/pill density, `Escape` dropping focus to `<body>`, plus AI-slop advisories: linkless explanatory footers, `·` metadata chains, CJK text in `monospace`, `01 /` & ALL-CAPS kickers / `FIG. 01` hero stickers, decorative `border-left` strips, and boxed right-column split hero frames).
+
+**Multi-view & stateful flow checklist**: when an app spans multiple views, filters, view toggles, detail pages, or lightboxes, do not stop at `hero.png` — chain `--steps` (and check `desktop`, `1280x720`, and `mobile`) to capture and verify:
+- Lead/home hierarchy (dominant cover/lead focal point, sequenced progression, mixed portrait/landscape framing, uneven title lengths);
+- Index filter + `Grid ↔ List` toggle confirming the active filter persists and List mode scans compactly in aligned columns;
+- Scroll down in index (`scrollY > 0`) → open detail view (starts at top, shows full metadata/essay/gallery/captions) → open lightbox (`object-fit: contain`) → `key ArrowRight` (image & caption step) → `key Escape` (closes lightbox only, detail stays open) → return to index confirming `viewMode`, `activeFilter`, and exact `scrollY` are restored in `report.json`.
 
 Then **open every PNG at 100%** and verify what automation misses:
 1. **3-second & Don't-make-me-read test**: on non-reading UIs, protagonist, state, and primary action must be scannable by layout, visual magnitude, and keywords alone — if understanding the screen requires reading prose sentences (fails 480px masked-text scan), simplify and encode visually.
@@ -55,10 +60,10 @@ Then **open every PNG at 100%** and verify what automation misses:
 
 For new screens, major overhauls, or read-only reviews (skip for small explicit edits):
 
-- **Handoff package**: give a fresh subagent (zero build history) ONLY the screenshots (desktop + mobile + key states), the user's original task brief, and explicit constraints/brand invariants. **Do not** pass source code, rationalizations, or prior scores.
+- **Handoff package & strict reviewer isolation**: give a fresh subagent (zero build history) ONLY the screenshots (desktop + mobile + key states), the user's original task brief, explicit constraints/brand invariants, and the path to `<skill>/references/mechanisms-and-verify.md` (Section 4). Explicitly instruct the reviewer subagent: *"Follow ONLY this review checklist and inspect ONLY the provided PNG screenshots — do NOT read HTML/CSS/JS source files and do NOT load other globally installed UI skills."* **Do not** pass source code, rationalizations, or prior scores.
 - **Reviewer checks (in order)**:
   1. **Veto check** (blocks shipping, caps score ≤ 7): unreadable text at 100%, placeholder visual/copy, failing the **"swap the product name"** test (swapping to an unrelated product still looks unchanged on a persuasion page, or missing operational focus on a workspace), or failing the **3-second test** at 480px thumbnail width.
-  2. **Defects & slop check**: broken states, boxed-in-box nesting, repeated colored pills, awkward CJK wraps, weak focus/error recovery.
+  2. **Defects & AI-slop check**: broken states, boxed-in-box nesting, repeated colored pills, awkward CJK wraps, weak focus/error recovery, linkless spec-recap/explanatory `<footer>`s, `·` middle-dot metadata chains, `01 /` or ALL-CAPS English kickers over Chinese headings, `FIG. 01 / PLATE 01` hero stickers, CJK small text set in `monospace`, decorative `border-left` colored patches, default 50/50 boxed-photo split heroes, or lukewarm beige-terracotta single-skin convergence.
   3. **Craft & retention**: list top ≤ 5 concrete fixes by impact (position → evidence → observable pass criterion), plus **1–2 strengths to preserve** so revisions do not flatten distinctive choices.
   4. **Score (1–10)** on new screens/overhauls (no score on brownfield polish — audit strictly against existing brand spec instead).
 - **UX walkthrough** (when the screen has forms, filters, or multi-step flows): verify from the live page that a primary task completes, persists/updates state cleanly, and recovers from invalid input.
