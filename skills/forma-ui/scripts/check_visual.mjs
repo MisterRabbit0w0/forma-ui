@@ -583,6 +583,31 @@ const AUDIT_EXPR = `(() => {
     }
   }
 
+  // Placeholder dummy image host advisory
+  const dummyHostRe = /(?:picsum\.photos|placehold\.co|via\.placeholder\.com|dummyimage\.com|source\.unsplash\.com)/i;
+  let dummyMediaHit = null;
+  for (const img of Array.from(document.querySelectorAll('img')).filter(isVisible)) {
+    const src = img.getAttribute('src') || '';
+    if (dummyHostRe.test(src)) {
+      dummyMediaHit = src.slice(0, 60);
+      break;
+    }
+  }
+  if (!dummyMediaHit) {
+    for (const el of Array.from(document.querySelectorAll('section, div, figure, header')).filter(isVisible)) {
+      const bgImg = getComputedStyle(el).backgroundImage || '';
+      if (dummyHostRe.test(bgImg)) {
+        dummyMediaHit = bgImg.slice(0, 60);
+        break;
+      }
+    }
+  }
+  if (dummyMediaHit) {
+    advisories.push(
+      'Placeholder image host detected ("' + dummyMediaHit + '") — replace with real verified media via fetch_assets.mjs media (local or --mode remote) or host image-generator.'
+    );
+  }
+
   return {
     viewport: { width: vw, height: vh },
     scrollHeight: document.documentElement.scrollHeight,

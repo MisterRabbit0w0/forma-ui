@@ -7,6 +7,7 @@ import test from 'node:test';
 import { FORMA_PHYSICS, stepSpring, computeVelocityDeform } from '../skills/forma-ui/primitives/physics.js';
 import { computeSafeTriangle, pointInTriangle } from '../skills/forma-ui/primitives/safe-triangle.js';
 import { parseViewportSpec } from '../skills/forma-ui/scripts/check_visual.mjs';
+import { buildSvgSprite, inspectImageBuffer } from '../skills/forma-ui/scripts/fetch_assets.mjs';
 
 const ROOT = path.resolve('.');
 const SKILL_DIR = path.join(ROOT, 'skills/forma-ui');
@@ -188,4 +189,57 @@ test('check_visual ignores indeterminate photo/gradient scrim contrast while cat
   const failReport = JSON.parse(fs.readFileSync(path.join(tmpDir, 'out-fail/report.json'), 'utf8'));
   assert.equal(failReport.passed, false);
   assert.ok(failReport.captures[0].contrastFails.length >= 1);
+});
+
+test('fetch_assets builds clean SVG symbol sprites and parses PNG/JPEG/SVG dimensions', () => {
+  const sprite = buildSvgSprite([
+    {
+      id: 'ph-aperture-light',
+      svg: '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96" fill="none" stroke="currentColor" stroke-width="12"/></svg>',
+    },
+    {
+      id: 'carbon:chip',
+      svg: '<svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20"/></svg>',
+    },
+  ]);
+  assert.match(sprite, /<symbol id="icon-ph-aperture-light" viewBox="0 0 256 256">/);
+  assert.match(sprite, /<symbol id="icon-carbon-chip" viewBox="0 0 32 32">/);
+  assert.doesNotMatch(sprite, /<\?xml/);
+
+  // Minimal valid PNG IHDR header (1200x800)
+  const png = Buffer.alloc(24);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(png, 0);
+  png.writeUInt32BE(1200, 16);
+  png.writeUInt32BE(800, 20);
+  assert.deepEqual(inspectImageBuffer(png), {
+    mime: 'image/png',
+    ext: '.png',
+    width: 1200,
+    height: 800,
+    orientation: 'landscape',
+  });
+
+  // Minimal JPEG SOF0 header (600x900)
+  const jpg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08,
+    0x03, 0x84, // height 900
+    0x02, 0x58, // width 600
+    0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xd9,
+  ]);
+  assert.deepEqual(inspectImageBuffer(jpg), {
+    mime: 'image/jpeg',
+    ext: '.jpg',
+    width: 600,
+    height: 900,
+    orientation: 'portrait',
+  });
+
+  const svgBuf = Buffer.from('<svg viewBox="0 0 48 48"><path d="M0 0h48v48H0z"/></svg>');
+  assert.deepEqual(inspectImageBuffer(svgBuf), {
+    mime: 'image/svg+xml',
+    ext: '.svg',
+    width: 48,
+    height: 48,
+    orientation: 'square',
+  });
 });

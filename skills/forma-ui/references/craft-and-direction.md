@@ -68,19 +68,45 @@ When building a magazine, monograph, lookbook, exhibition, or curated collection
 - **Persuasion / editorial**: establish dramatic scale contrast (`3.5×–5×` between display hero and body).
 - **CJK + Latin & anti-slop small text**: pair intentional display + reading body voices with explicit CJK fallbacks (`"Songti SC", "STSong", "Noto Serif CJK SC"` for serif editorial registers; `"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC"` for crisp sans) so Chinese glyphs never hit jarring system defaults or squashed tracking. **Never** set Chinese labels, captions, or prose in `monospace` (mixing monospace Latin with fallback CJK glyphs at `10–12px` reads unmistakably as AI template slop), **never** chain metadata with `·` middle dots (`A · B · C · D` — use whitespace gaps, column alignment, or natural punctuation instead), and protect 2-char compound CJK nouns and numbers+units (`white-space: nowrap`, `text-wrap: pretty`) against orphan tails.
 
-### Icons (icons also converge)
-Do not force one icon style onto every product. Match icon geometry to the type voice and product tone (or use crisp typographic marks `→ ↗ ×` on editorial layouts — omit `·`):
-- **Refined / editorial**: thin/light `1–1.5px` stroke (Phosphor Light, Iconoir, Reicon-style)
-- **Industrial / technical / B2B**: crisp square/sharp caps, tight optical grid (Carbon, Material Sharp, Radix 15px, 1.5–2px crisp strokes)
-- **Friendly / consumer**: rounded or filled/duotone (Phosphor Fill/Duotone, MingCute)
+### Icons (never hand-draw complex SVGs — source real designer vectors)
+Do not force one icon style onto every product, and **never** hand-sketch multi-curve `<svg><path>` icons or blobby vector mascots from memory. Match icon geometry to the type voice and product tone (or use crisp typographic marks `→ ↗ ×` on editorial layouts — omit `·`):
+- **Refined / editorial**: thin/light `1–1.5px` stroke (`ph` Phosphor Light, `iconoir`)
+- **Industrial / technical / B2B**: crisp square/sharp caps, tight optical grid (`carbon`, `material-symbols` Sharp, `radix-icons` 15px)
+- **Friendly / consumer**: rounded or filled/duotone (`ph` Fill/Duotone, `mingcute`, `ri` Remix Icon)
 - **Existing codebase**: strictly keep the repository's existing icon pack, box size, and stroke weight.
+- **How to source SVG icons cleanly**:
+  1. **Framework / npm repos**: import from the repo's installed icon library (or install one tone-matched open-source icon package).
+  2. **Zero-build HTML / prototypes**: use `<skill>/scripts/fetch_assets.mjs icons` to query & pull authentic open-source designer SVGs from Iconify:
+     ```bash
+     node <skill>/scripts/fetch_assets.mjs icons --search "sliders" --prefix ph,carbon,radix-icons
+     node <skill>/scripts/fetch_assets.mjs icons ph:aperture-light ph:sliders-horizontal --mode sprite --out assets/icons
+     # For single-file online HTML (verified direct HTTPS URL + currentColor CSS mask):
+     node <skill>/scripts/fetch_assets.mjs icons ph:aperture-light --mode remote
+     ```
 
 ---
 
-## 4. Photography & media art direction
+## 4. Photography, textures & asset referencing paths (local vs. verified remote URL)
 
-When a product relies on photography, hardware visuals, or archival imagery and no assets are supplied:
-- **Host image generation & open-archive caching**: never use `picsum.photos`, `placehold.co`, deprecated `source.unsplash.com`, unverified guessed CDN IDs, or flat CSS gradients/cartoon SVGs pretending to be photographs. When bespoke product hardware, craft, or editorial visuals are needed and a host-native image generator (`image-generator`) is available and authorized, generate art-directed local plates copied into project `assets/` — locking one shared industrial-design, surface-material, lighting, and color-temperature descriptor across every angle of the same object so multi-shot assets depict the identical physical artifact. For real-world historical/archival subjects, query an open-license archive API (e.g., Wikimedia Commons `action=query&generator=search&gsrnamespace=6&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1400&format=json` with a descriptive `User-Agent`, filtering `image/jpeg` and excluding maps/logos/diagrams), download into local `assets/`, verify non-empty valid image data, and inspect rendered screenshots.
+Never guess/hallucinate external image URLs from memory, and never ship `picsum.photos`, `placehold.co`, deprecated `source.unsplash.com`, or flat CSS gradients pretending to be photographs. Choose from **4 real sources** and **2 delivery modes**:
+
+- **4 Real Asset Sources**:
+  1. **Existing repo/user assets**: inspect existing `assets/` or `public/` images via `read_file` first and build around their real dimensions and tones.
+  2. **Host image generation (`image-generator`)**: when bespoke product hardware, craft, or studio visuals are needed and authorized, generate art-directed plates copied into `assets/` — locking one shared industrial-design, surface-material, lighting, and color-temperature descriptor across every angle of the same object.
+  3. **Open-license archives & CC0 textures (`fetch_assets.mjs media`)**: for real-world nature, architecture, historical artifacts, astronomy, or seamless physical textures, search keyless open APIs (`commons`, `aic`, `cleveland`, `met`, `nasa`, `polyhaven`) and **visually inspect the contact sheet PNG before choosing**:
+     ```bash
+     node <skill>/scripts/fetch_assets.mjs media "celadon porcelain" --source all --limit 8 --sheet .forma-ui/candidates/sheet.png
+     ```
+  4. **Code-driven live visuals (Canvas / WebGL / calibrated SVG)**: reserve code drawing for dynamic parameter-linked graphics (optical simulators, waveforms, fleet bar charts) rather than static photography.
+- **2 Valid Referencing Modes (choose by delivery constraint)**:
+  - **Local cached (`--mode local`, default for offline/production builds)**: downloads verified media into `assets/`, resizes oversized museum originals cleanly (`--max-width 1600`), and appends license attribution to `SOURCES.md`:
+    ```bash
+    node <skill>/scripts/fetch_assets.mjs get M1 M3 --mode local --out assets/media --max-width 1600
+    ```
+  - **Verified direct remote web URL (`--mode remote`, valid for online pages & single-file HTML deliverables)**: tests HTTP 200, image magic bytes, intrinsic pixel dimensions, and cross-origin `Referer` hotlink safety before embedding `https://...` directly (same rule applies to online web fonts via Google Fonts / Bunny / jsDelivr and Iconify remote SVG URLs), then confirm `brokenImages: 0` in real Chrome via `check_visual.mjs`:
+    ```bash
+    node <skill>/scripts/fetch_assets.mjs get M1 M3 --mode remote
+    ```
 - **Honor intrinsic portrait vs. landscape geometry**: record each image's real `width × height` (`landscape` vs. `portrait`). Design dedicated layout slots for both horizontal (`16:10`, `3:2`) and vertical (`3:4`, `4:5`) plates — e.g., asymmetric editorial diptychs pairing a tall vertical plate with a wide horizontal plate, or aspect-aware borderless gallery columns (`align-items: start`). Never force vertical photography into wide horizontal crops or lock a mixed collection into one identical aspect box.
 - **Seamless integration over boxed inserts**: treat photography as spatial architecture, not a rectangular clip-art box floating inside container padding. For physical objects/hardware on studio grounds, lock the image prompt's studio backdrop to the exact canvas tone and blend seamlessly (via edge feathering or `mix-blend-mode: multiply` on light grounds) with zero border or card box; for landscapes, environments, and exhibitions, let the hero photograph span `100vw` full-bleed as the stage behind safe-zone typography.
 - **Gallery-only captions & zero filler footers**: reserve concise `<figcaption>` notes strictly for multi-image archive/detail galleries (never paste `FIG. 01` / `PLATE 01` stickers under a hero banner), never bake UI text into raster images, never leak build notes or raw usernames, and **never** append a linkless `<footer>` repeating product specs, archive ranges, or boilerplate descriptions (if there are no genuine cross-page navigation or legal links, omit `<footer>` altogether).
