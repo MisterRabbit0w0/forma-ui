@@ -136,6 +136,56 @@ test('real Chrome visual check passes with custom WxH viewport and key/click ste
   assert.equal(report.captures[0].name, '1280x720');
   assert.deepEqual(report.captures[0].viewport, { width: 1280, height: 720 });
   assert.equal(report.captures[0].screenshots.states.length, 2);
+  assert.equal(report.captures[0].screenshots.states[0].overflowPx, 0);
+  assert.deepEqual(report.captures[0].screenshots.states[0].brokenImages, []);
+  assert.equal(typeof report.captures[0].screenshots.states[0].scrollY, 'number');
   assert.ok(fs.existsSync(path.join(out, '1280x720--sheet.png')));
   assert.ok(fs.existsSync(path.join(out, '1280x720--closed.png')));
+});
+
+test('check_visual ignores indeterminate photo/gradient scrim contrast while catching solid-surface fails', () => {
+  const tmpDir = path.join(ROOT, '.forma-ui/test-scrim-contrast');
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const passHtml = path.join(tmpDir, 'pass.html');
+  fs.writeFileSync(
+    passHtml,
+    `<!doctype html><html><body style="margin:0;background:#f7f5f0;color:#1b1b1b;font:16px/1.5 sans-serif">
+      <section style="position:relative;height:360px;overflow:hidden">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,#111,#222)"></div>
+        <h1 style="position:relative;z-index:1;margin:0;padding:48px;color:#ffffff;font-size:48px">Hero Scrim Title</h1>
+      </section>
+      <p style="padding:24px;color:#222222">Readable body copy on light surface.</p>
+    </body></html>`,
+  );
+  execFileSync(
+    process.execPath,
+    [path.join(SKILL_DIR, 'scripts/check_visual.mjs'), passHtml, '--root', tmpDir, '--size', '1280x720', '--out', path.join(tmpDir, 'out-pass')],
+    { stdio: 'pipe' },
+  );
+  const passReport = JSON.parse(fs.readFileSync(path.join(tmpDir, 'out-pass/report.json'), 'utf8'));
+  assert.equal(passReport.passed, true);
+  assert.equal(passReport.captures[0].contrastFails.length, 0);
+
+  const failHtml = path.join(tmpDir, 'fail.html');
+  fs.writeFileSync(
+    failHtml,
+    `<!doctype html><html><body style="margin:0;background:#f7f5f0;font:16px/1.5 sans-serif">
+      <p style="padding:24px;color:#e0ded8">Illegible low contrast text on solid light surface.</p>
+    </body></html>`,
+  );
+  let exitCode = 0;
+  try {
+    execFileSync(
+      process.execPath,
+      [path.join(SKILL_DIR, 'scripts/check_visual.mjs'), failHtml, '--root', tmpDir, '--size', '1280x720', '--out', path.join(tmpDir, 'out-fail')],
+      { stdio: 'pipe' },
+    );
+  } catch (err) {
+    exitCode = err.status || 1;
+  }
+  assert.equal(exitCode, 2);
+  const failReport = JSON.parse(fs.readFileSync(path.join(tmpDir, 'out-fail/report.json'), 'utf8'));
+  assert.equal(failReport.passed, false);
+  assert.ok(failReport.captures[0].contrastFails.length >= 1);
 });
