@@ -22,7 +22,7 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
   assert.match(skillMd, /^---\n[\s\S]*name:\s*forma-ui[\s\S]*---/);
   assert.match(skillMd, /no default house aesthetic/i);
   assert.equal(plugin.name, 'forma-ui');
-  assert.equal(plugin.version, '6.0.0');
+  assert.equal(plugin.version, '6.1.0');
 
   // Always-loaded entry context budget guard (prevents creeping back into v4 bloat)
   const entryLines = agentsMd.trim().split('\n').length + skillMd.trim().split('\n').length;

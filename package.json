@@ -1,6 +1,6 @@
 {
   "name": "forma-ui",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Style-neutral UI/UX design craft skill, zero-dependency interaction mechanics, and real-Chrome visual verification for AI coding agents.",
   "type": "module",
   "private": false,

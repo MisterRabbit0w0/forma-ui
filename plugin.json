@@ -1,7 +1,7 @@
 {
   "name": "forma-ui",
   "displayName": "Forma UI",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Style-neutral UI/UX design craft skill, zero-dependency interaction mechanics (spring physics, Safe Triangle menus, intent controls), and real-Chrome visual verification for AI coding agents.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
