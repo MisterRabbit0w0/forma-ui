@@ -1,46 +1,43 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light" data-palette="neutral" data-accent="ink" data-surface="glass" data-type="geist" data-motion="balanced">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>404 — Forma UI</title>
+  <title>404 · Forma UI</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./primitives/motion.css" />
-  <link rel="stylesheet" href="./lab-theme.css" />
   <style>
     body {
       margin: 0;
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-sans);
+      background: #f5f2ea;
+      color: #1c1a16;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
     }
-    main {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-      padding: 48px 24px;
+    @media (prefers-color-scheme: dark) {
+      body { background: #171613; color: #ede8dc; }
     }
-    h1 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: var(--tracking-title); }
+    main { display: grid; justify-items: center; gap: 20px; padding: 48px 24px; }
+    h1 { margin: 0; font-size: 56px; font-weight: 650; line-height: 1; }
+    p { margin: 0; font-size: 16px; opacity: 0.7; }
     a {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 24px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink);
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: #1c1a16;
+      color: #f5f2ea;
+      font-size: 15px;
+      font-weight: 600;
       text-decoration: none;
     }
+    @media (prefers-color-scheme: dark) { a { background: #ede8dc; color: #171613; } }
   </style>
 </head>
 <body>
   <main>
     <h1>404</h1>
-    <a class="f-control f-pressable" href="./index.html">Forma UI</a>
+    <p>这一页被撕掉了。</p>
+    <a href="./">回到 Forma UI</a>
   </main>
 </body>
 </html>

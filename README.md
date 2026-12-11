@@ -47,7 +47,7 @@ git clone https://github.com/MisterRabbit0w0/forma-ui.git ~/.gemini/config/plugi
 | [`primitives/intent.js`](skills/forma-ui/primitives/intent.js) | Scroll-proximity intent zones (`initIntentZones`) + click-origin View Transition switcher (`createThemeController`) |
 | [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | Real-Chrome verifier for any target viewport (`--size WxH`, `desktop`/`tablet`/`mobile`) + interactive `--steps` (`click`, `hover`, `fill`, `key`, `scroll`, `wait`) + visual-truth checks |
 
-> **Interactive Lab (`site/`)**: [`site/`](site/) is an independent GitHub Pages mechanics playground that runs the 4 synced mechanics in `site/primitives/`. Its own visual theme ([`site/lab-theme.css`](site/lab-theme.css), [`site/lab-icons.js`](site/lab-icons.js)) is decoupled from the Agent Skill and is never bundled by `npx skills add`.
+> **Showcase site (`site/`)**: [`site/`](site/) is the GitHub Pages showcase. One interface is torn into four product-derived styles (reading app, ticket drop, trading monitor, kids' coding course) while the 4 synced mechanics in `site/primitives/` keep the same feel across every tear. Its own styles ([`site/rift.css`](site/rift.css), [`site/rift.js`](site/rift.js)) are decoupled from the Agent Skill and are never bundled by `npx skills add`.
 
 ---
 

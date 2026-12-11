@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Syncs canonical style-agnostic interaction mechanics from
- * skills/forma-ui/primitives/ into site/primitives/ so the GitHub Pages Lab
+ * skills/forma-ui/primitives/ into site/primitives/ so the GitHub Pages showcase
  * runs the exact same physics, motion, Safe Triangle, and intent code shipped
  * by `npx skills add`. Site-specific visual styling stays decoupled in site/.
  */

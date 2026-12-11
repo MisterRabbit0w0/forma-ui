@@ -123,7 +123,7 @@ test('real Chrome visual check passes with custom WxH viewport and key/click ste
       '--size',
       '1280x720,mobile',
       '--steps',
-      'sheet: click #nav-export; wait 220',
+      'menu: click #menu-trigger; wait 220',
       '--steps',
       'closed: key Escape; wait 200',
       '--out',
@@ -140,7 +140,7 @@ test('real Chrome visual check passes with custom WxH viewport and key/click ste
   assert.equal(report.captures[0].screenshots.states[0].overflowPx, 0);
   assert.deepEqual(report.captures[0].screenshots.states[0].brokenImages, []);
   assert.equal(typeof report.captures[0].screenshots.states[0].scrollY, 'number');
-  assert.ok(fs.existsSync(path.join(out, '1280x720--sheet.png')));
+  assert.ok(fs.existsSync(path.join(out, '1280x720--menu.png')));
   assert.ok(fs.existsSync(path.join(out, '1280x720--closed.png')));
 });
 

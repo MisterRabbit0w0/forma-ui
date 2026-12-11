@@ -43,7 +43,7 @@ git clone https://github.com/MisterRabbit0w0/forma-ui.git ~/.gemini/config/plugi
 | [`primitives/intent.js`](skills/forma-ui/primitives/intent.js) | 滚动接近时激活的意图区（`initIntentZones`）；从点击位置圆形扩散的主题切换（`createThemeController`） |
 | [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | 用本机 Chrome 在任意视口下渲染截图（`--size WxH` 或 `desktop`/`tablet`/`mobile`）；`--steps` 可串联 `click`/`hover`/`fill`/`key`/`scroll`/`wait` 来截交互状态，并检查渲染出来的视觉问题 |
 
-[`site/`](site/) 是部署在 GitHub Pages 上的演示站，只同步并运行 `site/primitives/` 里的 4 个原语。演示站自己的样式（[`site/lab-theme.css`](site/lab-theme.css)、[`site/lab-icons.js`](site/lab-icons.js)）不属于 Skill，`npx skills add` 不会把它们装进你的项目。
+[`site/`](site/) 是部署在 GitHub Pages 上的演示站：同一个界面被撕成四种按产品推出来的风格（长文阅读、音乐节抢票、交易监控台、少儿编程课），而 `site/primitives/` 里同步过来的 4 个原语在每道裂缝两边手感都一样。演示站自己的样式（[`site/rift.css`](site/rift.css)、[`site/rift.js`](site/rift.js)）不属于 Skill，`npx skills add` 不会把它们装进你的项目。
 
 ## 本地开发
 
