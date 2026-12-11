@@ -206,8 +206,10 @@ const AUDIT_EXPR = `(() => {
     return r.width > 1 && r.height > 1;
   };
 
-  // Check interactive control overlaps & occlusion (only visible, enabled controls)
+  // Check interactive control overlaps & occlusion (only visible, enabled controls;
+  // inert / aria-hidden subtrees are painted copies that cannot be operated)
   const controls = Array.from(document.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]), [role="tab"], [role="menuitem"]'))
+    .filter((el) => !el.closest('[inert], [aria-hidden="true"]'))
     .filter(isVisible);
 
   const overlapping = [];
@@ -275,6 +277,21 @@ const AUDIT_EXPR = `(() => {
     };
   };
   const mediaEls = Array.from(document.querySelectorAll('img, picture, video, canvas, svg')).filter(isVisible);
+  // Absolutely positioned earlier siblings that paint under the text (sliding
+  // indicators / lenses / highlight pills) — elementsFromPoint misses them when
+  // they are pointer-events: none.
+  const underlayBg = (node, cx, cy) => {
+    for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
+      const sst = getComputedStyle(sib);
+      if (sst.position !== 'absolute' && sst.position !== 'fixed') continue;
+      if (sst.display === 'none' || sst.visibility === 'hidden' || parseFloat(sst.opacity) < 0.05) continue;
+      const sr = sib.getBoundingClientRect();
+      if (cx < sr.left || cx > sr.right || cy < sr.top || cy > sr.bottom) continue;
+      const sbg = parseRgba(sst.backgroundColor);
+      if (sbg && sbg.a >= 0.92) return sbg;
+    }
+    return null;
+  };
   const effectiveBg = (el) => {
     const r = el.getBoundingClientRect();
     const cx = r.left + r.width / 2;
@@ -291,6 +308,9 @@ const AUDIT_EXPR = `(() => {
         acc = blendOver(acc, bg);
         if (acc.a >= 0.92) return acc;
       }
+      // only a positioned node paints above an earlier absolutely positioned sibling
+      const under = st.position !== 'static' ? underlayBg(cur, cx, cy) : null;
+      if (under) return blendOver(acc, under);
       cur = cur.parentElement;
     }
     if (acc.a < 0.85) {
@@ -366,6 +386,8 @@ const AUDIT_EXPR = `(() => {
   for (const el of Array.from(document.querySelectorAll('h1, h2, h3, p')).filter(isVisible)) {
     const txt = (el.textContent || '').trim();
     if (txt.length < 8 || !/[\u4e00-\u9fff]/.test(txt)) continue;
+    // per-glyph transforms (rotated / stretched display type) scatter rect tops and fake extra lines
+    if (Array.from(el.querySelectorAll('*')).some((n) => getComputedStyle(n).transform !== 'none')) continue;
     try {
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -479,17 +501,27 @@ const AUDIT_EXPR = `(() => {
   }
 
   // AI-slop advisories (non-blocking diagnostics to catch template habits in-turn)
+  // "·" used as a separator; a dot glued between two letters (列夫·托尔斯泰) is name punctuation
+  const sepDots = (txt) => {
+    let n = 0;
+    for (let i = 0; i < txt.length; i++) {
+      if (txt[i] !== '·') continue;
+      const glued = /[\u4e00-\u9fffA-Za-z]/.test(txt[i - 1] || '') && /[\u4e00-\u9fffA-Za-z]/.test(txt[i + 1] || '');
+      if (!glued) n++;
+    }
+    return n;
+  };
   for (const ft of Array.from(document.querySelectorAll('footer')).filter(isVisible)) {
     if (ft.closest('blockquote, article, dialog, [role="dialog"], aside')) continue;
     const links = ft.querySelectorAll('a[href]').length;
     const ftxt = (ft.textContent || '').replace(/\s+/g, ' ').trim();
-    const fDots = (ftxt.match(/·/g) || []).length;
+    const fDots = sepDots(ftxt);
     if (links === 0 && ftxt.length > 0) {
       advisories.push(
         'Linkless explanatory <footer> ("' + ftxt.slice(0, 48) + '") — omit <footer> when there are no real navigation or legal links; never dump specs, counts, legends, or rules in a footer.'
       );
       break;
-    } else if (fDots >= 2) {
+    } else if (fDots >= 3) {
       advisories.push(
         'Footer uses repeated "·" separator chains ("' + ftxt.slice(0, 48) + '") — keep footers minimal and avoid middle-dot metadata strings.'
       );
@@ -497,25 +529,52 @@ const AUDIT_EXPR = `(() => {
     }
   }
 
-  const visibleBodyText = (document.body.innerText || '');
-  const midDotCount = (visibleBodyText.match(/·/g) || []).length;
-  if (midDotCount >= 5) {
+  // "·" restraint: short 2–3 item runs of same-kind metadata are fine; flag 4+ item chains,
+  // and 3-field chains repeated row after row (those want aligned columns)
+  let longChain = null;
+  const rowChains = new Map();
+  for (const el of Array.from(document.querySelectorAll('body *')).filter(isVisible)) {
+    if (el.closest('footer, script, style')) continue;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length > 200) continue;
+    // count only dots in this element's own text nodes, so a list of short
+    // "source · time" rows is never merged into one long chain by its container
+    const own = Array.from(el.childNodes).map((c) => (c.nodeType === 3 ? c.textContent : ' x ')).join('');
+    const n = sepDots(own);
+    if (n < 2) continue;
+    if (n >= 3 && !longChain) longChain = txt.slice(0, 48);
+    if (n === 2) {
+      const sig = el.tagName + '.' + (el.getAttribute('class') || '');
+      rowChains.set(sig, (rowChains.get(sig) || []).concat(txt));
+    }
+  }
+  if (longChain) {
     advisories.push(
-      'Excessive "·" middle-dot separators (' + midDotCount + ' found) — replace AI-style "A · B · C" metadata chains with column alignment, whitespace gaps, or natural punctuation.'
+      'Long "·" chain ("' + longChain + '") — keep "·" to one short run of 2–3 same-kind facts; split mixed facts into their own visual forms or drop the dots.'
     );
+  }
+  for (const [, rows] of rowChains) {
+    if (rows.length >= 3) {
+      advisories.push(
+        'Every row repeats a 3-field "·" chain ("' + rows[0].slice(0, 40) + '", ' + rows.length + ' rows) — align these fields as columns so they can be compared down the list.'
+      );
+      break;
+    }
   }
 
   let cjkMonoSample = null;
   let kickerHits = 0;
   let kickerSample = null;
   const monoRe = /^(ui-monospace|monospace|["']?(?:ibm plex mono|jetbrains mono|fira code|sfmono|sf mono|menlo|monaco|consolas|roboto mono|space mono|source code pro))/i;
+  // A mono stack is fine for CJK once it names an explicit CJK partner or a CJK-aligned mono
+  const cjkFaceRe = /pingfang|hiragino|noto (?:sans|serif)(?: cjk)? (?:sc|tc|jp|kr)|source han|思源|songti|stsong|heiti|stheiti|yahei|雅黑|sarasa|更纱|maple mono cn|lxgw|霞鹜|wenquanyi|文泉驿|kaiti|fangsong/i;
   for (const el of Array.from(document.querySelectorAll('p, span, small, div, figcaption, label')).filter(isVisible)) {
     if (el.children.length > 1) continue;
     const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
     if (!txt || txt.length > 120) continue;
     const st = getComputedStyle(el);
     const fs = parseFloat(st.fontSize) || 14;
-    if (!cjkMonoSample && fs <= 13.5 && /[\u4e00-\u9fff]/.test(txt) && monoRe.test((st.fontFamily || '').trim())) {
+    if (!cjkMonoSample && fs <= 13.5 && /[\u4e00-\u9fff]/.test(txt) && monoRe.test((st.fontFamily || '').trim()) && !cjkFaceRe.test(st.fontFamily || '')) {
       cjkMonoSample = txt.slice(0, 28);
     }
     if (fs <= 13) {
@@ -535,7 +594,7 @@ const AUDIT_EXPR = `(() => {
   }
   if (cjkMonoSample) {
     advisories.push(
-      'Chinese small text styled with monospace font ("' + cjkMonoSample + '") — reserve monospace strictly for numbers, codes, and IDs; use clean sans/serif for CJK labels.'
+      'Chinese small text set in a bare monospace stack ("' + cjkMonoSample + '") — CJK will fall back to an uncontrolled system face; keep mono for numbers/codes/IDs, or if the surface commits to a mono voice, name an explicit CJK partner (e.g. "PingFang SC", "Noto Sans SC") or a CJK-aligned mono (Sarasa Mono SC, Maple Mono CN).'
     );
   }
   if (kickerHits >= 2) {
