@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-motion="balanced" data-axis="x">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forma UI · 风格随便撕，手感不会变</title>
+  <meta name="description" content="Forma UI：给 AI Agent 用的前端设计 Skill。拖动裂缝，看同一个界面在四种风格下手感不变。" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Serif+SC:wght@700&family=Nunito:wght@600;800&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&display=swap" />
+  <link rel="stylesheet" href="./primitives/motion.css" />
+  <link rel="stylesheet" href="./rift.css" />
+</head>
+<body>
+  <main id="stage" class="stage"></main>
+
+  <svg id="seam-art" class="seam-art" aria-hidden="true">
+    <defs>
+      <filter id="edge-blur" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="1.6" />
+      </filter>
+    </defs>
+    <polygon id="safe-tri" class="safe-tri" points="" />
+    <g id="edges"></g>
+  </svg>
+
+  <div id="seams" class="seams"></div>
+
+  <button id="tear-tab" class="tear-tab" type="button" aria-label="再撕一道裂缝">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5" /></svg>
+    <span>撕一道</span>
+  </button>
+
+  <p id="hint" class="hint" aria-hidden="true">拖动这道裂缝</p>
+
+  <template id="ui-template">
+    <div class="ui">
+      <header class="bar">
+        <a class="brand" href="./rift.html">
+          <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5.5" /><circle cx="12" cy="12" r="3.5" /></svg>
+          <span>Forma UI</span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <button id="menu-trigger" class="nav-btn f-pressable" type="button" aria-expanded="false" aria-controls="menu">原语</button>
+          <a class="nav-link" href="https://github.com/MisterRabbit0w0/forma-ui#readme" target="_blank" rel="noopener">文档</a>
+          <div id="menu" class="menu" data-open="false" hidden>
+            <div id="menu-parents" class="menu-parents" role="tablist" aria-orientation="vertical">
+              <button class="menu-parent" type="button" role="tab" data-menu-parent="spring" aria-selected="false"><span>弹簧</span><i>›</i></button>
+              <button class="menu-parent" type="button" role="tab" data-menu-parent="triangle" aria-selected="false"><span>安全三角</span><i>›</i></button>
+              <button class="menu-parent" type="button" role="tab" data-menu-parent="intent" aria-selected="false"><span>意图区</span><i>›</i></button>
+              <button class="menu-parent" type="button" role="tab" data-menu-parent="theme" aria-selected="false"><span>主题扩散</span><i>›</i></button>
+              <button class="menu-parent" type="button" role="tab" data-menu-parent="verify" aria-selected="false"><span>截图验收</span><i>›</i></button>
+            </div>
+            <div id="menu-sub" class="menu-sub" role="tabpanel"></div>
+          </div>
+        </nav>
+        <div class="bar-end">
+          <button id="theme-btn" class="icon-btn f-pressable" type="button" aria-label="切换明暗">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" /><path d="M12 4.5v15a7.5 7.5 0 0 0 0-15Z" class="fill" /></svg>
+          </button>
+          <a class="icon-btn f-pressable" href="https://github.com/MisterRabbit0w0/forma-ui" target="_blank" rel="noopener" aria-label="GitHub 仓库">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7" /><path d="M9 7h8v8" /></svg>
+          </a>
+        </div>
+      </header>
+
+      <div class="main">
+        <section class="hero">
+          <h1 class="title"><span>风格随便撕，</span><span>手感不会变。</span></h1>
+          <p class="lede">Forma UI 是给 AI Agent 用的前端设计 Skill。它不替你定颜色、字体和圆角，只带一套设计判断流程、4 个零依赖的交互原语，和一个用真实 Chrome 截图验收的脚本。</p>
+          <div class="install">
+            <code class="cmd">npx skills add MisterRabbit0w0/forma-ui</code>
+            <button id="copy-btn" class="copy f-pressable" type="button"><span class="copy-label">复制</span></button>
+          </div>
+          <div class="feel">
+            <span class="feel-label">手感</span>
+            <div id="seg" class="seg" role="radiogroup" aria-label="弹簧手感">
+              <div id="seg-lens" class="seg-lens" aria-hidden="true"></div>
+              <button class="seg-btn" type="button" role="radio" aria-checked="false" data-profile="crisp">crisp</button>
+              <button class="seg-btn is-active" type="button" role="radio" aria-checked="true" data-profile="balanced">balanced</button>
+              <button class="seg-btn" type="button" role="radio" aria-checked="false" data-profile="bouncy">bouncy</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="kit" aria-labelledby="kit-title">
+          <h2 id="kit-title" class="kit-title">里面有什么</h2>
+          <ul class="rows">
+            <li class="row f-intent-zone"><span class="row-file">physics.js</span><span class="row-desc">弹簧、跟手的指示器、带惯性的拖拽</span><a class="row-src f-intent-target" href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/primitives/physics.js" target="_blank" rel="noopener">源码</a></li>
+            <li class="row f-intent-zone"><span class="row-file">safe-triangle.js</span><span class="row-desc">斜着移向子菜单时不会误关</span><a class="row-src f-intent-target" href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/primitives/safe-triangle.js" target="_blank" rel="noopener">源码</a></li>
+            <li class="row f-intent-zone"><span class="row-file">intent.js</span><span class="row-desc">靠近才出现的操作，从点击处换主题</span><a class="row-src f-intent-target" href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/primitives/intent.js" target="_blank" rel="noopener">源码</a></li>
+            <li class="row f-intent-zone"><span class="row-file">motion.css</span><span class="row-desc">纯 CSS 的弹簧曲线和减弱动效</span><a class="row-src f-intent-target" href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/primitives/motion.css" target="_blank" rel="noopener">源码</a></li>
+            <li class="row f-intent-zone"><span class="row-file">check_visual.mjs</span><span class="row-desc">用本机 Chrome 截图，查溢出和对比度</span><a class="row-src f-intent-target" href="https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/scripts/check_visual.mjs" target="_blank" rel="noopener">源码</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </template>
+
+  <script type="module" src="./rift.js"></script>
+</body>
+</html>
