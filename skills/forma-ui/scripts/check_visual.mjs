@@ -18,7 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchChrome, startLocalStaticServer } from './chrome_cdp.mjs';
 
 const VIEWPORT_ALIASES = {
@@ -514,7 +514,7 @@ const AUDIT_EXPR = `(() => {
   for (const ft of Array.from(document.querySelectorAll('footer')).filter(isVisible)) {
     if (ft.closest('blockquote, article, dialog, [role="dialog"], aside')) continue;
     const links = ft.querySelectorAll('a[href]').length;
-    const ftxt = (ft.textContent || '').replace(/\s+/g, ' ').trim();
+    const ftxt = (ft.textContent || '').replace(/\\s+/g, ' ').trim();
     const fDots = sepDots(ftxt);
     if (links === 0 && ftxt.length > 0) {
       advisories.push(
@@ -535,7 +535,7 @@ const AUDIT_EXPR = `(() => {
   const rowChains = new Map();
   for (const el of Array.from(document.querySelectorAll('body *')).filter(isVisible)) {
     if (el.closest('footer, script, style')) continue;
-    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();
     if (!txt || txt.length > 200) continue;
     // count only dots in this element's own text nodes, so a list of short
     // "source · time" rows is never merged into one long chain by its container
@@ -570,7 +570,7 @@ const AUDIT_EXPR = `(() => {
   const cjkFaceRe = /pingfang|hiragino|noto (?:sans|serif)(?: cjk)? (?:sc|tc|jp|kr)|source han|思源|songti|stsong|heiti|stheiti|yahei|雅黑|sarasa|更纱|maple mono cn|lxgw|霞鹜|wenquanyi|文泉驿|kaiti|fangsong/i;
   for (const el of Array.from(document.querySelectorAll('p, span, small, div, figcaption, label')).filter(isVisible)) {
     if (el.children.length > 1) continue;
-    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();
     if (!txt || txt.length > 120) continue;
     const st = getComputedStyle(el);
     const fs = parseFloat(st.fontSize) || 14;
@@ -578,11 +578,11 @@ const AUDIT_EXPR = `(() => {
       cjkMonoSample = txt.slice(0, 28);
     }
     if (fs <= 13) {
-      const isOrdinalOrPlate = /^(?:0[1-9]\s*[\/|·—-]|FIG\.?\s*0?\d|PLATE\s*0?\d)/i.test(txt);
+      const isOrdinalOrPlate = /^(?:0[1-9]\\s*[\\/|·—-]|FIG\\.?\\s*0?\\d|PLATE\\s*0?\\d)/i.test(txt);
       const isCapsKicker =
         st.textTransform === 'uppercase' &&
         (parseFloat(st.letterSpacing) || 0) >= 1 &&
-        /^[A-Z0-9\s\/·&—-]+$/.test(txt.toUpperCase()) &&
+        /^[A-Z0-9\\s\\/·&—-]+$/.test(txt.toUpperCase()) &&
         txt.length >= 4 &&
         el.nextElementSibling &&
         /^H[1-3]$/.test(el.nextElementSibling.tagName);
@@ -642,8 +642,412 @@ const AUDIT_EXPR = `(() => {
     }
   }
 
+  // Shared line measurement for wrapped headings
+  const measureLines = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+    const lines = [];
+    for (const r of rects) {
+      const prev = lines[lines.length - 1];
+      if (prev && Math.abs(prev.top - r.top) < 6) {
+        prev.right = Math.max(prev.right, r.right);
+        prev.left = Math.min(prev.left, r.left);
+      } else {
+        lines.push({ top: r.top, left: r.left, right: r.right });
+      }
+    }
+    return lines.map((l) => l.right - l.left);
+  };
+
+  // Unbalanced display headings: a short last line under a long one (Latin or CJK)
+  let unbalanced = 0;
+  for (const el of Array.from(document.querySelectorAll('h1, h2')).filter(isVisible)) {
+    const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+    if (txt.length < 6) continue;
+    if (Array.from(el.querySelectorAll('*')).some((n) => getComputedStyle(n).transform !== 'none')) continue;
+    try {
+      const widths = measureLines(el);
+      if (widths.length < 2) continue;
+      const maxW = Math.max(...widths);
+      const lastW = widths[widths.length - 1];
+      if (maxW > 160 && lastW < maxW * 0.34) {
+        advisories.push(
+          'Unbalanced heading wrap in "' + txt.slice(0, 26) + '" (last line ' + Math.round((lastW / maxW) * 100) + '% of the longest) — add text-wrap: balance to headings and break CJK display lines only at phrase boundaries (<br> or keep-together inline-block spans).'
+        );
+        if (++unbalanced >= 2) break;
+      }
+    } catch {
+      // ignore range errors
+    }
+  }
+
+  // Content clipped or scrolling inside containers (cut-off table columns / row actions)
+  const reportedClip = [];
+  for (const el of Array.from(document.querySelectorAll('div, section, main, aside, form, nav, table, ul')).filter(isVisible)) {
+    if (reportedClip.some((p) => p.contains(el))) continue;
+    const st = getComputedStyle(el);
+    const ox = st.overflowX;
+    if (!/hidden|auto|scroll|clip/.test(ox)) continue;
+    const hidden = el.scrollWidth - el.clientWidth;
+    if (hidden < 8 || el.clientWidth < 120) continue;
+    if (st.scrollSnapType && st.scrollSnapType !== 'none') continue;
+    const rowish = el.querySelector('table, tr, [role="row"], [role="grid"]') || el.querySelectorAll('button, a[href], input, select').length >= 3;
+    if (!rowish) continue;
+    const scrolls = /auto|scroll/.test(ox);
+    if (scrolls && vw < 1024) continue; // narrow screens may scroll tables sideways
+    const tag = el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '');
+    advisories.push(
+      (scrolls ? 'Horizontal scroll inside <' : 'Content clipped inside <') + tag + '> (' + hidden + 'px of columns/actions out of view at ' + vw + 'px) — make the table fit the target viewport: drop or merge secondary columns, move row actions into the detail pane, or narrow side panels.'
+    );
+    reportedClip.push(el);
+    if (reportedClip.length >= 2) break;
+  }
+  let clippedActionCells = 0;
+  let clippedTextCells = 0;
+  let clippedCellSample = null;
+  for (const td of Array.from(document.querySelectorAll('td, th, [role="cell"], [role="gridcell"]')).filter(isVisible)) {
+    if (td.scrollWidth <= td.clientWidth + 4) continue;
+    if (td.querySelector('button, a, input, select, [role="button"]')) {
+      clippedActionCells++;
+      if (!clippedCellSample) clippedCellSample = (td.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 20);
+    } else {
+      clippedTextCells++;
+    }
+  }
+  if (clippedActionCells > 0) {
+    advisories.push(
+      'Row controls clipped inside table cells (' + clippedActionCells + ' cells, e.g. "' + clippedCellSample + '") at ' + vw + 'px — widen the action column, shorten secondary columns, or move the action into the detail pane; controls must never be cut off.'
+    );
+  } else if (clippedTextCells >= 4) {
+    advisories.push(
+      clippedTextCells + ' table cells are truncated at ' + vw + 'px — make primary columns fit (drop or merge secondary columns) instead of ellipsizing data operators need to read.'
+    );
+  }
+  let truncatedBtn = null;
+  for (const b of Array.from(document.querySelectorAll('button, a[class*="btn"], [role="button"]')).filter(isVisible)) {
+    if (b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).overflow !== 'visible') {
+      truncatedBtn = (b.textContent || '').trim().slice(0, 24);
+      break;
+    }
+  }
+  if (truncatedBtn) {
+    advisories.push('Button label truncated ("' + truncatedBtn + '") — give actions room to show their full label at this viewport.');
+  }
+
+  // Card-in-card nesting (boxed block inside a boxed parent)
+  const isBoxed = (st) =>
+    ['Top', 'Right', 'Bottom', 'Left'].every((side) => parseFloat(st['border' + side + 'Width']) >= 1) ||
+    (st.boxShadow && st.boxShadow !== 'none');
+  let nested = 0;
+  let nestedSample = null;
+  for (const el of Array.from(document.querySelectorAll('div, section, article, li, aside, fieldset')).filter(isVisible)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 160 || r.height < 75) continue;
+    if (el.closest('dialog, [role="dialog"], [aria-modal="true"]')) continue;
+    if (!isBoxed(getComputedStyle(el))) continue;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const pr = p.getBoundingClientRect();
+      const ps = getComputedStyle(p);
+      if (pr.width >= 220 && pr.height >= 120 && ps.position !== 'fixed' && isBoxed(ps)) {
+        nested++;
+        if (!nestedSample) nestedSample = (el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 24);
+        break;
+      }
+    }
+  }
+  if (nested >= 2) {
+    advisories.push(
+      'Card-in-card nesting (' + nested + ' boxed blocks inside boxed parents, e.g. "' + nestedSample + '") — flatten inner boxes into label/value lists split by one divider or whitespace.'
+    );
+  }
+
+  // Flat text-only tiles standing in for product imagery (read as unfinished placeholders)
+  const flatTiles = [];
+  for (const el of Array.from(document.querySelectorAll('div, figure, span, a, header')).filter(isVisible)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 110 || r.height < 90 || r.width > vw * 0.6) continue;
+    const ar = r.width / r.height;
+    if (ar < 0.6 || ar > 2.2) continue;
+    const st = getComputedStyle(el);
+    if (st.backgroundImage && st.backgroundImage !== 'none') continue;
+    const bg = parseRgba(st.backgroundColor);
+    if (!bg || bg.a < 0.9) continue;
+    if (el.querySelector('img, svg, canvas, video, picture, iframe, input, select, textarea, button')) continue;
+    const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+    if (txt.length > 28) continue;
+    const parentBg = el.parentElement ? effectiveBg(el.parentElement) : null;
+    if (parentBg && Math.abs(lum(parentBg) - lum(bg)) < 0.015) continue;
+    if (flatTiles.some((t) => el.contains(t) || t.contains(el))) continue;
+    flatTiles.push(el);
+  }
+  if (flatTiles.length >= 3) {
+    advisories.push(
+      'Flat text-only tiles stand in for imagery (' + flatTiles.length + ' solid blocks holding only a label, e.g. "' + (flatTiles[0].textContent || '').trim().slice(0, 20) + '") — they read as unfinished placeholders; use real photos (fetch_assets.mjs media) or a deliberate drawn rendering of the product or material keyed to its real attributes.'
+    );
+  }
+
+  // Choice grids leaving a single orphan option on the last row
+  let orphanGrid = null;
+  for (const g of Array.from(document.querySelectorAll('div, ul, fieldset, section')).filter(isVisible)) {
+    const st = getComputedStyle(g);
+    if (st.display !== 'grid' && st.display !== 'inline-grid') continue;
+    const items = Array.from(g.children).filter(isVisible);
+    if (items.length < 3) continue;
+    const choiceLike = items.every((it) => it.matches('button, label, a, [role="radio"], [role="option"], [role="button"]') || it.querySelector('input[type="radio"], input[type="checkbox"], button'));
+    if (!choiceLike) continue;
+    const tops = items.map((it) => Math.round(it.getBoundingClientRect().top));
+    const firstRow = tops.filter((t) => Math.abs(t - tops[0]) < 4).length;
+    const lastTop = tops[tops.length - 1];
+    const lastRow = tops.filter((t) => Math.abs(t - lastTop) < 4).length;
+    if (firstRow >= 2 && lastRow === 1 && items.length > firstRow) {
+      orphanGrid = (items[items.length - 1].textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 16);
+      break;
+    }
+  }
+  if (orphanGrid) {
+    advisories.push(
+      'Option grid ends with a single orphan cell ("' + orphanGrid + '") — let the last option span the row, rebalance the column count, or use a one-column list.'
+    );
+  }
+
+  // Fixed / sticky bottom bars must reserve their height so the last content can scroll clear
+  try {
+    const bars = Array.from(document.querySelectorAll('body *')).filter((el) => {
+      if (!isVisible(el)) return false;
+      const st = getComputedStyle(el);
+      if (st.position !== 'fixed' && st.position !== 'sticky') return false;
+      const r = el.getBoundingClientRect();
+      return r.bottom >= vh - 2 && r.top > vh * 0.55 && r.width >= vw * 0.6 && r.height < vh * 0.4;
+    });
+    if (bars.length) {
+      const prevY = window.scrollY;
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const barTop = Math.min(...bars.map((b) => b.getBoundingClientRect().top));
+      let hiddenEl = null;
+      for (const el of Array.from(document.querySelectorAll('button, a[href], input, select, textarea, label, h2, h3, p, li')).filter(isVisible)) {
+        if (bars.some((b) => b.contains(el)) || el.closest('[role="dialog"], dialog')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.top < vh && r.bottom > barTop + 6 && r.top > barTop - 400) {
+          const hit = document.elementFromPoint(Math.min(vw - 1, r.left + r.width / 2), Math.min(vh - 1, Math.max(barTop + 2, r.top + r.height / 2)));
+          if (hit && bars.some((b) => b.contains(hit))) {
+            hiddenEl = (el.textContent || el.getAttribute('aria-label') || el.tagName).replace(/\\s+/g, ' ').trim().slice(0, 20);
+            break;
+          }
+        }
+      }
+      window.scrollTo(0, prevY);
+      if (hiddenEl) {
+        advisories.push(
+          'Bottom fixed/sticky bar still covers "' + hiddenEl + '" when scrolled to the end — reserve the bar height (padding-bottom / scroll-padding-bottom) so the last content can scroll clear of it.'
+        );
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  // CJK word split across heading lines (e.g. "办 / 公室"), detected with the browser's own word segmenter
+  try {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      const seg = new Intl.Segmenter('zh', { granularity: 'word' });
+      let splitSample = null;
+      for (const h of Array.from(document.querySelectorAll('h1, h2, h3')).filter(isVisible)) {
+        if (splitSample) break;
+        if ((parseFloat(getComputedStyle(h).fontSize) || 0) < 20 || !/[一-鿿]/.test(h.textContent || '')) continue;
+        const chars = [];
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          for (let i = 0; i < node.textContent.length; i++) {
+            const rg = document.createRange();
+            rg.setStart(node, i);
+            rg.setEnd(node, i + 1);
+            const r = rg.getClientRects()[0];
+            chars.push({ ch: node.textContent[i], top: r ? Math.round(r.top) : null });
+          }
+        }
+        const text = chars.map((c) => c.ch).join('');
+        for (const s of seg.segment(text)) {
+          if (!s.isWordLike || s.segment.length < 2 || !/[一-鿿]/.test(s.segment)) continue;
+          const tops = chars.slice(s.index, s.index + s.segment.length).map((c) => c.top).filter((t) => t !== null);
+          if (tops.length >= 2 && Math.max(...tops) - Math.min(...tops) > 4) {
+            const cut = tops.findIndex((t) => t !== tops[0]);
+            splitSample = s.segment.slice(0, cut) + ' / ' + s.segment.slice(cut) + '" in "' + text.replace(/\\s+/g, ' ').trim().slice(0, 24);
+            break;
+          }
+        }
+      }
+      if (splitSample) {
+        advisories.push(
+          'CJK word split across heading lines: "' + splitSample + '" — break display headlines at phrase boundaries (explicit <br> or keep-together inline-block spans per phrase) and re-check every viewport.'
+        );
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  // Empty band in the first screen (display-led pages): a tall horizontal strip with no text, media, or controls
+  try {
+    const displayLed = Array.from(document.querySelectorAll('h1, h2')).filter(isVisible).some((h) => (parseFloat(getComputedStyle(h).fontSize) || 0) >= 36);
+    if (displayLed && document.documentElement.scrollHeight > vh * 1.2) {
+      const prevY = window.scrollY;
+      window.scrollTo(0, 0);
+      const mediaSel = 'svg, img, canvas, video, picture, iframe, button, input, select, textarea';
+      const svgBoxes = new Map();
+      const svgArtBox = (svg) => {
+        if (svgBoxes.has(svg)) return svgBoxes.get(svg);
+        let box = null;
+        for (const sh of svg.querySelectorAll('path, rect, circle, ellipse, line, polyline, polygon, text, image, use')) {
+          const r = sh.getBoundingClientRect();
+          if (r.width < 1 && r.height < 1) continue;
+          box = box ? { l: Math.min(box.l, r.left), t: Math.min(box.t, r.top), r: Math.max(box.r, r.right), b: Math.max(box.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        }
+        svgBoxes.set(svg, box);
+        return box;
+      };
+      const hasPaint = (el, x, y) => {
+        if (!el || el === document.documentElement || el === document.body) return false;
+        // A bare <svg> root hit counts only inside the drawing's own extent (hairline art), not its empty canvas
+        if (el.tagName.toLowerCase() === 'svg') {
+          const b = svgArtBox(el);
+          return !!b && x >= b.l && x <= b.r && y >= b.t && y <= b.b;
+        }
+        if (el.closest(mediaSel)) return true;
+        // Media with pointer-events: none is skipped by elementFromPoint; look for it under the hit element
+        for (const m of el.querySelectorAll('svg, img, canvas, video')) {
+          if (m.parentElement && m.parentElement.closest('svg')) continue;
+          const r = m.getBoundingClientRect();
+          if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+          if (m.tagName.toLowerCase() !== 'svg') return true;
+          const b = svgArtBox(m);
+          if (b && x >= b.l && x <= b.r && y >= b.t && y <= b.b) return true;
+        }
+        const bi = getComputedStyle(el).backgroundImage;
+        return !!bi && bi !== 'none' && bi.indexOf('url(') !== -1;
+      };
+      const textAt = (el, x, y) => {
+        for (const n of el.childNodes) {
+          if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+          const rg = document.createRange();
+          rg.selectNodeContents(n);
+          for (const r of rg.getClientRects()) {
+            if (x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2) return true;
+          }
+        }
+        return false;
+      };
+      const rowFilled = (y) => {
+        for (let i = 1; i <= 15; i++) {
+          const x = (vw * i) / 16;
+          const el = document.elementFromPoint(x, y);
+          if (hasPaint(el, x, y) || (el && textAt(el, x, y))) return true;
+        }
+        return false;
+      };
+      const step = 12;
+      let run = 0;
+      let best = 0;
+      let bestEnd = 0;
+      for (let y = 6; y < vh; y += step) {
+        if (rowFilled(y)) { run = 0; } else { run += step; if (run > best) { best = run; bestEnd = y; } }
+      }
+      window.scrollTo(0, prevY);
+      if (best >= vh * 0.25) {
+        advisories.push(
+          'Empty band in the first screen: ~' + Math.round(best) + 'px of the first ' + vh + 'px (ending near y=' + Math.round(bestEnd) + ') carries no text, image, or control — unless it is deliberate breathing room, scale the protagonist visual up to fill its stage, tighten the hero, or let the first content row rise into view.'
+        );
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  // Grid hole advisory: a non-final row of a multi-column grid leaves a large empty gap
+  try {
+    let holeSample = null;
+    for (const g of Array.from(document.querySelectorAll('body *'))) {
+      if (holeSample) break;
+      const gs = getComputedStyle(g);
+      const isGrid = gs.display === 'grid' || gs.display === 'inline-grid';
+      const isWrap = (gs.display === 'flex' || gs.display === 'inline-flex') && gs.flexWrap === 'wrap' && gs.flexDirection.indexOf('row') === 0;
+      if (!isGrid && !isWrap) continue;
+      const kids = Array.from(g.children).filter((c) => isVisible(c) && getComputedStyle(c).position !== 'absolute' && getComputedStyle(c).position !== 'fixed');
+      if (kids.length < 4) continue;
+      const gr = g.getBoundingClientRect();
+      const innerW = gr.width - (parseFloat(gs.paddingLeft) || 0) - (parseFloat(gs.paddingRight) || 0);
+      if (innerW < 480 || gr.width < vw * 0.4) continue;
+      const rows = [];
+      for (const c of kids) {
+        const r = c.getBoundingClientRect();
+        if (r.height < 60) continue;
+        const row = rows.find((x) => Math.abs(x.top - r.top) <= 4);
+        if (row) row.items.push(r); else rows.push({ top: r.top, items: [r] });
+      }
+      if (rows.length < 3) continue;
+      rows.sort((a, b) => a.top - b.top);
+      const maxCount = Math.max(...rows.map((x) => x.items.length));
+      if (maxCount < 2) continue;
+      for (let i = 0; i < rows.length - 1; i++) {
+        const it = rows[i].items;
+        const left = Math.min(...it.map((r) => r.left));
+        const right = Math.max(...it.map((r) => r.right));
+        if (it.length < maxCount && right - left < innerW * 0.6) {
+          const el = kids.find((c) => Math.abs(c.getBoundingClientRect().top - rows[i].top) <= 4);
+          holeSample = ((el && el.innerText) || '').replace(/\\s+/g, ' ').trim().slice(0, 24) || el.tagName.toLowerCase();
+          break;
+        }
+      }
+    }
+    if (holeSample) {
+      advisories.push(
+        'Grid hole: a row above the last leaves a large empty gap beside "' + holeSample + '" — a featured/spanning item is not spanning (check class-name collisions such as a shared .lead or .hero rule capping its width) or an item is missing.'
+      );
+    }
+  } catch {
+    // ignore
+  }
+
+  // Small reading text advisory (desktop prose paragraphs under 15px)
+  try {
+    if (vw >= 1024) {
+      const prose = Array.from(document.querySelectorAll('p, li, dd, figcaption, blockquote')).filter((el) => {
+        if (!isVisible(el) || el.closest('nav, table, form, button, header, [role=dialog], [role=grid], [role=listbox], [role=tablist]')) return false;
+        if (el.querySelector('p, li, ul, ol, dl')) return false;
+        const t = (el.innerText || '').replace(/\\s+/g, ' ').trim();
+        const cjk = (t.match(/[一-鿿]/g) || []).length;
+        return cjk >= 18 || t.length >= 48;
+      });
+      // Display-led pages (big h1/h2) are read like persuasion/editorial pages: floor 15px. Dense tools: floor 14px.
+      const display = Array.from(document.querySelectorAll('h1, h2')).filter(isVisible).some((h) => (parseFloat(getComputedStyle(h).fontSize) || 0) >= 40);
+      const floorPx = display ? 15 : 14;
+      const small = prose.filter((el) => (parseFloat(getComputedStyle(el).fontSize) || 16) < floorPx);
+      const ctlFloor = display ? 14 : 13;
+      const tinyCtl = Array.from(document.querySelectorAll('button, a, select, [role=tab], [role=radio], label')).filter((el) => {
+        if (!isVisible(el)) return false;
+        const t = (el.innerText || '').trim();
+        return t.length >= 2 && t.length <= 24 && (parseFloat(getComputedStyle(el).fontSize) || 16) < ctlFloor;
+      });
+      if (tinyCtl.length >= 5) {
+        advisories.push(
+          'Small control text: ' + tinyCtl.length + ' buttons/links/filters under ' + ctlFloor + 'px (e.g. "' + (tinyCtl[0].innerText || '').trim().slice(0, 16) + '") — filters, tabs, and actions read at 14-16px (13px only in dense tools).'
+        );
+      }
+      if (small.length >= 4 && small.length >= prose.length * 0.4) {
+        const sample = (small[0].innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 26);
+        const px = Math.round(parseFloat(getComputedStyle(small[0]).fontSize) || 0);
+        advisories.push(
+          'Small reading text: ' + small.length + ' of ' + prose.length + ' prose paragraphs are under ' + floorPx + 'px (e.g. "' + sample + '" at ' + px + 'px) — set reading body to 15-18px with real contrast on persuasion, editorial and booking pages; only dense tools keep 13-14px.'
+        );
+      }
+    }
+  } catch {
+    // ignore
+  }
+
   // Placeholder dummy image host advisory
-  const dummyHostRe = /(?:picsum\.photos|placehold\.co|via\.placeholder\.com|dummyimage\.com|source\.unsplash\.com)/i;
+  const dummyHostRe = /(?:picsum\\.photos|placehold\\.co|via\\.placeholder\\.com|dummyimage\\.com|source\\.unsplash\\.com)/i;
   let dummyMediaHit = null;
   for (const img of Array.from(document.querySelectorAll('img')).filter(isVisible)) {
     const src = img.getAttribute('src') || '';
@@ -823,7 +1227,16 @@ async function main() {
   process.exit(report.passed ? 0 : 2);
 }
 
-const isEntrypoint = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+// Compare real paths: skills are often installed through symlinks (e.g. ~/.claude/skills/x -> elsewhere,
+// or macOS /tmp -> /private/tmp), where import.meta.url is already resolved but argv[1] is not.
+const isEntrypoint = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(path.resolve(process.argv[1]));
+  } catch {
+    return import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  }
+})();
 if (isEntrypoint) {
   main().catch((err) => {
     console.error(err);

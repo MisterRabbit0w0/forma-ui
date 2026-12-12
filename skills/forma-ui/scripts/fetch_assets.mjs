@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchChrome, stitchImagesPng } from './chrome_cdp.mjs';
 
 const USER_AGENT = 'FormaUI-AssetCurator/6.0 (+https://github.com/MisterRabbit0w0/forma-ui)';
@@ -830,7 +830,16 @@ async function main() {
   }
 }
 
-const isEntrypoint = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+// Compare real paths: skills are often installed through symlinks (e.g. ~/.claude/skills/x -> elsewhere,
+// or macOS /tmp -> /private/tmp), where import.meta.url is already resolved but argv[1] is not.
+const isEntrypoint = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(path.resolve(process.argv[1]));
+  } catch {
+    return import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  }
+})();
 if (isEntrypoint) {
   main().catch((err) => {
     console.error(`[fetch_assets] ${err.message}`);
