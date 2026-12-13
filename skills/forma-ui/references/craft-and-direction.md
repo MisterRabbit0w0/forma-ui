@@ -1,6 +1,6 @@
 # Craft, Direction & Anti-Convergence
 
-Open this file for persuasion/brand/editorial pages, multi-direction exploration, or when choosing typography, color, and icons from scratch.
+Open this file for persuasion/brand/editorial pages, multi-direction exploration, when choosing typography, color, and icons from scratch, or when a layout slot seems to want a small SVG or spot illustration.
 
 ---
 
@@ -85,6 +85,28 @@ Do not force one icon style onto every product, and **never** hand-sketch multi-
      # For single-file online HTML (verified direct HTTPS URL + currentColor CSS mask):
      node <skill>/scripts/fetch_assets.mjs icons ph:aperture-light --mode remote
      ```
+
+### Small graphics & spot illustrations (the slot no icon pack fills)
+Models draw construction geometry well (circles, arcs, straight runs, rounded rects, grids, numbers mapped to lengths) and organic freehand badly (hands, faces, animals, foliage, mascots, blobs, objects with complex silhouettes). Route each slot by its job before drawing anything:
+
+| Slot job | Source, in order | Never |
+| --- | --- | --- |
+| Filler (feature row, stat tile, section head, card corner) | Delete it — type, spacing, and the content carry the block | Pastel icon tiles, one decorative glyph per bullet |
+| UI glyph ≤ 32px (action, object, state) | Repo icon pack → `fetch_assets.mjs icons` → typographic mark (above) | Hand-written `<path>` icons |
+| Information (status, quantity, progress, trend, comparison, swatch, plan, route) | Code-drawn from the real values: bars, rings, dots, ticks, swatches, plan lines | Decorative charts with invented numbers |
+| Brand or partner mark | The real asset, or the name set in type | A lookalike logo |
+| Concept spot ≥ ~96px (empty state, onboarding, 404, error, editorial card, docs section) | Repo/brand illustration set → host image generation with one locked style descriptor → code drawing under the grammar below | Freehand scenes, stock metaphors |
+
+**Constrained grammar for code-drawn spots** (the method of editorial illustration systems; the look still comes from the product):
+1. **One metaphor from a verb**: reduce the message to one verb (filter, connect, wait, protect, find) and pick one everyday object or system that performs it; remove secondary objects until it reads in a second at its real size. Avoid stock metaphors — lightbulb, rocket, target, handshake, puzzle piece, gear, shield-with-check — unless turned into a specific action.
+2. **Three layers, colors from the page**: field = the container's own CSS background (never a baked full-canvas `<rect>`), one flat carrier silhouette, one ink. Pull colors from page tokens (`currentColor`, `var(--…)`) so themes and dark mode follow; ≤ 3 tones, no gradients, shadows, glow, or 3D.
+3. **Construct, don't sketch**: circles, arcs, straight segments, rounded rects, at most a couple of simple quadratic curves; ≤ ~7 elements in the focal cluster; coordinates on a coarse grid (e.g. 8 units in a `0 0 160 160` viewBox); 10–15% clear margin.
+4. **One stroke for the whole set**, matched to the icon pack or type stem at rendered size (`vector-effect: non-scaling-stroke` keeps it constant as the SVG scales); caps and joins match the icons (round for friendly, square for technical).
+5. **No organic anatomy**: if the metaphor needs a hand, face, body, animal, or plant, choose another metaphor or source an asset. Displacement-filter wobble (`feTurbulence` + `feDisplacementMap`) does not make lines look hand-drawn — real hand-drawn styles come from brush pressure in filled outlines, which code cannot fake; use that look only with drawn assets.
+6. **A set is one system**: same grid, stroke, tones, and carrier logic; vary the object, not the style. Static by default; at most one slow loop, removed under reduced motion.
+7. **Size floor ~96px**: smaller, any drawing turns to noise — use an icon. Render at real size and 2× in Chrome before shipping.
+
+**`anthropic-art` and other house-style illustration skills**: community skills named `anthropic-art` (several repos share the name) reproduce Anthropic's own editorial look — ivory `#FAF9F5` carrier, `#141413` brush ink, accent fields such as clay `#D97757` or heather `#CBCADB`. Fit: Anthropic/Claude-related content or a user who asks for that look by name, at card, hero, and spot sizes (≥ ~160px). Anywhere else the look borrows another company's identity and lands in the beige-terracotta rut banned above — take the grammar above instead. Anthropic's originals are transparent, fill-only SVGs (a handful of brush-outline paths, no filters) set on a CSS color field; model-written imitations with uniform strokes and displacement filters read as thin stock line art beside them, and none of them work as icons.
 
 ---
 
