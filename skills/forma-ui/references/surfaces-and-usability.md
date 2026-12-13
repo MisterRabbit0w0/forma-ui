@@ -1,6 +1,6 @@
 # Surfaces, Workspaces, Usability & Brownfield Renovation
 
-Open this file for tools/dashboards/tables, complex forms/dialogs/states, existing-codebase renovations, or `DESIGN.md` governance.
+Open this file for tools/dashboards/tables, complex forms/dialogs/states, existing-codebase renovations, or `DESIGN.md` governance. Examples use web terms (CSS, DOM, Chrome); on other platforms apply the same judgment through the platform's equivalents (see SKILL.md §0).
 
 ---
 

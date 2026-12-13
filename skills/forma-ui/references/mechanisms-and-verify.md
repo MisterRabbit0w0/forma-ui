@@ -1,6 +1,6 @@
 # Interaction Mechanics, Motion Guardrails & Real-Browser Verification
 
-Open this file when implementing transitions/interactive mechanics, running Chrome verification, or executing an independent blind review.
+Open this file when implementing transitions/interactive mechanics, running Chrome verification, or executing an independent blind review. Examples use web terms (CSS, DOM, Chrome); on other platforms apply the same judgment through the platform's equivalents (see SKILL.md §0).
 
 ---
 

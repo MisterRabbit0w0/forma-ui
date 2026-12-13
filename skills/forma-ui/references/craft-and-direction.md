@@ -1,6 +1,6 @@
 # Craft, Direction & Anti-Convergence
 
-Open this file for persuasion/brand/editorial pages, multi-direction exploration, when choosing typography, color, and icons from scratch, or when a layout slot seems to want a small SVG or spot illustration.
+Open this file for persuasion/brand/editorial pages, multi-direction exploration, when choosing typography, color, and icons from scratch, or when a layout slot seems to want a small SVG or spot illustration. Examples use web terms (CSS, DOM, Chrome); on other platforms apply the same judgment through the platform's equivalents (see SKILL.md §0).
 
 ---
 
