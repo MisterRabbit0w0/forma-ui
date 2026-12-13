@@ -8,7 +8,7 @@
 
 [English](README.md) · 简体中文 · MIT · v6.2.0
 
-Forma UI 不规定色板、字体、圆角、信息密度或图标库，这些由 Agent 按具体产品来定。设计判断部分是 1 份入口文档加 3 份按需读取的参考，一共约 450 行。
+Forma UI 不规定色板、字体、圆角、信息密度或图标库，这些由 Agent 按具体产品来定。设计判断部分是 1 份平台中立的入口文档、3 份按需读取的参考，加上按平台拆分的实现层（目前有 Web 和桌面端）。
 
 ## 安装
 
@@ -22,7 +22,7 @@ git clone https://github.com/MisterRabbit0w0/forma-ui.git ~/.gemini/config/plugi
 
 ## 工作方式
 
-1. 先看任务大小和页面类型（[`SKILL.md`](skills/forma-ui/SKILL.md)）：
+1. 先识别目标平台：Web 额外读 [`platforms/web.md`](skills/forma-ui/references/platforms/web.md)，桌面应用（macOS / Windows / Linux / Electron / Tauri）读 [`platforms/desktop.md`](skills/forma-ui/references/platforms/desktop.md)，原生平台以平台自身规范为基线。再看任务大小和页面类型（[`SKILL.md`](skills/forma-ui/SKILL.md)）：
    - 改动明确的小需求：直接改，不讨论设计方向，也不做盲审。
    - 营销、品牌、发布、编辑类页面：写文案之前先定首屏结构，避开最常见的布局；调性、配色、字体和图标都从产品本身推出来（[`craft-and-direction.md`](skills/forma-ui/references/craft-and-direction.md)）。
    - 工具、后台、设置页、工作台：首屏直接放业务对象和主要操作。表单、空状态、出错后怎么恢复、弹窗的无障碍都要做完整；控件文案尽量短，标签本身就要说清用途（[`surfaces-and-usability.md`](skills/forma-ui/references/surfaces-and-usability.md)）。

@@ -40,13 +40,29 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
     assert.doesNotMatch(text, /90\/10|tokens\.css|surface\.css|icons\.js/i, `${label} must not mandate aesthetic starter files`);
   }
 
-  // Progressive disclosure: exactly 3 focused on-demand references
+  // Progressive disclosure: 3 focused on-demand references + per-platform implementation layers
   const refs = fs.readdirSync(path.join(SKILL_DIR, 'references')).sort();
   assert.deepEqual(refs, [
     'craft-and-direction.md',
     'mechanisms-and-verify.md',
+    'platforms',
     'surfaces-and-usability.md',
   ]);
+
+  // Platform split: SKILL.md is the platform-neutral core; web specifics live in platforms/web.md
+  const platforms = fs.readdirSync(path.join(SKILL_DIR, 'references/platforms')).sort();
+  assert.deepEqual(platforms, ['desktop.md', 'web.md']);
+  assert.match(skillMd, /references\/platforms\/web\.md/);
+  assert.match(skillMd, /references\/platforms\/desktop\.md/);
+  const desktopMd = fs.readFileSync(path.join(SKILL_DIR, 'references/platforms/desktop.md'), 'utf8');
+  for (const topic of ['macOS', 'Windows', 'Linux', 'Electron', 'Tauri', 'Settings apply instantly', 'screencapture', 'check_visual.mjs']) {
+    assert.ok(desktopMd.includes(topic), `platforms/desktop.md must cover ${topic}`);
+  }
+  assert.match(skillMd, /## 0\. Identify the target platform/);
+  const webMd = fs.readFileSync(path.join(SKILL_DIR, 'references/platforms/web.md'), 'utf8');
+  for (const p of ['physics.js', 'motion.css', 'safe-triangle.js', 'intent.js', 'check_visual.mjs']) {
+    assert.ok(webMd.includes(p), `platforms/web.md must document ${p}`);
+  }
 });
 
 test('skills/forma-ui/primitives contains only the 4 style-agnostic mechanics synced with site/primitives', () => {
