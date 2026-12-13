@@ -60,6 +60,7 @@ export function createThemeController({
     });
   }
 
+  let rippleSeq = 0;
   const initial = readSaved();
   document.documentElement.setAttribute('data-theme', initial);
   onChange(initial);
@@ -85,7 +86,14 @@ export function createThemeController({
     root.style.setProperty('--vt-y', `${y.toFixed(1)}px`);
     root.style.setProperty('--vt-r', `${endR.toFixed(1)}px`);
 
-    document.startViewTransition(() => apply(next));
+    // Scope the ripple CSS to this transition only (see motion.css).
+    const token = ++rippleSeq;
+    root.classList.add('f-vt-theme');
+    const vt = document.startViewTransition(() => apply(next));
+    const done = () => {
+      if (token === rippleSeq) root.classList.remove('f-vt-theme');
+    };
+    vt.finished.then(done, done);
     return next;
   }
 

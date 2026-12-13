@@ -16,6 +16,43 @@ Avoid these 6 real-world interaction bugs:
 5. **Respectful `prefers-reduced-motion: reduce`**: strip translation, scale, and loops while preserving calm `120–160ms` `opacity`/color fades. Never use `animation-duration: 0.01ms !important` globally, and disable `:active` scale via `transform: none; scale: none;` (not `scale: 1`).
 6. **Zero-seam scroll & filter transitions**: pre-hide scroll-reveal elements before first paint (never flash-visible then fade-reset), and use absolute positioning + `pointer-events: none` on exiting clones so remaining grid/list items do not jump.
 
+### Shared-element transitions (object continuity)
+Also known as Magic Move, container transform, hero animation, matched geometry, or shared layout animation: one object visibly travels from its old position and size to its new one, so the eye follows it instead of watching one screen fade out and another fade in.
+
+- **Use it for one object that persists across two states**: card → detail dialog/drawer/page, thumbnail → lightbox, cover or avatar → detail header, search chip → expanded field, mini player → full player, a filtered or re-sorted item gliding to its new slot. Morph that protagonist plus at most 1–2 parts attached to it (title, price); everything else rides the default root crossfade. **Skip it** when the two states share no object, on high-frequency updates (typing, live ticks, hover), and on dense workspaces where experts repeat the action all day — there a ≤ 150ms fade or an instant swap is faster.
+- **Native first, existing stack first**: same-document View Transitions (`document.startViewTransition`) run in current Chromium, Safari, and Firefox; cross-document MPA transitions (`@view-transition { navigation: auto; }`) have narrower support. Feature-detect both and treat them as enhancement (unsupported → instant update). In an existing codebase use the mechanism it already ships (Motion `layoutId`, Astro `transition:name`, the router's view-transition option) rather than adding a second one. Hand-rolled FLIP (measure first/last rect → invert with `transform` → play) is only for same-container moves, and must obey guardrail 2.
+- **Recipe** — name only the moving element, only for this transition:
+  ```js
+  // Load data and decode images BEFORE calling: the page is frozen while `update` runs.
+  function morph(fromEl, update, getToEl, name = 'subject') {
+    if (!document.startViewTransition) return Promise.resolve(update());
+    const move = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (move) fromEl.style.viewTransitionName = name;   // old state: the clicked item only
+    let toEl;
+    const vt = document.startViewTransition(async () => {
+      if (move) fromEl.style.viewTransitionName = '';
+      await update();   // DOM final when this resolves (React: flushSync; Vue: await nextTick()); keep it ≲100ms
+      toEl = move && getToEl();
+      if (toEl) toEl.style.viewTransitionName = name;   // new state: its counterpart only
+    });
+    const clear = () => { if (toEl) toEl.style.viewTransitionName = ''; };
+    vt.finished.then(clear, clear);
+    vt.ready.catch((e) => { if (e.name !== 'AbortError') console.error('morph skipped:', e.message); });
+    return vt.updateCallbackDone;                       // move focus after this, not after the animation
+  }
+  // open:  morph(card.querySelector('.card-media'), () => openDetail(id), () => detail.querySelector('.detail-media'))
+  // close: morph(detail.querySelector('.detail-media'), () => closeDetailAndRestoreScroll(), () => cardFor(id).querySelector('.card-media'))
+  ```
+  ```css
+  ::view-transition-group(subject) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  /* aspect change (square thumb → 16:9 lead): clip, never stretch */
+  ::view-transition-old(subject), ::view-transition-new(subject) { height: 100%; object-fit: cover; overflow: clip; }
+  /* add ONLY when both states show the same image (thumb → lightbox): no ghosting, the sharper new frame covers the old.
+     Card → panel with different content keeps the default crossfade. */
+  ::view-transition-old(subject), ::view-transition-new(subject) { animation: none; mix-blend-mode: normal; }
+  ```
+- **Gotchas**: (1) a name must belong to exactly one rendered element in each state — a static `view-transition-name` on every card skips the whole transition (`InvalidStateError`), so name just in time as above; for many items reflowing at once (filter/sort) use `view-transition-name: match-element` + a shared `view-transition-class` where supported. (2) Snapshots are flat images: a title that changes font size scales as a blurred bitmap and crossfades into a doubled ghost — keep it the same size in both states (`width: fit-content` so its box matches) or leave text out of the morph and fade it in after the media lands. (3) The return trip restores filter, view mode, and scroll position **inside** the update callback, so the card is captured where the user left it. (4) On a native `<dialog>`, run the return morph from a `keydown` Escape handler that calls `preventDefault()` — the `cancel` event cannot always be prevented, so the dialog closes before the old state is captured and the morph collapses into a fade. (5) Duration follows travel distance: 200–250ms for in-place moves, 280–400ms for card → detail, the return 30–40% shorter; no overshoot on large surfaces. (6) Reduced motion leaves the element unnamed, so only a short root crossfade remains.
+
 ---
 
 ## 2. Optional zero-dependency primitives (`primitives/`)
@@ -46,6 +83,7 @@ Clear all visual-truth failures first: console/page errors, broken images (on in
 - Lead/home hierarchy (dominant cover/lead focal point, sequenced progression, mixed portrait/landscape framing, uneven title lengths);
 - Index filter + `Grid ↔ List` toggle confirming the active filter persists and List mode scans compactly in aligned columns;
 - Scroll down in index (`scrollY > 0`) → open detail view (starts at top, shows full metadata/essay/gallery/captions) → open lightbox (`object-fit: contain`) → `key ArrowRight` (image & caption step) → `key Escape` (closes lightbox only, detail stays open) → return to index confirming `viewMode`, `activeFilter`, and exact `scrollY` are restored in `report.json`.
+- Shared-element morphs: temporarily multiply the morph duration ~10× and capture mid-flight frames both ways (`--steps "open-mid: click #card-3; wait 1000"`, then the return via the same Escape/close path users take) — the media travels without stretching, no title doubles or blurs, nothing unrelated flies. The recipe's `console.error` turns a skipped transition (duplicate name, slow callback) into a reported `err`.
 
 Then **open every PNG at 100%** and verify what automation misses:
 1. **3-second & Don't-make-me-read test**: on non-reading UIs, protagonist, state, and primary action must be scannable by layout, visual magnitude, and keywords alone — if understanding the screen requires reading prose sentences (fails 480px masked-text scan), simplify and encode visually.

@@ -8,7 +8,7 @@
 
 [简体中文](README.zh-CN.md) · English · MIT · v6.1.0
 
-Forma UI imposes **no default house aesthetic** — no hardcoded color palette, font pair, corner radius, density, or icon pack. It pairs a compact, progressive-disclosure design-judgment workflow (~300 lines across 1 entry + 3 on-demand references) with 4 style-agnostic engineering mechanics and a zero-dependency real-Chrome visual verifier.
+Forma UI imposes **no default house aesthetic** — no hardcoded color palette, font pair, corner radius, density, or icon pack. It pairs a compact, progressive-disclosure design-judgment workflow (~450 lines across 1 entry + 3 on-demand references) with 4 style-agnostic engineering mechanics and a zero-dependency real-Chrome visual verifier.
 
 ---
 

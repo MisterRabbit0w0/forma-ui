@@ -106,14 +106,16 @@
   }
 }
 
-/* Click-origin circular View Transition helper (driven by intent.js) */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Click-origin circular View Transition helper (driven by intent.js).
+   Scoped to html.f-vt-theme so other view transitions (shared-element morphs)
+   keep their own root crossfade instead of turning into a theme ripple. */
+html.f-vt-theme::view-transition-old(root),
+html.f-vt-theme::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-new(root) {
+html.f-vt-theme::view-transition-new(root) {
   animation: forma-theme-reveal 440ms var(--f-ease-out) both;
 }
 
@@ -147,6 +149,5 @@ html.theme-switching *::after {
   ::view-transition-new(root),
   ::view-transition-old(root) {
     animation-duration: 140ms;
-    animation-name: none;
   }
 }
