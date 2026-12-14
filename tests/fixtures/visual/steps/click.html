@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:24px;font:16px sans-serif;color:#111">
+<button id="hidden" style="display:none" onclick="console.error('UNEXPECTED hidden clicked')">Hidden</button>
+<div style="position:relative;display:inline-block"><button id="covered" style="height:40px" onclick="console.error('UNEXPECTED covered clicked')">Covered</button><div id="cover" style="position:absolute;inset:0;background:#fff"></div></div>
+<button id="disabled" disabled style="height:40px" onclick="console.error('UNEXPECTED disabled clicked')">Disabled</button>
+<fieldset disabled style="display:inline;border:0;padding:0;margin:0"><button id="fs" style="height:40px" onclick="console.error('UNEXPECTED fieldset clicked')">In fieldset</button></fieldset>
+<button id="ok" style="height:40px" onclick="console.error('EXPECTED ok clicked')">Allowed</button>
+<button id="first" style="height:40px">First</button>
+</body>

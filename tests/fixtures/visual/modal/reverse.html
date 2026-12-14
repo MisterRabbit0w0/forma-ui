@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:16px sans-serif;color:#111} dialog{width:320px;height:200px;padding:16px} button{height:40px}</style>
+<button id="outside">Outside</button>
+<dialog id="A" style="z-index:1"><p>Dialog A</p><button id="a-close" onclick="document.getElementById('A').close()">Close A</button></dialog>
+<dialog id="B" style="z-index:99"><p>Dialog B</p><button id="b-close" onclick="document.getElementById('B').close()">Close B</button></dialog>
+<script>document.getElementById('B').showModal(); document.getElementById('A').showModal();</script>

@@ -65,9 +65,15 @@ export function createSafeTriangleMenu({
   onTriangleUpdate = () => {},
 }) {
   if (!triggerEl || !menuEl || !parentListEl || !submenuEl) {
-    return { open() {}, close() {}, destroy() {} };
+    return { open() {}, close() {}, isOpen: () => false, destroy() {} };
   }
 
+  // One signal owns every listener, so destroy() removes them all (anonymous ones included)
+  const listeners = new AbortController();
+  const on = (target, type, handler, options = {}) =>
+    target.addEventListener(type, handler, { ...options, signal: listeners.signal });
+
+  let destroyed = false;
   let isOpen = false;
   let activeParentId = null;
   let openTimer = null;
@@ -83,24 +89,29 @@ export function createSafeTriangleMenu({
     openTimer = closeTimer = deferTimer = null;
   };
 
+  // Callbacks never fire once the instance is destroyed (even when destroy() runs inside one)
+  const notifyTriangle = (tri) => {
+    if (!destroyed) onTriangleUpdate(tri);
+  };
+
   function setOpen(next) {
-    if (isOpen === next) return;
+    if (destroyed || isOpen === next) return;
     isOpen = next;
     menuEl.dataset.open = next ? 'true' : 'false';
     menuEl.hidden = !next;
     triggerEl.setAttribute('aria-expanded', next ? 'true' : 'false');
     if (!next) {
       anchorPoint = null;
-      onTriangleUpdate(null);
+      notifyTriangle(null);
     } else if (!activeParentId) {
       const first = parentListEl.querySelector(parentSelector);
       if (first) activateParent(first.dataset.menuParent);
     }
-    onOpenChange(next);
+    if (!destroyed) onOpenChange(next);
   }
 
   function activateParent(id) {
-    if (!id || activeParentId === id) return;
+    if (destroyed || !id || activeParentId === id) return;
     activeParentId = id;
     parentListEl.querySelectorAll(parentSelector).forEach((el) => {
       const match = el.dataset.menuParent === id;
@@ -111,21 +122,25 @@ export function createSafeTriangleMenu({
   }
 
   function scheduleOpen() {
+    if (destroyed) return;
     clearTimeout(closeTimer);
     closeTimer = null;
     if (isOpen) return;
     clearTimeout(openTimer);
     openTimer = setTimeout(() => {
+      openTimer = null;
       setOpen(true);
     }, openDelayMs);
   }
 
   function scheduleClose() {
+    if (destroyed) return;
     clearTimeout(openTimer);
     openTimer = null;
     if (!isOpen) return;
     clearTimeout(closeTimer);
     closeTimer = setTimeout(() => {
+      closeTimer = null;
       setOpen(false);
     }, closeDelayMs);
   }
@@ -138,7 +153,7 @@ export function createSafeTriangleMenu({
   }
 
   const onDocumentPointerMove = (e) => {
-    if (!isOpen) return;
+    if (destroyed || !isOpen) return;
     const pt = { x: e.clientX, y: e.clientY };
     pointerTrail.push(pt);
     if (pointerTrail.length > 4) pointerTrail.shift();
@@ -146,14 +161,15 @@ export function createSafeTriangleMenu({
     if (anchorPoint) {
       const tri = currentTriangle();
       if (tri && pointInTriangle(pt, tri[0], tri[1], tri[2])) {
-        onTriangleUpdate(tri);
+        notifyTriangle(tri);
       } else {
-        onTriangleUpdate(null);
+        notifyTriangle(null);
       }
     }
   };
 
   const onParentMove = (e) => {
+    if (destroyed) return;
     const item = e.target.closest(parentSelector);
     if (!item || !parentListEl.contains(item)) return;
     const nextId = item.dataset.menuParent;
@@ -171,26 +187,45 @@ export function createSafeTriangleMenu({
       pointInTriangle(pt, tri[0], tri[1], tri[2])
     ) {
       // Inside safe triangle heading toward submenu B: keep B open and defer switching
-      onTriangleUpdate(tri);
+      notifyTriangle(tri);
+      if (destroyed) return;
       clearTimeout(deferTimer);
       deferTimer = setTimeout(() => {
+        deferTimer = null;
         anchorPoint = pt;
-        onTriangleUpdate(null);
+        notifyTriangle(null);
         activateParent(nextId);
       }, safeDeferMs);
       return;
     }
 
     clearTimeout(deferTimer);
+    deferTimer = null;
     anchorPoint = pt;
-    onTriangleUpdate(null);
+    notifyTriangle(null);
     activateParent(nextId);
+  };
+
+  const onMenuEnter = () => {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  };
+
+  const onParentClick = (e) => {
+    if (destroyed) return;
+    const item = e.target.closest(parentSelector);
+    if (item) {
+      clearTimeout(deferTimer);
+      deferTimer = null;
+      activateParent(item.dataset.menuParent);
+    }
   };
 
   const onSubmenuEnter = () => {
     clearTimeout(closeTimer);
     clearTimeout(deferTimer);
-    onTriangleUpdate(null);
+    closeTimer = deferTimer = null;
+    notifyTriangle(null);
   };
 
   const onTriggerClick = (e) => {
@@ -214,46 +249,59 @@ export function createSafeTriangleMenu({
     setOpen(false);
   };
 
-  triggerEl.addEventListener('pointerenter', scheduleOpen);
-  triggerEl.addEventListener('pointerleave', scheduleClose);
-  triggerEl.addEventListener('click', onTriggerClick);
+  on(triggerEl, 'pointerenter', scheduleOpen);
+  on(triggerEl, 'pointerleave', scheduleClose);
+  on(triggerEl, 'click', onTriggerClick);
 
-  menuEl.addEventListener('pointerenter', () => {
-    clearTimeout(closeTimer);
-    closeTimer = null;
-  });
-  menuEl.addEventListener('pointerleave', scheduleClose);
+  on(menuEl, 'pointerenter', onMenuEnter);
+  on(menuEl, 'pointerleave', scheduleClose);
 
-  parentListEl.addEventListener('pointermove', onParentMove);
-  parentListEl.addEventListener('click', (e) => {
-    const item = e.target.closest(parentSelector);
-    if (item) {
-      clearTimeout(deferTimer);
-      activateParent(item.dataset.menuParent);
-    }
-  });
-  submenuEl.addEventListener('pointerenter', onSubmenuEnter);
+  on(parentListEl, 'pointermove', onParentMove);
+  on(parentListEl, 'click', onParentClick);
+  on(submenuEl, 'pointerenter', onSubmenuEnter);
 
-  document.addEventListener('pointermove', onDocumentPointerMove, { passive: true });
-  document.addEventListener('keydown', onKeyDown);
-  document.addEventListener('click', onOutsideClick);
+  on(document, 'pointermove', onDocumentPointerMove, { passive: true });
+  on(document, 'keydown', onKeyDown);
+  on(document, 'click', onOutsideClick);
 
   return {
     open(parentId) {
+      if (destroyed) return;
       clearTimers();
       if (parentId) activateParent(parentId);
       setOpen(true);
     },
     close() {
+      if (destroyed) return;
       clearTimers();
       setOpen(false);
     },
     isOpen: () => isOpen,
+    /**
+     * Idempotent teardown: stops pending timers, removes every listener, and closes the
+     * menu synchronously (state + DOM) without calling onOpenChange / onSelectParent /
+     * onTriangleUpdate. The same elements can then be handed to a fresh instance.
+     */
     destroy() {
+      if (destroyed) return;
+      destroyed = true;
       clearTimers();
-      document.removeEventListener('pointermove', onDocumentPointerMove);
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('click', onOutsideClick);
+      listeners.abort();
+      anchorPoint = null;
+      pointerTrail = [];
+      if (isOpen) {
+        isOpen = false;
+        menuEl.dataset.open = 'false';
+        menuEl.hidden = true;
+        triggerEl.setAttribute('aria-expanded', 'false');
+      }
+      if (activeParentId) {
+        activeParentId = null;
+        parentListEl.querySelectorAll(parentSelector).forEach((el) => {
+          el.classList.remove('is-active');
+          el.setAttribute('aria-selected', 'false');
+        });
+      }
     },
   };
 }
