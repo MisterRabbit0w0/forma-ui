@@ -2,7 +2,7 @@
 // against local fixtures (tests/fixtures/visual) and a local HTTP fixture server. Offline only.
 // Chrome-backed cases run at most 4 at a time, each case running one CLI at a time.
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -30,6 +30,14 @@ const ROOT = path.resolve('.');
 const CV = path.join(ROOT, 'skills/forma-ui/scripts/check_visual.mjs');
 const FX = path.join(ROOT, 'tests/fixtures/visual');
 const fx = (rel) => path.join(FX, rel);
+
+// The CJK checks measure real glyphs. Linux machines often ship without a CJK font, and the
+// fallback glyphs have other widths, so the fixture lines break elsewhere (or not at all).
+function linuxWithoutCjkFont() {
+  if (process.platform !== 'linux') return false;
+  const r = spawnSync('fc-list', [':lang=zh', 'family'], { encoding: 'utf8' });
+  return r.status === 0 && r.stdout.trim() === '';
+}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'forma-cv-test-'));
 const CONCURRENCY = 4;
 let runCount = 0;
@@ -711,7 +719,11 @@ describe('check_visual CLI in Chrome', { concurrency: CONCURRENCY }, () => {
     }
   });
 
-  test('CJK split advisory: rotated display type is not a split; real splits still are', async () => {
+  test('CJK split advisory: rotated display type is not a split; real splits still are', async (t) => {
+    if (linuxWithoutCjkFont()) {
+      if (!process.env.CI) return t.skip('no CJK font installed (fc-list :lang=zh is empty)');
+      assert.fail('CI must install a CJK font (e.g. fonts-noto-cjk): the CJK checks measure real glyphs');
+    }
     const rotated = await cv([fx('cjk/rotated.html'), '--size', '1440x900,1280x720,390x844']);
     expectExit(rotated, 0);
     assert.doesNotMatch(JSON.stringify(rotated.report), /CJK word split/);
@@ -861,11 +873,13 @@ describe('check_visual CLI in Chrome', { concurrency: CONCURRENCY }, () => {
     expectExit(brokenLater, 2);
     assert.match(JSON.stringify(capture(brokenLater).brokenImages), /missing\.png/);
 
-    const hang = await cv([url('/hang-page'), '--size', '960x600'], { env: { FORMA_RESOURCE_TIMEOUT_MS: '1500' } });
+    // Long enough for a loaded CI machine to receive the document, short enough to keep the test quick
+    const budget = { FORMA_RESOURCE_TIMEOUT_MS: '5000' };
+    const hang = await cv([url('/hang-page'), '--size', '960x600'], { env: budget });
     expectExit(hang, 2);
-    assert.equal(hang.report.resourceBudgetMs, 1500);
+    assert.equal(hang.report.resourceBudgetMs, 5000);
     assert.match(capture(hang).initial.failures.join(' '), /hang\.js timed out/);
-    const hangSteps = await cv([url('/hang-page'), '--size', '960x600', '--steps', 's: wait 0'], { env: { FORMA_RESOURCE_TIMEOUT_MS: '1500' } });
+    const hangSteps = await cv([url('/hang-page'), '--size', '960x600', '--steps', 's: wait 0'], { env: budget });
     assert.equal(stateOf(capture(hangSteps), 's').status, 'passed', 'the timed-out request stays with the initial state');
   });
 

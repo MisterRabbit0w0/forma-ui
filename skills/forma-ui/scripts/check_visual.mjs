@@ -1973,6 +1973,7 @@ function auditPage(lib, opts, bottomBarCheckFn) {
     window: { innerWidth: window.innerWidth, innerHeight: window.innerHeight },
     visualViewport,
     media,
+    visibility: document.visibilityState,
     scrollX: Math.round(scrollX * 100) / 100,
     scrollY: Math.round(scrollY * 100) / 100,
     scrollHeight: layout.scrollHeight,
@@ -2574,6 +2575,7 @@ function pickAudit(a) {
     window: a.window,
     visualViewport: a.visualViewport,
     media: a.media,
+    visibility: a.visibility,
     scrollX: a.scrollX,
     scrollY: a.scrollY,
     scrollHeight: a.scrollHeight,
@@ -2633,6 +2635,8 @@ async function openPage(ctx, vp) {
     const rt = attachRuntime(page, { target: targetOf(vp), budgetMs: ctx.budgetMs });
     await rt.ready;
     await page.setViewport(vp.width, vp.height, vp.dpr, vp.isMobile);
+    // A page left in the background can have its animation frames paused
+    await page.send('Page.bringToFront').catch(() => {});
     return { contextId, page, rt };
   } catch (err) {
     if (page) await page.close().catch(() => {});
@@ -2656,7 +2660,8 @@ async function loadInitial(ctx, rt) {
   try {
     nav = await rt.page.navigate(ctx.url, { wait: false, timeoutMs: Math.max(1000, deadline - Date.now()) });
   } catch (err) {
-    return { started, deadline, navError: err.message, settle: null };
+    const navError = /timed out/i.test(err.message) ? `the document did not arrive within the ${ctx.budgetMs}ms resource budget` : err.message;
+    return { started, deadline, navError, settle: null };
   }
   if (nav.errorText) return { started, deadline, navError: nav.errorText, loaderId: nav.loaderId, settle: null };
   const s = await settle(rt, deadline, INITIAL_QUIET_MS);
@@ -2969,6 +2974,10 @@ function printCapture(capture) {
     else if (s.status === 'not-run') console.log(`  [NOT RUN] ${name}: ${s.reason}`);
     const na = (s.actions || []).filter((x) => x.status === 'n/a');
     if (s.status !== 'n/a' && na.length) console.log(`  [PARTIAL] ${name}: ${na.length} action(s) N/A (${na[0].reason})`);
+  }
+  const hidden = [a, ...a.screenshots.states].filter((s) => s.visibility && s.visibility !== 'visible');
+  if (hidden.length) {
+    console.log(`  [NOTE] ${a.name}: page was ${hidden[0].visibility} during ${hidden.length} audit(s); animation frames may have been paused`);
   }
   for (const adv of a.advisories || []) console.log(`  [ADVISORY] ${a.name}: ${adv}`);
   for (const s of a.screenshots.states) {

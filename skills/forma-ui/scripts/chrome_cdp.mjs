@@ -656,12 +656,15 @@ export async function launchChrome(options = {}) {
     '--hide-scrollbars',
     '--disable-background-networking',
     '--disable-background-timer-throttling',
+    // Windows can mark a headless window occluded and hide its page, which pauses
+    // requestAnimationFrame and freezes JS-driven layouts mid-animation.
+    '--disable-backgrounding-occluded-windows',
     '--disable-breakpad',
     '--disable-client-side-phishing-detection',
     '--disable-default-apps',
     '--disable-dev-shm-usage',
     '--disable-extensions',
-    '--disable-features=Translate,BackForwardCache,AcceptCHFrame,MediaRouter,OptimizationHints',
+    '--disable-features=Translate,BackForwardCache,AcceptCHFrame,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion',
     '--disable-hang-monitor',
     '--disable-ipc-flooding-protection',
     '--disable-popup-blocking',
@@ -669,6 +672,10 @@ export async function launchChrome(options = {}) {
     '--disable-renderer-backgrounding',
     '--disable-sync',
     '--force-color-profile=srgb',
+    // Desktop viewports get a mouse even on hosts without one (CI VMs, containers),
+    // where Chrome would otherwise report (hover: none) / (pointer: none). Mobile
+    // viewports still switch to coarse / no hover through touch emulation.
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
     '--metrics-recording-only',
     '--mute-audio',
     '--no-pings',

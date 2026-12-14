@@ -1,6 +1,7 @@
 name: Test
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -22,5 +23,9 @@ jobs:
       - name: Allow Chrome sandbox (Linux)
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      # The CJK line-break checks measure real glyphs; the runner image ships no CJK font.
+      - name: Install CJK fonts (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fonts-noto-cjk
       # The suite asserts a Chrome binary exists and drives it; it never skips Chrome cases.
       - run: npm test
