@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font:16px sans-serif;color:#111;background:#fff} nav{position:relative;padding:8px} button{height:40px;padding:0 14px}
+#menu{position:absolute;top:56px;left:8px;width:240px;padding:6px;background:#fff;border:1px solid #ccc;display:flex;flex-direction:column}
+#menu[hidden]{display:none} .mb{position:absolute;left:0;right:0;top:46px;height:40px;background:#222;color:#fff}</style>
+<nav><button id="m" aria-expanded="false" aria-controls="menu">Menu</button>
+<div id="menu" role="menu" hidden><button role="menuitem">Item A</button><button role="menuitem">Item B</button><div class="mb">Promo banner</div></div></nav>
+<script>m.onclick=()=>{menu.hidden=!menu.hidden;m.setAttribute('aria-expanded',String(!menu.hidden))}</script>

@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:16px sans-serif;color:#111} dialog{width:320px;height:200px;padding:0} button{height:40px}</style>
+<dialog id="A" style="z-index:1"><button id="a-btn" style="margin:20px">Covered in A</button><div id="banner" style="position:absolute;left:0;right:0;top:0;height:90px;background:#222;color:#fff">Banner in A</div></dialog>
+<dialog id="B" style="z-index:99"><p>Dialog B</p><button id="b-close">Close B</button></dialog>
+<script>document.getElementById('B').showModal(); document.getElementById('A').showModal();</script>

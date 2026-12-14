@@ -1,6 +1,6 @@
 # Desktop Application Layer
 
-Read this file for installed desktop apps: native macOS (SwiftUI, AppKit), Windows (WinUI 3, WPF, WinForms), Linux (GTK/libadwaita, Qt), and desktop shells over web tech (Electron, Tauri, Wails). Shells also read [web.md](web.md) for CSS mechanics and `check_visual.mjs`; **this file wins on app conventions** (window chrome, input, settings, density). A website opened in a desktop browser is web, not desktop. Sizes are px = pt (macOS) = effective px (Windows) = logical px (Linux).
+Read this file for installed desktop apps: native macOS (SwiftUI, AppKit), Windows (WinUI 3, WPF, WinForms), Linux (GTK/libadwaita, Qt), and desktop shells over web tech (Electron, Tauri, Wails). Shells also read [web.md](web.md) for CSS mechanics and `check_visual.mjs`; **this file wins on app conventions** (window chrome, input, settings, density, minimum window size — the narrowest supported size is the declared minimum window, not a phone width). A website opened in a desktop browser is web, not desktop. Sizes are px = pt (macOS) = effective px (Windows) = logical px (Linux).
 
 ---
 
@@ -70,14 +70,17 @@ Read this file for installed desktop apps: native macOS (SwiftUI, AppKit), Windo
 
 ## 8. Verification
 
-**Shells (Electron / Tauri / Wails)** — render the renderer in real Chrome at the minimum, default, and large window sizes, with interaction steps for keyboard paths:
+**Shells (Electron / Tauri / Wails)** — render the renderer in real Chrome at the minimum, default, and large window sizes, with interaction steps for keyboard paths. Append `:desktop` to a size whose short side is ≤ 520px, or it is emulated as a touch phone:
 
 ```bash
 node <skill>/scripts/check_visual.mjs http://localhost:5173 \
-  --size 960x600@1x,1280x800,1920x1080@1x \
-  --steps "palette: key Escape; click #sidebar-toggle; wait 200" \
+  --size 800x500@1x:desktop,1280x800,1920x1080@1x \
+  --steps "open: click #row-1; key Enter; expect #detail-pane" \
+  --steps "closed: key Escape; expect !#detail-pane" \
   --out .forma-ui/shots
 ```
+
+Every size runs every chain in its own fresh browser context, and `expect` / `expect !` assert each keyboard path's outcome. `key` takes one named key (`Enter`, `Escape`, `Tab`, `Space`, arrows, `Backspace`, `Delete`, `Home`, `End`) or a single character; modifier combinations (`⌘K`, `Ctrl+K`, `Shift+Tab`) and function keys such as `F2` are not supported yet — check those shortcuts in the running app.
 
 If the renderer calls preload/IPC APIs (`window.electron`, `window.__TAURI__`), load it with a small stub so it renders realistic data in Chrome. Chrome cannot show the native title bar, caption buttons, menus, or vibrancy — capture the running app window once per OS as well.
 

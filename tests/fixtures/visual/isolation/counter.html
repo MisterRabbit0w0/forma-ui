@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:0;font:16px sans-serif;color:#111">
+<main style="height:1400px;padding:24px"><p>Counts scroll and resize events.</p></main>
+<script>
+const n = { scroll: 0, resize: 0 };
+const mark = () => { document.body.dataset.scroll = String(n.scroll); document.body.dataset.resize = String(n.resize); };
+mark();
+addEventListener('scroll', () => { n.scroll++; mark(); console.error('PROBE scroll ' + n.scroll); });
+addEventListener('resize', () => { n.resize++; mark(); console.error('PROBE resize ' + n.resize); });
+</script>
+</body>

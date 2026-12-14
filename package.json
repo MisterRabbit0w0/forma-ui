@@ -34,6 +34,6 @@
   "scripts": {
     "sync": "node scripts/sync_primitives.mjs",
     "check": "node skills/forma-ui/scripts/check_visual.mjs site/index.html --root site --out .forma-ui/site-check",
-    "test": "node --test tests/test_forma.mjs"
+    "test": "node --test --test-concurrency=1 tests/test_forma.mjs tests/test_safe_triangle.mjs tests/test_check_visual.mjs"
   }
 }

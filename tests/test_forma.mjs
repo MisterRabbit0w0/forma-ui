@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -7,19 +7,22 @@ import test from 'node:test';
 import { FORMA_PHYSICS, stepSpring, computeVelocityDeform } from '../skills/forma-ui/primitives/physics.js';
 import { computeSafeTriangle, pointInTriangle } from '../skills/forma-ui/primitives/safe-triangle.js';
 import { parseViewportSpec } from '../skills/forma-ui/scripts/check_visual.mjs';
+import { findChromeBinary } from '../skills/forma-ui/scripts/chrome_cdp.mjs';
 import { buildSvgSprite, inspectImageBuffer } from '../skills/forma-ui/scripts/fetch_assets.mjs';
 
 const ROOT = path.resolve('.');
 const SKILL_DIR = path.join(ROOT, 'skills/forma-ui');
 const SKILL_PRIM = path.join(SKILL_DIR, 'primitives');
 const SITE_PRIM = path.join(ROOT, 'site/primitives');
+// CRLF checkouts (Windows without .gitattributes) must still match the frontmatter
+const FRONTMATTER_RE = /^---\r?\n[\s\S]*name:\s*forma-ui[\s\S]*---/;
 
 test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neutral and lean', () => {
   const skillMd = fs.readFileSync(path.join(SKILL_DIR, 'SKILL.md'), 'utf8');
   const agentsMd = fs.readFileSync(path.join(ROOT, 'rules/AGENTS.md'), 'utf8');
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
 
-  assert.match(skillMd, /^---\n[\s\S]*name:\s*forma-ui[\s\S]*---/);
+  assert.match(skillMd, FRONTMATTER_RE);
   assert.match(skillMd, /no default house aesthetic/i);
   assert.equal(plugin.name, 'forma-ui');
   assert.equal(plugin.version, '6.2.0');
@@ -63,6 +66,71 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
   for (const p of ['physics.js', 'motion.css', 'safe-triangle.js', 'intent.js', 'check_visual.mjs']) {
     assert.ok(webMd.includes(p), `platforms/web.md must document ${p}`);
   }
+
+  // 08: the narrowest size is platform-specific; 390px belongs to web contexts only
+  assert.doesNotMatch(skillMd, /even for desktop-first/i);
+  for (const line of skillMd.split(/\r?\n/).filter((l) => l.includes('390px'))) {
+    assert.match(line, /\bweb\b/i, `SKILL.md mentions 390px outside a web context: ${line.slice(0, 120)}`);
+  }
+  assert.match(webMd, /390px/, 'platforms/web.md owns the 390px narrowest size');
+  assert.match(desktopMd, /minimum window size/i);
+
+  // New page or new project: inherit or set a style, never a default look
+  assert.match(skillMd, /Style gate/);
+  assert.match(skillMd, /new page inherits/i);
+  assert.match(skillMd, /new project sets one/i);
+  assert.match(agentsMd, /new page inherits/i);
+  const craftMd = fs.readFileSync(path.join(SKILL_DIR, 'references/craft-and-direction.md'), 'utf8');
+  assert.match(craftMd, /### Style gate: inherit or set/);
+
+  // 06b: the checker detects webfont load failures, not which glyphs actually rendered
+  for (const [label, text] of [['SKILL.md', skillMd], ['web.md', webMd]]) {
+    assert.doesNotMatch(text, /silent (custom-)?font fallback/i, `${label} overpromises font checks`);
+  }
+});
+
+test('frontmatter pattern accepts CRLF line endings and rejects a missing frontmatter', () => {
+  assert.match('---\r\nname: forma-ui\r\ndescription: x\r\n---\r\n# Forma UI\r\n', FRONTMATTER_RE);
+  assert.match('---\nname: forma-ui\ndescription: x\n---\n# Forma UI\n', FRONTMATTER_RE);
+  assert.doesNotMatch('# Forma UI\r\nname: forma-ui\r\n---\r\n', FRONTMATTER_RE);
+  assert.doesNotMatch('# Forma UI\nname: forma-ui\n', FRONTMATTER_RE);
+});
+
+// Entry-context size per load route, in UTF-8 bytes (chars as a side note). Diagnostics only:
+// SKILL.md must not grow past the e9961a4 value; routes are tracked against their values at merge.
+const BYTE_BASELINES = { 'SKILL.md': 24629, web: 35610, desktop: 41391, shell: 50725 };
+test('entry context bytes per route (diagnostics only, no hard cap)', (t) => {
+  const files = {
+    agents: path.join(ROOT, 'rules/AGENTS.md'),
+    skill: path.join(SKILL_DIR, 'SKILL.md'),
+    web: path.join(SKILL_DIR, 'references/platforms/web.md'),
+    desktop: path.join(SKILL_DIR, 'references/platforms/desktop.md'),
+  };
+  const routes = {
+    'SKILL.md': ['skill'],
+    web: ['agents', 'skill', 'web'],
+    desktop: ['agents', 'skill', 'desktop'],
+    shell: ['agents', 'skill', 'web', 'desktop'],
+  };
+  for (const [route, keys] of Object.entries(routes)) {
+    let bytes = 0;
+    let chars = 0;
+    for (const key of new Set(keys)) {
+      const text = fs.readFileSync(files[key], 'utf8');
+      bytes += Buffer.byteLength(text, 'utf8');
+      chars += [...text].length;
+    }
+    const base = BYTE_BASELINES[route];
+    const delta = bytes - base;
+    const note = delta > 0 ? `over baseline by ${delta}` : 'within baseline';
+    t.diagnostic(`${route}: ${bytes} bytes, ${chars} chars (baseline ${base} bytes, ${note})`);
+    assert.ok(bytes > 0);
+  }
+});
+
+test('a Chromium-based browser is installed, so the browser cases really run', () => {
+  const binary = findChromeBinary();
+  assert.ok(binary, 'No Chrome/Chromium/Edge/Brave found. Install one or set CHROME_PATH; browser tests never skip.');
 });
 
 test('skills/forma-ui/primitives contains only the 4 style-agnostic mechanics synced with site/primitives', () => {
@@ -82,7 +150,7 @@ test('skills/forma-ui/primitives contains only the 4 style-agnostic mechanics sy
 test('parseViewportSpec supports aliases and arbitrary WxH viewports', () => {
   assert.deepEqual(parseViewportSpec('desktop'), { name: 'desktop', width: 1440, height: 900, dpr: 2, isMobile: false });
   assert.deepEqual(parseViewportSpec('tablet'), { name: 'tablet', width: 768, height: 1024, dpr: 2, isMobile: true });
-  assert.deepEqual(parseViewportSpec('phone'), { name: 'mobile', width: 390, height: 844, dpr: 2, isMobile: true });
+  assert.deepEqual(parseViewportSpec('phone'), { name: 'phone', width: 390, height: 844, dpr: 2, isMobile: true });
   assert.deepEqual(parseViewportSpec('1280x720'), { name: '1280x720', width: 1280, height: 720, dpr: 2, isMobile: false });
   assert.deepEqual(parseViewportSpec('1920x1080@1x'), { name: '1920x1080', width: 1920, height: 1080, dpr: 1, isMobile: false });
   assert.deepEqual(parseViewportSpec('844x390'), { name: '844x390', width: 844, height: 390, dpr: 2, isMobile: true });
@@ -126,10 +194,10 @@ test('velocity deformation elongates along motion direction', () => {
   assert.equal(fast.angleDeg, 0);
 });
 
-test('real Chrome visual check passes with custom WxH viewport and key/click steps', () => {
+test('site: one multi-viewport run opens and closes the menu with asserted states', (t) => {
   const out = path.join(ROOT, '.forma-ui/test-visual-check');
   fs.rmSync(out, { recursive: true, force: true });
-  execFileSync(
+  const run = spawnSync(
     process.execPath,
     [
       path.join(SKILL_DIR, 'scripts/check_visual.mjs'),
@@ -139,25 +207,58 @@ test('real Chrome visual check passes with custom WxH viewport and key/click ste
       '--size',
       '1280x720,mobile',
       '--steps',
-      'menu: click #menu-trigger; wait 220',
+      'menu: click #menu-trigger; wait 220; expect .layer:not(.ghost) .menu',
       '--steps',
-      'closed: key Escape; wait 200',
+      'closed: key Escape; wait 200; expect !.layer:not(.ghost) .menu',
       '--out',
       out,
     ],
-    { stdio: 'pipe' },
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
-  const report = JSON.parse(fs.readFileSync(path.join(out, 'report.json'), 'utf8'));
+  const reportPath = path.join(out, 'report.json');
+  assert.ok(fs.existsSync(reportPath), `no report (exit ${run.status})\n${run.stdout}\n${run.stderr}`);
+  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  if (run.status !== 0) {
+    // The showcase loads Google Fonts; tell an offline machine apart from a real regression
+    const failures = report.captures.flatMap((c) => [
+      ...(c.initial?.failures || []),
+      ...c.failures,
+      ...c.screenshots.states.flatMap((s) => s.failures || (s.reason ? [s.reason] : [])),
+    ]);
+    const offlineOnly = failures.length > 0 && failures.every((f) => /fonts\.(googleapis|gstatic)\.com|webfont load failed/.test(f));
+    if (offlineOnly && !process.env.CI) {
+      t.skip(`Google Fonts unreachable (offline?): ${failures[0]}`);
+      return;
+    }
+    assert.fail(
+      offlineOnly
+        ? `The site check needs network access to Google Fonts in CI: ${failures.join('; ')}`
+        : `site check failed (exit ${run.status}):\n${run.stdout}`,
+    );
+  }
   assert.equal(report.passed, true);
-  assert.equal(report.captures.length, 2);
-  assert.equal(report.captures[0].name, '1280x720');
+  assert.deepEqual(
+    report.captures.map((c) => c.name),
+    ['1280x720', 'mobile'],
+  );
   assert.deepEqual(report.captures[0].viewport, { width: 1280, height: 720 });
-  assert.equal(report.captures[0].screenshots.states.length, 2);
-  assert.equal(report.captures[0].screenshots.states[0].overflowPx, 0);
-  assert.deepEqual(report.captures[0].screenshots.states[0].brokenImages, []);
-  assert.equal(typeof report.captures[0].screenshots.states[0].scrollY, 'number');
-  assert.ok(fs.existsSync(path.join(out, '1280x720--menu.png')));
-  assert.ok(fs.existsSync(path.join(out, '1280x720--closed.png')));
+  for (const c of report.captures) {
+    assert.deepEqual(
+      c.screenshots.states.map((s) => [s.label, s.status]),
+      [
+        ['menu', 'passed'],
+        ['closed', 'passed'],
+      ],
+      c.name,
+    );
+    const menu = c.screenshots.states[0];
+    assert.equal(menu.overflowPx, 0);
+    assert.deepEqual(menu.brokenImages, []);
+    assert.equal(typeof menu.scrollY, 'number');
+    assert.equal(menu.actions.at(-1).action, 'expect');
+    assert.equal(menu.actions.at(-1).status, 'done');
+    for (const label of ['menu', 'closed']) assert.ok(fs.existsSync(path.join(out, `${c.fileId}--${label}.png`)), `${c.fileId}--${label}.png`);
+  }
 });
 
 test('check_visual ignores indeterminate photo/gradient scrim contrast while catching solid-surface fails', () => {

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:0;font:16px sans-serif;color:#111">
+<p style="margin:24px">Scroll counter</p>
+<div style="height:1600px"></div><div id="target" style="height:40px">target</div><div style="height:2000px"></div>
+<script>
+let t = 0, s = 0;
+const mark = () => { document.body.dataset.trusted = String(t); document.body.dataset.synthetic = String(s); document.body.dataset.y = String(Math.round(scrollY)); };
+mark();
+addEventListener('scroll', (e) => { if (e.isTrusted) t++; else s++; mark(); });
+</script>
+</body>
