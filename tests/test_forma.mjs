@@ -27,11 +27,11 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
   assert.equal(plugin.name, 'forma-ui');
   assert.equal(plugin.version, '6.2.0');
 
-  // Always-loaded entry context budget guard (prevents creeping back into v4 bloat)
+  // Size budget for the always-loaded entry context
   const entryLines = agentsMd.trim().split('\n').length + skillMd.trim().split('\n').length;
   assert.ok(entryLines <= 125, `Always-loaded entry (AGENTS.md + SKILL.md) grew to ${entryLines} lines (cap: 125)`);
 
-  // Anti-ossification regression guards: no legacy house-style lock-in in entry prompts
+  // Style neutrality: entry prompts must not lock in a house style, font, or starter files
   for (const [label, text] of [
     ['SKILL.md', skillMd],
     ['AGENTS.md', agentsMd],
@@ -67,7 +67,7 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
     assert.ok(webMd.includes(p), `platforms/web.md must document ${p}`);
   }
 
-  // 08: the narrowest size is platform-specific; 390px belongs to web contexts only
+  // The narrowest size is platform-specific; 390px belongs to web contexts only
   assert.doesNotMatch(skillMd, /even for desktop-first/i);
   for (const line of skillMd.split(/\r?\n/).filter((l) => l.includes('390px'))) {
     assert.match(line, /\bweb\b/i, `SKILL.md mentions 390px outside a web context: ${line.slice(0, 120)}`);
@@ -83,7 +83,7 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
   const craftMd = fs.readFileSync(path.join(SKILL_DIR, 'references/craft-and-direction.md'), 'utf8');
   assert.match(craftMd, /### Style gate: inherit or set/);
 
-  // 06b: the checker detects webfont load failures, not which glyphs actually rendered
+  // The checker detects webfont load failures, not which glyphs actually rendered
   for (const [label, text] of [['SKILL.md', skillMd], ['web.md', webMd]]) {
     assert.doesNotMatch(text, /silent (custom-)?font fallback/i, `${label} overpromises font checks`);
   }
@@ -97,7 +97,7 @@ test('frontmatter pattern accepts CRLF line endings and rejects a missing frontm
 });
 
 // Entry-context size per load route, in UTF-8 bytes (chars as a side note). Diagnostics only:
-// SKILL.md must not grow past the e9961a4 value; routes are tracked against their values at merge.
+// growth over a baseline is reported, not failed.
 const BYTE_BASELINES = { 'SKILL.md': 24629, web: 35610, desktop: 41391, shell: 50725 };
 test('entry context bytes per route (diagnostics only, no hard cap)', (t) => {
   const files = {
@@ -159,7 +159,7 @@ test('parseViewportSpec supports aliases and arbitrary WxH viewports', () => {
   assert.throws(() => parseViewportSpec('50x50'), /Out-of-range/);
 });
 
-test('analytical spring solver converges cleanly for all de-branded profiles', () => {
+test('analytical spring solver converges cleanly for all spring profiles', () => {
   assert.deepEqual(Object.keys(FORMA_PHYSICS).sort(), ['balanced', 'bouncy', 'crisp']);
   assert.equal(FORMA_PHYSICS.spica, undefined);
 

@@ -1,27 +1,28 @@
-# Interaction Mechanics, Motion Guardrails & Real-Browser Verification
+# Motion, primitives, and verification
 
-Open this file when implementing transitions/interactive mechanics, running Chrome verification, or executing an independent blind review. Examples use web terms (CSS, DOM, Chrome); on other platforms apply the same judgment through the platform's equivalents (see SKILL.md §0).
+Open this file for transitions and interactive behavior, Chrome verification, or a blind review. Examples use web terms. On other platforms, use the equivalents in SKILL.md §0.
 
 ---
 
-## 1. Motion discipline & 6 engineering guardrails
+## 1. Motion
 
-Default to **native CSS transitions/keyframes + tone-matched `cubic-bezier`** (e.g., crisp exponential ease-out `cubic-bezier(0.22, 1, 0.36, 1)` for responsive entrances; accelerated exits `30–40%` shorter than entrances). Do **not** blanket every UI transition in zero-initial-velocity `linear()` springs — reserve springs (`physics.js` / `motion.css`) for velocity-handoff drag/flick, sliding active indicators, or deliberately tactile widgets, and scale overshoot by area (large drawers/sheets ≤ 1–2%; small icons/pills up to 10–15%).
+Use **native CSS transitions and keyframes** with a `cubic-bezier` that fits the tone, e.g. `cubic-bezier(0.22, 1, 0.36, 1)` for entrances. Exits are `30–40%` shorter than entrances. Keep springs (`physics.js` / `motion.css`) for drag and flick with velocity handoff, sliding active indicators, and tactile widgets. Scale overshoot by area: large drawers and sheets ≤ 1–2%, small icons and pills up to 10–15%.
 
-Avoid these 6 real-world interaction bugs:
-1. **No layout-property animation**: never transition `width`, `height`, or `grid-template-columns` on content-bearing panels/sidebars (causes text squishing and reflow). Use `transform`, `opacity`, `clip-path: inset(...)`, or fixed-width inner content with outer clip.
-2. **No non-uniform scale on text/media**: never stretch text or images with mismatched `scale(sx, sy)` during container morphs.
-3. **Interruptible overlay exits**: never rely on bare `setTimeout` to hide modals/drawers (rapid toggle clicks leave overlays stuck). Cancel pending close timers on re-open or finish via `transitionend` + safe fallback.
-4. **Complete modal & lightbox a11y loop**: always set `html, body { overflow-x: clip }` and call `focus({ preventScroll: true })` when moving focus into a transitioning slide-over drawer (so the browser never horizontally scrolls toward an off-canvas `translateX(100%)` transform), store `{ triggerEl, triggerSelector }`, lock background scroll, close **only the topmost active overlay** on `Escape` (never double-dismiss an underlying detail view), support `ArrowLeft`/`ArrowRight` on gallery lightboxes without scrolling the background, and restore focus resiliently (`if (triggerEl?.isConnected && triggerEl.offsetParent !== null) triggerEl.focus(); else (document.querySelector(triggerSelector) || fallbackToolbarButton)?.focus();`) so `Escape` never drops focus to `<body>` even if filtering or submission re-rendered the trigger row.
-5. **Respectful `prefers-reduced-motion: reduce`**: strip translation, scale, and loops while preserving calm `120–160ms` `opacity`/color fades. Never use `animation-duration: 0.01ms !important` globally, and disable `:active` scale via `transform: none; scale: none;` (not `scale: 1`).
-6. **Zero-seam scroll & filter transitions**: pre-hide scroll-reveal elements before first paint (never flash-visible then fade-reset), and use absolute positioning + `pointer-events: none` on exiting clones so remaining grid/list items do not jump.
+Avoid these 6 bugs:
+1. **Animating layout.** Do not transition `width`, `height`, or `grid-template-columns` on panels with content, because text squeezes and reflows. Use `transform`, `opacity`, `clip-path: inset(...)`, or fixed-width content inside a clipping parent.
+2. **Stretching text or media.** Do not use mismatched `scale(sx, sy)` during container morphs.
+3. **Stuck overlays.** Do not hide modals or drawers with a bare `setTimeout`. Cancel pending close timers on re-open, or finish on `transitionend` with a fallback.
+4. **Broken modal focus.** Follow the focus, layer, and lightbox rules in [surfaces-and-usability.md](surfaces-and-usability.md) §2. `ArrowLeft`/`ArrowRight` in a lightbox must not scroll the background.
+5. **Reduced motion.** Under `prefers-reduced-motion: reduce`, remove translation, scale, and loops, and keep `120–160ms` opacity and color fades. Do not set `animation-duration: 0.01ms !important` globally. Disable `:active` scale with `transform: none; scale: none;`, not `scale: 1`.
+6. **Flashes and jumps.** Hide scroll-reveal elements before first paint. Give exiting clones absolute positioning and `pointer-events: none` so the remaining items do not jump.
 
-### Shared-element transitions (object continuity)
-Also known as Magic Move, container transform, hero animation, matched geometry, or shared layout animation: one object visibly travels from its old position and size to its new one, so the eye follows it instead of watching one screen fade out and another fade in.
+### Shared-element transitions
+One object travels from its old position and size to its new one. Also called Magic Move, container transform, hero animation, matched geometry, or shared layout animation.
 
-- **Use it for one object that persists across two states**: card → detail dialog/drawer/page, thumbnail → lightbox, cover or avatar → detail header, search chip → expanded field, mini player → full player, a filtered or re-sorted item gliding to its new slot. Morph that protagonist plus at most 1–2 parts attached to it (title, price); everything else rides the default root crossfade. **Skip it** when the two states share no object, on high-frequency updates (typing, live ticks, hover), and on dense workspaces where experts repeat the action all day — there a ≤ 150ms fade or an instant swap is faster.
-- **Native first, existing stack first**: same-document View Transitions (`document.startViewTransition`) run in current Chromium, Safari, and Firefox; cross-document MPA transitions (`@view-transition { navigation: auto; }`) have narrower support. Feature-detect both and treat them as enhancement (unsupported → instant update). In an existing codebase use the mechanism it already ships (Motion `layoutId`, Astro `transition:name`, the router's view-transition option) rather than adding a second one. Hand-rolled FLIP (measure first/last rect → invert with `transform` → play) is only for same-container moves, and must obey guardrail 2.
-- **Recipe** — name only the moving element, only for this transition:
+- **Use it when one object persists across two states**: card to detail, thumbnail to lightbox, cover or avatar to detail header, search chip to expanded field, mini player to full player, or a filtered or re-sorted item moving to its new slot. Morph that object plus at most 1–2 attached parts (title, price). Everything else uses the default root crossfade.
+- **Skip it** when the states share no object, on high-frequency updates (typing, live ticks, hover), and on dense workspaces where experts repeat the action all day. Use a ≤ 150ms fade or an instant swap there.
+- **Mechanism.** In an existing codebase, use what it ships (Motion `layoutId`, Astro `transition:name`, the router's view-transition option). Otherwise use View Transitions. Same-document transitions (`document.startViewTransition`) run in current Chromium, Safari, and Firefox. Cross-document transitions (`@view-transition { navigation: auto; }`) have narrower support. Feature-detect both and fall back to an instant update. Use hand-written FLIP only for moves within one container.
+- **Code.** Name only the moving element, only for this transition:
   ```js
   // Load data and decode images BEFORE calling: the page is frozen while `update` runs.
   function morph(fromEl, update, getToEl, name = 'subject') {
@@ -51,23 +52,31 @@ Also known as Magic Move, container transform, hero animation, matched geometry,
      Card → panel with different content keeps the default crossfade. */
   ::view-transition-old(subject), ::view-transition-new(subject) { animation: none; mix-blend-mode: normal; }
   ```
-- **Gotchas**: (1) a name must belong to exactly one rendered element in each state — a static `view-transition-name` on every card skips the whole transition (`InvalidStateError`), so name just in time as above; for many items reflowing at once (filter/sort) use `view-transition-name: match-element` + a shared `view-transition-class` where supported. (2) Snapshots are flat images: a title that changes font size scales as a blurred bitmap and crossfades into a doubled ghost — keep it the same size in both states (`width: fit-content` so its box matches) or leave text out of the morph and fade it in after the media lands. (3) The return trip restores filter, view mode, and scroll position **inside** the update callback, so the card is captured where the user left it. (4) On a native `<dialog>`, run the return morph from a `keydown` Escape handler that calls `preventDefault()` — the `cancel` event cannot always be prevented, so the dialog closes before the old state is captured and the morph collapses into a fade. (5) Duration follows travel distance: 200–250ms for in-place moves, 280–400ms for card → detail, the return 30–40% shorter; no overshoot on large surfaces. (6) Reduced motion leaves the element unnamed, so only a short root crossfade remains.
+- **Details**:
+  1. A name belongs to exactly one rendered element in each state. A static `view-transition-name` on every card skips the whole transition (`InvalidStateError`). For many items reflowing at once, use `view-transition-name: match-element` with a shared `view-transition-class` where supported.
+  2. Snapshots are flat images, so a title that changes font size blurs and doubles. Keep it the same size in both states (`width: fit-content`), or leave it out and fade it in after the media lands.
+  3. On return, restore filter, view mode, and scroll position **inside** the update callback.
+  4. On a native `<dialog>`, run the return morph from a `keydown` Escape handler that calls `preventDefault()`. The `cancel` event cannot always be prevented, and then the dialog closes before the old state is captured.
+  5. Use 200–250ms for in-place moves and 280–400ms for card to detail. The return is 30–40% shorter. No overshoot on large areas.
+  6. Under reduced motion the element stays unnamed, so only a short root crossfade runs.
 
 ---
 
-## 2. Optional zero-dependency primitives (`primitives/`)
+## 2. Optional primitives (`primitives/`)
 
-Import or copy only the specific file your interaction needs — zero aesthetic CSS bundled:
-- **`physics.js`**: analytical frame-rate-independent 2nd-order spring (`stepSpring`), `FORMA_PHYSICS` (`crisp` / `balanced` / `bouncy`), `attachTactileLens` (sliding active pill/tab indicator), `attachDragSpring` (pointer velocity handoff + rubber clamping).
-- **`motion.css`**: CSS `linear()` spring curves (`--f-ease-spring-crisp/balanced/bouncy`), `.f-intent-zone` / `.f-intent-target` hover/focus/touch-safe reveal base, respectful reduced-motion defaults.
-- **`safe-triangle.js`**: `createSafeTriangleMenu` (`110ms` open delay, `220ms` close delay, geometric diagonal Safe Triangle from parent row to submenu).
-- **`intent.js`**: `initIntentZones` (scroll-proximity reveal) and `createThemeController` (click-origin circular View Transition helper).
+Zero dependencies, no visual styling. Import or copy only the file you need:
+- **`physics.js`**: frame-rate-independent spring (`stepSpring`), presets `FORMA_PHYSICS` (`crisp` / `balanced` / `bouncy`), sliding active pill or tab indicator (`attachTactileLens`), drag with velocity handoff and rubber clamping (`attachDragSpring`).
+- **`motion.css`**: CSS `linear()` spring curves (`--f-ease-spring-crisp/balanced/bouncy`), `.f-intent-zone` / `.f-intent-target` reveal for hover, focus, and touch, reduced-motion defaults.
+- **`safe-triangle.js`**: `createSafeTriangleMenu` (`110ms` open delay, `220ms` close delay, Safe Triangle from parent row to submenu).
+- **`intent.js`**: `initIntentZones` (reveal on scroll proximity) and `createThemeController` (View Transition that spreads from the click).
 
 ---
 
-## 3. Real-Chrome visual verification (`check_visual.mjs`)
+## 3. Real-Chrome verification (`check_visual.mjs`)
 
-Match `--size` to the product's actual target viewport(s) instead of assuming two fixed ratios: single-device apps check only that device; responsive web checks primary + opposite viewport (plus `1280x720` 16:9 laptop or `tablet` `768x1024` when multi-column/dense layouts carry risk). Without `--size` a run covers `desktop,mobile`. `--size` accepts `desktop` (`1440x900`), `tablet` (`768x1024`), `mobile`/`phone` (`390x844`), or any `WxH[@dprx][:desktop|:mobile]` (`1280x720`, `400x600@2x`, `960x480:desktop`): DPR defaults to 2, and a size whose short side is ≤ 520px is emulated as a touch phone unless `:desktop` overrides it (`:mobile` forces touch on any size). Screenshots are `<viewport>--hero.png`, `--full.png`, and one `--<label>.png` per chain that runs to its end; when two requested sizes share a name, the DPR and/or mode is appended (`960x600-1x--hero.png`, `960x480-mobile--hero.png`).
+Set `--size` to the product's target viewports. A single-device app checks only that device. Responsive web checks the primary and opposite viewports, plus `1280x720` or `tablet` for multi-column or dense layouts. The default is `desktop,mobile`.
+
+`--size` accepts `desktop` (`1440x900`), `tablet` (`768x1024`), `mobile`/`phone` (`390x844`), or any `WxH[@dprx][:desktop|:mobile]` (`1280x720`, `400x600@2x`, `960x480:desktop`). DPR defaults to 2. A size whose short side is ≤ 520px is emulated as a touch phone unless you add `:desktop`. `:mobile` forces touch on any size. Screenshots are `<viewport>--hero.png`, `--full.png`, and one `--<label>.png` per chain that runs to its end. When two sizes share a name, the DPR or mode is appended (`960x600-1x--hero.png`, `960x480-mobile--hero.png`).
 
 ```bash
 node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
@@ -77,49 +86,59 @@ node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
   --out .forma-ui/shots
 ```
 
-**`--steps "[@scope] [label:] action; action; …"`** (repeatable) — **one chain = one audited state**: actions check that their target is really operable as they run, `expect` checks explicit outcomes, and the full visual audit runs once at the end of the chain. To audit a middle state of a flow, split it into several chains.
-- `click <selector>`: scrolls only when the target is not fully in view, then requires it to be visible, enabled (`:disabled`, including disabled fieldsets, fails), not inert, accepting pointer events, and hit at its center — a hit on a descendant or on a transparent layer that receives input counts. Touch viewports tap. A covered target fails and names the element on top; an in-view target under a fixed bar counts as covered, so `scroll <selector>` first where a user would scroll it clear.
-- `hover <selector>`: a real pointer move after the same hit test; N/A on touch viewports.
-- `fill <selector> <value>`: the first whitespace splits selector and value (the value keeps its inner spaces; omit it to clear). Works on text inputs, textareas, and `<select>` (the value must match an enabled `<option>`); disabled, read-only, hidden, or unsupported targets fail and the value is left untouched.
-- `key <name>`: `Enter`, `Escape`, `Tab`, `Space`, `Backspace`, `Delete`, `Home`, `End`, `ArrowLeft`/`Up`/`Right`/`Down`, or one printable character. Key combinations and function keys are not supported yet.
-- `scroll <px|selector>`: real scrolling (the browser fires its own events), then waits for it to settle. `wait <ms>`: whole milliseconds.
-- `expect <selector>` / `expect !<selector>`: polls up to 1000ms (every 50ms) until at least one match is visually visible — rendered size, `display`, `visibility`, opacity; pointer events do not matter — or, with `!`, none is; two consecutive passes are required. Assert the painted layer, not a transparent click target. An invalid selector fails the step instead of counting as zero matches. A chain without `expect` only proves its actions ran and its state passed the visual audit — never that the business outcome happened.
-- `@scope`: `@mobile` / `@desktop` select by device mode; `@1280x720`, `@960x480:desktop`, `@960x600@1x`, or a viewport name select by the parsed size, where an unspecified DPR or mode matches any. Out-of-scope chains are reported as skipped. A scope matching no requested viewport, or steps with no action this run can perform, is a usage error (exit 1). A chain whose only applicable actions are `wait` next to an N/A action is N/A as a whole and never counts as verified.
-- `label:` (ASCII colon, no spaces) names the state; its screenshot uses the label lowercased with each run of characters outside `a–z 0–9 _ -` turned into one `-` (`Café.1` → `caf-1`; an all-non-Latin label falls back to `state`). Repeats become `-2`, `-3`, unlabeled chains are `state`, `state-2`, …, and a `hero` or `full` label is suffixed so it never overwrites those shots.
+**`--steps "[@scope] [label:] action; action; …"`** is repeatable. **One chain audits one state**: the full visual audit runs once, at the end of the chain. To audit a state in the middle of a flow, split the flow into several chains.
+- `click <selector>`: scrolls only if the target is not fully in view. The target must be visible, enabled (a disabled fieldset counts as disabled), not inert, accepting pointer events, and hit at its center. A hit on a descendant or a transparent input layer counts. Touch viewports tap. A covered target fails and the report names the element on top. If a fixed bar covers the target, `scroll <selector>` first.
+- `hover <selector>`: a real pointer move after the same hit test. N/A on touch viewports.
+- `fill <selector> <value>`: the first whitespace splits selector and value. Omit the value to clear. Works on text inputs, textareas, and `<select>` (the value must match an enabled `<option>`). Disabled, read-only, hidden, or unsupported targets fail.
+- `key <name>`: `Enter`, `Escape`, `Tab`, `Space`, `Backspace`, `Delete`, `Home`, `End`, `ArrowLeft`/`Up`/`Right`/`Down`, or one printable character. No key combinations or function keys.
+- `scroll <px|selector>`: real scrolling, then waits for it to settle. `wait <ms>`: whole milliseconds.
+- `expect <selector>` / `expect !<selector>`: polls every 50ms for up to 1000ms until at least one match is visible (size, `display`, `visibility`, opacity), or none is. It needs two consecutive passes. Assert the painted layer, not a transparent click target. An invalid selector fails the step. Without `expect`, a chain proves only that its actions ran and its state passed the visual audit.
+- `@scope`: `@mobile` / `@desktop` select by device mode. `@1280x720`, `@960x480:desktop`, `@960x600@1x`, or a viewport name select by size, and an omitted DPR or mode matches any. Out-of-scope chains are reported as skipped. A scope that matches no viewport, or steps with no applicable action, exits 1. A chain whose only applicable actions are `wait` beside an N/A action is N/A.
+- `label:` (ASCII colon, no spaces) names the state. Its screenshot uses the lowercased label with each run of characters outside `a–z 0–9 _ -` turned into one `-` (`Café.1` becomes `caf-1`, and an all-non-Latin label becomes `state`). Repeats get `-2`, `-3`. Unlabeled chains are `state`, `state-2`, and so on. `hero` and `full` labels get a suffix.
 
-**Execution & report**:
-- Each viewport starts in its own fresh browser context, so cookies and storage are not shared across viewports (earlier versions shared one session per run: sign in or seed state per viewport, e.g. with a scoped chain). Chains run in order on that viewport's page, so each starts from the state the previous one left.
-- The initial load and every chain wait for main-frame navigation plus document, stylesheet, script, image, and webfont requests under one budget (default 15s, recorded as `resourceBudgetMs`); XHR, fetch, media, and streams never hold the audit. A click that navigates is followed into the new document before the next action, without replaying it.
-- Hard failures, per viewport and per state, each attributed to the phase that caused it: navigation errors or document status ≥ 400; failed or timed-out document, stylesheet, script, or image requests; webfont load failures (`document.fonts`); console errors and uncaught exceptions; broken images; horizontal overflow (`scrollWidth − clientWidth` of the scrolling element), stray `scrollX`, and on phones a layout width that ignores the device width; open dialogs or overlays out of view; overlapping or occluded controls in the active modal layer and open overlays; unreadable contrast.
-- A failing action (missing, hidden, disabled, or covered target, failed `expect`, unusable page) stops that viewport's remaining chains (`not-run`) and keeps the evidence (action results and reason, but no state screenshot); other viewports still run. Visual failures do not stop later chains.
-- `report.json` keeps one capture per viewport: `initial` with its own verdict, `screenshots.states[]` (status `passed` / `failed` / `skipped` / `n/a` / `not-run`, per-action results, the state's own audit and resources), and the viewport's overall `passed` (initial plus every state that ran; `skipped`, `n/a`, and `not-run` states verify nothing, and the console header counts them apart). The `full` shot and the bottom-bar scroll check never touch an audited state: single-screen pages reuse the hero, tall pages without steps are shot after the initial audit is sealed, and tall pages with steps use a separate one-off page.
-- Exit `0`: every applicable check passed. `2`: a check failed (report written). `1`: arguments, configuration, target, or zero-applicable-step errors, or a checker fault; an old `report.json` in the output folder is removed first, so a stale PASS can never be read as this run's result.
+**Execution and report**:
+- Each viewport starts in its own browser context, so sign in or seed state per viewport, e.g. with a scoped chain. Chains run in order on that viewport's page, each from the state the previous one left.
+- The initial load and every chain wait for navigation plus document, stylesheet, script, image, and webfont requests under one budget (default 15s, recorded as `resourceBudgetMs`). XHR, fetch, media, and streams do not hold the audit. A click that navigates is followed into the new document before the next action.
+- Hard failures, per viewport and state:
+  - navigation errors or document status ≥ 400
+  - failed or timed-out document, stylesheet, script, or image requests, and webfont load failures (`document.fonts`)
+  - console errors, uncaught exceptions, broken images
+  - horizontal overflow, stray `scrollX`, and on phones a layout width that ignores the device width
+  - open dialogs or overlays out of view, and overlapping or occluded controls
+  - unreadable contrast
+- A failing action stops that viewport's remaining chains (`not-run`) and saves the action results and reason, but no state screenshot. Other viewports still run. Visual failures do not stop later chains.
+- `report.json` has one capture per viewport: `initial` with its own verdict, `screenshots.states[]` (status `passed` / `failed` / `skipped` / `n/a` / `not-run`, action results, the state's audit and resources), and an overall `passed`. States marked `skipped`, `n/a`, or `not-run` verify nothing.
+- Exit `0`: every applicable check passed. `2`: a check failed and the report was written. `1`: bad arguments, configuration, or target, no applicable step, or a checker fault. The old `report.json` is removed at the start of each run.
 
-Clear all visual-truth failures first: console/page errors, failed documents, stylesheets, scripts, and images, broken images (on initial load and every `--steps` interactive state), horizontal overflow at target viewports, overlapping or occluded controls, webfont load failures, and unreadable text contrast. Also inspect and clear `[ADVISORY]` diagnostics (accidental `10–80px` single-screen vertical spills, fold-sliced headings/CTAs at `1440×900` / `1280×720` / `390×844`, CJK 1–2 char orphan tail lines, high bordered-box/pill density, `Escape` dropping focus to `<body>`, plus AI-slop advisories: linkless explanatory footers, long (4+ item) or per-row repeated `·` chains, CJK text in a bare `monospace` stack with no explicit CJK partner, `01 /` & ALL-CAPS kickers / `FIG. 01` hero stickers, decorative `border-left` strips, boxed right-column split hero frames, unbalanced heading wraps or CJK words split across heading lines, clipped table cells/row actions, card-in-card nesting, flat text-only tiles, orphan option-grid cells, grid holes, empty first-screen bands, small reading/control text, and bottom bars covering content).
+Clear hard failures first, then the `[ADVISORY]` lines:
+- **Layout**: accidental `10–80px` vertical spills, headings or primary actions cut at the fold, clipped table cells or row actions, orphan option-grid cells, grid holes, empty first-screen bands, bottom bars covering content.
+- **Text**: CJK last lines of 1–2 characters, unbalanced heading wraps, CJK words split across heading lines, small reading or control text, CJK in bare `monospace`.
+- **Template habits**: linkless footers, `·` chains that are long (4+ items) or repeated per row, `01 /` and ALL-CAPS kickers, `FIG. 01` hero labels, `border-left` strips, boxed right-column split heroes, card-in-card nesting, flat text-only tiles, many bordered boxes or pills.
+- **Focus**: `Escape` dropping focus to `<body>`.
 
-**Multi-view & stateful flow checklist**: when an app spans multiple views, filters, view toggles, detail pages, or lightboxes, do not stop at `hero.png` — chain `--steps` (one chain per state to audit; the same chains run on `desktop`, `1280x720`, and `mobile`) and assert each outcome with `expect`:
-- Lead/home hierarchy (dominant cover/lead focal point, sequenced progression, mixed portrait/landscape framing, uneven title lengths);
-- Index filter + `Grid ↔ List` toggle confirming the active filter persists and List mode scans compactly in aligned columns;
-- Scroll down in index (`scrollY > 0`) → open detail view (starts at top, shows full metadata/essay/gallery/captions) → open lightbox (`object-fit: contain`) → `key ArrowRight` (image & caption step) → `key Escape` (`expect !.lightbox; expect .detail`: closes the lightbox only) → return to index and assert the restored view mode and filter with `expect` on the page's own markers (e.g. `expect .index[data-view=list]`, `expect [data-filter=prints][aria-pressed=true]`), then compare the state's `scrollY` in `report.json` with the scroll position before opening.
-- Shared-element morphs: temporarily multiply the morph duration ~10× and capture mid-flight frames both ways (`--steps "open-mid: click #card-3; wait 1000"`, then the return via the same Escape/close path users take) — the media travels without stretching, no title doubles or blurs, nothing unrelated flies. The recipe's `console.error` turns a skipped transition (duplicate name, slow callback) into a reported `err`.
+**Multi-view apps.** Write one chain per state, run the same chains on `desktop`, `1280x720`, and `mobile`, and assert each outcome with `expect`:
+- Home: dominant lead, reading rhythm, mixed portrait and landscape framing, uneven title lengths.
+- Index: the active filter persists across the `Grid ↔ List` toggle, and List scans in aligned columns.
+- Round trip: scroll the index, open a detail (starts at the top, shows metadata, gallery, and captions), open the lightbox (`object-fit: contain`), `key ArrowRight` (image and caption step), then `key Escape` (`expect !.lightbox; expect .detail`). Return to the index and assert the view and filter (e.g. `expect .index[data-view=list]`, `expect [data-filter=prints][aria-pressed=true]`). Compare `scrollY` in `report.json` with the position before opening.
+- Shared-element morphs: temporarily multiply the duration ~10× and capture mid-flight frames both ways (`--steps "open-mid: click #card-3; wait 1000"`, then the return through the user's Escape or close path). The media does not stretch, no title doubles or blurs, and nothing unrelated moves. A skipped transition shows up as a reported `err`.
 
-Then **open every PNG at 100%** and verify what automation misses:
-1. **3-second & Don't-make-me-read test**: on non-reading UIs, protagonist, state, and primary action must be scannable by layout, visual magnitude, and keywords alone — if understanding the screen requires reading prose sentences (fails 480px masked-text scan), simplify and encode visually.
-2. **Wrapping & orphans**: no stray 1–2 char CJK orphan lines, no broken numbers+units, no clipped labels.
-3. **Numeric-to-visual calibration**: gauges, needle positions, progress bars, and summary counters match their printed numbers accurately, and paired tabular numbers align cleanly across rows.
-4. **Calm & hierarchy**: no card-in-card clutter, no repeated noisy status pills, aligned vertical anchor lines, and zero redundant helper copy that fails the deletion test.
-5. **Interactive & narrow-viewport parity**: the same chains run on every viewport (scope the ones whose controls differ with `@mobile` / `@desktop`), so overlays/drawers open and close cleanly on each (`expect` / `expect !`, plus `Escape` + focus return) and inputs/primary actions stay reachable on the narrowest supported viewport.
+Then **open every PNG at 100%** and check:
+1. **3-second test.** On non-reading UIs, the main subject, state, and primary action are clear from layout, size, and keywords, also at 480px with text masked.
+2. **Wrapping.** No CJK last lines of 1–2 characters, no split number and unit, no clipped labels.
+3. **Graphics match numbers.** Gauges, needles, progress bars, and summary counters match their printed values, and tabular numbers align across rows.
+4. **Hierarchy.** No card inside a card, no repeated status pills, aligned vertical edges, no helper copy that fails the deletion test.
+5. **Narrow viewports.** Overlays open and close, focus returns after `Escape`, and inputs and primary actions stay reachable at the narrowest supported size. Scope chains with `@mobile` / `@desktop` where controls differ.
 
 ---
 
-## 4. Independent blind visual & UX review protocol
+## 4. Blind visual and UX review
 
-For new screens, major overhauls, or read-only reviews (skip for small explicit edits):
+For new screens, overhauls, and read-only reviews. Skip it for small explicit edits.
 
-- **Handoff package & strict reviewer isolation**: give a fresh subagent (zero build history) ONLY the screenshots (desktop + mobile + key states), the user's original task brief, explicit constraints/brand invariants, and the path to `<skill>/references/mechanisms-and-verify.md` (Section 4). Explicitly instruct the reviewer subagent: *"Follow ONLY this review checklist and inspect ONLY the provided PNG screenshots — do NOT read HTML/CSS/JS source files and do NOT load other globally installed UI skills."* **Do not** pass source code, rationalizations, or prior scores.
-- **Reviewer checks (in order)**:
-  1. **Veto check** (blocks shipping, caps score ≤ 7): unreadable text at 100%, placeholder visual/copy, failing the **"swap the product name"** test (swapping to an unrelated product still looks unchanged on a persuasion page, or missing operational focus on a workspace), or failing the **3-second test** at 480px thumbnail width.
-  2. **Defects & AI-slop check**: broken states, boxed-in-box nesting, repeated colored pills, awkward CJK wraps, weak focus/error recovery, linkless spec-recap/explanatory `<footer>`s, long, mixed-type, or slogan `·` chains (short 2–3 item same-kind metadata and name 间隔号 are fine), `01 /` or ALL-CAPS English kickers over Chinese headings, `FIG. 01 / PLATE 01` hero stickers, CJK small text left to a bare `monospace` fallback, decorative `border-left` colored patches, default 50/50 boxed-photo split heroes, or lukewarm beige-terracotta single-skin convergence.
-  3. **Craft & retention**: list top ≤ 5 concrete fixes by impact (position → evidence → observable pass criterion), plus **1–2 strengths to preserve** so revisions do not flatten distinctive choices.
-  4. **Score (1–10)** on new screens/overhauls (no score on brownfield polish — audit strictly against existing brand spec instead).
-- **UX walkthrough** (when the screen has forms, filters, or multi-step flows): verify from the live page that a primary task completes, persists/updates state cleanly, and recovers from invalid input.
+- **What the reviewer gets.** A fresh subagent gets the screenshots (desktop, mobile, key states), the user's original brief, brand constraints, and the path to `<skill>/references/mechanisms-and-verify.md` §4. Do not pass source code, your reasoning, or earlier scores. Tell it: *"Follow ONLY this review checklist and inspect ONLY the provided PNG screenshots. Do NOT read HTML/CSS/JS source files and do NOT load other globally installed UI skills."*
+- **Checks, in order**:
+  1. **Veto** (blocks shipping, caps the score at 7): text unreadable at 100%, placeholder visuals or copy, a persuasion page that still works after swapping in another product's name, a workspace with no operational focus, or a failed **3-second test** at 480px.
+  2. **Defects**: broken states, weak focus or error recovery, awkward CJK wraps, default 50/50 boxed-photo heroes, a beige-terracotta palette the product does not justify, and the template habits listed in §3.
+  3. **Fixes and strengths**: at most 5 fixes by impact, each with position, evidence, and an observable pass criterion, plus 1–2 strengths to preserve.
+  4. **Score (1–10)** for new screens and overhauls. For existing-codebase polish, audit against the brand spec without a score.
+- **UX walkthrough** (forms, filters, multi-step flows): on the live page, check that a primary task completes, saves its state, and recovers from invalid input.
