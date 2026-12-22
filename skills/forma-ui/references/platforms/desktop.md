@@ -23,7 +23,7 @@ Read this file for native macOS (SwiftUI, AppKit), Windows (WinUI 3, WPF, WinFor
 | Materials | Vibrancy on sidebar and toolbar only; content opaque | Mica on title bar/nav pane, Acrylic on transient surfaces; content opaque | Flat, system palette |
 
 - **Cross-platform shells.** Content keeps one brand and chrome follows the host OS. Per OS, switch the caption-button side and safe inset, menu location (macOS global menu bar, or in-window menu or command bar), shortcut modifier (`⌘` or `Ctrl`), dialog button order, settings location, and system font. In Electron, `titleBarStyle: 'hiddenInset'` (macOS) and `titleBarOverlay` (Windows) keep native controls. In Tauri, use `decorations` and `data-tauri-drag-region`. Every custom title bar has a draggable region, and controls inside it set `-webkit-app-region: no-drag`.
-- **Never mix OS chrome.** No traffic lights on Windows, caption buttons on macOS, or hamburger menus on macOS.
+- **Never mix OS chrome.** No macOS traffic lights on Windows, and no Windows caption buttons or hamburger menus on macOS.
 
 ## 3. Layout and resizing
 
