@@ -7,7 +7,7 @@ import test from 'node:test';
 import { FORMA_PHYSICS, stepSpring, computeVelocityDeform } from '../skills/forma-ui/primitives/physics.js';
 import { computeSafeTriangle, pointInTriangle } from '../skills/forma-ui/primitives/safe-triangle.js';
 import { parseViewportSpec } from '../skills/forma-ui/scripts/check_visual.mjs';
-import { findChromeBinary } from '../skills/forma-ui/scripts/chrome_cdp.mjs';
+import { findChromeBinary, launchChrome, startLocalStaticServer } from '../skills/forma-ui/scripts/chrome_cdp.mjs';
 import { buildSvgSprite, inspectImageBuffer } from '../skills/forma-ui/scripts/fetch_assets.mjs';
 
 const ROOT = path.resolve('.');
@@ -258,6 +258,76 @@ test('site: one multi-viewport run opens and closes the menu with asserted state
     assert.equal(menu.actions.at(-1).action, 'expect');
     assert.equal(menu.actions.at(-1).status, 'done');
     for (const label of ['menu', 'closed']) assert.ok(fs.existsSync(path.join(out, `${c.fileId}--${label}.png`)), `${c.fileId}--${label}.png`);
+  }
+});
+
+test('site: a resize while the intro tears are moving never leaves seam handles stacked', { timeout: 60000 }, async (t) => {
+  const siteRoot = path.join(ROOT, 'site');
+  const server = await startLocalStaticServer(siteRoot);
+  const browser = await launchChrome({});
+  // Fire one resize as soon as the first seam leaves the edge it starts from
+  const resizeMidIntro = `(() => {
+    let start = null;
+    const watch = () => {
+      const seam = document.querySelector('.seam');
+      const at = seam && seam.style.transform;
+      if (at && start === null) start = at;
+      if (at && at !== start) {
+        window.midIntroResize = true;
+        window.dispatchEvent(new Event('resize'));
+        return;
+      }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  })()`;
+  try {
+    for (const [name, width, height, isMobile, axis] of [
+      ['mobile', 390, 844, true, 'top'],
+      ['desktop', 1280, 720, false, 'left'],
+    ]) {
+      await t.test(name, async () => {
+        const page = await browser.cdp.createPage();
+        await page.setViewport(width, height, 1, isMobile);
+        await page.send('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
+        await page.send('Page.addScriptToEvaluateOnNewDocument', { source: resizeMidIntro });
+        await page.navigate(server.urlFor(path.join(siteRoot, 'index.html')));
+        const read = async () =>
+          JSON.parse(
+            await page.evaluate(`JSON.stringify({
+              resized: window.midIntroResize === true,
+              inert: document.getElementById('seams').inert,
+              at: [...document.querySelectorAll('.knob')].map((k) => k.getBoundingClientRect().${axis}),
+            })`),
+          );
+        const settled = async () => {
+          let prev = null;
+          for (let i = 0; i < 100; i++) {
+            const cur = await read();
+            if (cur.resized && prev && JSON.stringify(cur.at) === JSON.stringify(prev.at)) return cur;
+            prev = cur;
+            await new Promise((r) => setTimeout(r, 100));
+          }
+          return assert.fail(`${name}: seams never came to rest`);
+        };
+        const assertSpread = ({ at, inert }, length, when) => {
+          assert.equal(at.length, 3);
+          assert.equal(inert, false, `${when}: handles stay inert`);
+          for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] >= 60, `${when}: handles too close: ${at}`);
+          assert.ok(at[0] >= 0 && at.at(-1) + 40 <= length, `${when}: handle outside the viewport: ${at}`);
+        };
+        const length = isMobile ? height : width;
+        assertSpread(await settled(), length, 'after the intro');
+
+        // e.g. a phone's address bar showing, or a narrower window
+        await page.setViewport(isMobile ? width : width - 200, isMobile ? height - 120 : height, 1, isMobile);
+        await new Promise((r) => setTimeout(r, 200));
+        assertSpread(await settled(), isMobile ? height - 120 : width - 200, 'after a later resize');
+      });
+    }
+  } finally {
+    await browser.close();
+    await server.close();
   }
 });
 

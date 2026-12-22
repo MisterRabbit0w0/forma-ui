@@ -396,6 +396,7 @@ function tick(ts) {
   }
   render();
   if (active) raf = requestAnimationFrame(tick);
+  else if (!introTimer) seamHost.inert = false;
 }
 
 function bounds(s) {
@@ -403,6 +404,17 @@ function bounds(s) {
   const lo = i > 0 ? seams[i - 1].x + gap() : 0;
   const hi = i < seams.length - 1 ? seams[i + 1].x - gap() : size;
   return { i, lo, hi: Math.max(lo, hi) };
+}
+
+/* Keep resting places a gap apart and inside the viewport. This compares targets,
+   not current positions: seams in flight are still close together. */
+function fitTargets() {
+  const staying = seams.filter((s) => !s.removing);
+  staying.forEach((s, i) => {
+    const lo = i > 0 ? staying[i - 1].target + gap() : 0;
+    const hi = size - gap() * (staying.length - 1 - i);
+    s.target = Math.max(lo, Math.min(hi, s.target));
+  });
 }
 
 function createSeam(at) {
@@ -619,13 +631,19 @@ function markTouched() {
 measure();
 window.addEventListener('resize', () => {
   measure();
-  for (const s of seams) s.target = Math.min(bounds(s).hi, Math.max(bounds(s).lo, s.target));
+  // before the intro lands, every seam still waits at the edge: nothing to fit yet
+  if (!introTimer) {
+    fitTargets();
+    kick();
+  }
   render();
 });
 
 // open with every tear already sweeping in from the edge, so the first
 // screen reads as four product styles side by side rather than one
 for (let i = 0; i < MAX_SEAMS; i++) addSeamFromEnd();
+// the handles start stacked at that edge; they take input once the tears come to rest
+seamHost.inert = true;
 function landIntro() {
   if (axis === 'x') {
     spreadEvenly(true);
