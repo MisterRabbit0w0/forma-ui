@@ -101,7 +101,8 @@ export function findChromeBinary(explicitPath = null) {
   const override = explicitPath || process.env.CHROME_PATH;
   if (override) {
     if (isExecutableFile(override)) return override;
-    throw new Error(`CHROME_PATH is set to "${override}", but no executable was found there.`);
+    const source = explicitPath ? '--chrome' : 'CHROME_PATH';
+    throw new Error(`${source} points to "${override}", but no executable was found there.`);
   }
 
   const platform = process.platform;
@@ -340,8 +341,15 @@ export class CDPClient {
     });
   }
 
-  async createPage() {
-    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' });
+  /**
+   * Open a new tab. Pass `browserContextId` (from createBrowserContext) to place it in an
+   * isolated context with its own cookies, storage, and cache.
+   */
+  async createPage(options = {}) {
+    const { browserContextId } = options;
+    const params = { url: 'about:blank' };
+    if (browserContextId) params.browserContextId = browserContextId;
+    const { targetId } = await this.send('Target.createTarget', params);
     const { sessionId } = await this.send('Target.attachToTarget', {
       targetId,
       flatten: true,
@@ -349,6 +357,21 @@ export class CDPClient {
     const page = new CDPPage(this, targetId, sessionId);
     await page.init();
     return page;
+  }
+
+  /** Create an isolated (incognito-like) browser context; dispose it with disposeBrowserContext. */
+  async createBrowserContext() {
+    const { browserContextId } = await this.send('Target.createBrowserContext', { disposeOnDetach: true });
+    return browserContextId;
+  }
+
+  async disposeBrowserContext(browserContextId) {
+    if (!browserContextId || this.closed) return;
+    try {
+      await this.send('Target.disposeBrowserContext', { browserContextId }, undefined, 10000);
+    } catch {
+      // ignore: the context may already be gone with the browser
+    }
   }
 
   async _ensureDefaultPage() {
@@ -443,107 +466,72 @@ export class CDPPage {
     });
   }
 
+  /**
+   * Navigate the page. With `wait: false` it resolves as soon as Chrome commits (or rejects)
+   * the navigation and returns `{ frameId, loaderId, errorText }`, so callers can run their own
+   * settle logic. Otherwise it waits for the load event and webfonts under ONE shared deadline
+   * (`timeoutMs`) — no fixed idle or font timeouts stacked on top of each other.
+   */
   async navigate(url, options = {}) {
-    const { timeoutMs = 30000, networkIdleMs = 260, maxIdleWaitMs = 3500, settleMs = 220 } = options;
+    const { timeoutMs = 30000, wait = true, settleMs = 220 } = options;
+    const deadline = Date.now() + timeoutMs;
 
     let loadResolve;
     const loadPromise = new Promise((resolve) => {
       loadResolve = resolve;
     });
-
-    const inflight = new Set();
-    let idleTimer = null;
-    let idleResolve = null;
-
-    const resetIdle = () => {
-      if (idleTimer) clearTimeout(idleTimer);
-      if (inflight.size === 0 && idleResolve) {
-        idleTimer = setTimeout(() => {
-          if (idleResolve) {
-            const r = idleResolve;
-            idleResolve = null;
-            r();
-          }
-        }, networkIdleMs);
-      }
-    };
-
     const unsubLoad = this.on('Page.loadEventFired', () => loadResolve());
-    const unsubReq = this.on('Network.requestWillBeSent', (p) => {
-      if (p?.requestId) {
-        inflight.add(p.requestId);
-        if (idleTimer) clearTimeout(idleTimer);
-      }
-    });
-    const unsubDone = this.on('Network.loadingFinished', (p) => {
-      if (p?.requestId) {
-        inflight.delete(p.requestId);
-        resetIdle();
-      }
-    });
-    const unsubFail = this.on('Network.loadingFailed', (p) => {
-      if (p?.requestId) {
-        inflight.delete(p.requestId);
-        resetIdle();
-      }
-    });
 
     try {
       const nav = await this.send('Page.navigate', { url }, timeoutMs);
+      if (!wait) return nav;
       if (nav.errorText) {
         throw new Error(`Navigation failed for ${url}: ${nav.errorText}`);
       }
 
-      // Wait for load event with timeout safeguard
-      await Promise.race([
-        loadPromise,
-        new Promise((resolve) => setTimeout(resolve, Math.min(timeoutMs, 15000))),
-      ]);
+      const remaining = () => Math.max(0, deadline - Date.now());
+      let loadTimer = null;
+      await Promise.race([loadPromise, new Promise((resolve) => (loadTimer = setTimeout(resolve, remaining())))]);
+      clearTimeout(loadTimer);
 
-      // Wait briefly for network idle (bounded so long-polling pages never hang)
-      if (inflight.size > 0) {
-        await Promise.race([
-          new Promise((resolve) => {
-            idleResolve = resolve;
-            resetIdle();
-          }),
-          new Promise((resolve) => setTimeout(resolve, maxIdleWaitMs)),
-        ]);
+      // Webfonts + two animation frames, bounded by what is left of the same deadline
+      const left = remaining();
+      if (left > 0) {
+        await this.evaluate(
+          `(async () => {
+            try {
+              if (document.fonts && document.fonts.ready) {
+                await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, ${left}))]);
+              }
+            } catch {}
+            await Promise.race([
+              new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+              new Promise(r => setTimeout(r, 100)),
+            ]);
+          })()`,
+          { timeoutMs: left + 1000, userGesture: false },
+        ).catch(() => {});
       }
 
-      // Wait for fonts + two animation frames
-      await this.evaluate(
-        `(async () => {
-          try {
-            if (document.fonts && document.fonts.ready) {
-              await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]);
-            }
-          } catch {}
-          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        })()`,
-      ).catch(() => {});
-
-      if (settleMs > 0) {
-        await new Promise((r) => setTimeout(r, settleMs));
+      const settle = Math.min(settleMs, remaining());
+      if (settle > 0) {
+        await new Promise((r) => setTimeout(r, settle));
       }
+      return nav;
     } finally {
-      if (idleTimer) clearTimeout(idleTimer);
       unsubLoad();
-      unsubReq();
-      unsubDone();
-      unsubFail();
     }
   }
 
   async evaluate(expression, options = {}) {
-    const { awaitPromise = true, returnByValue = true, timeoutMs = 30000 } = options;
+    const { awaitPromise = true, returnByValue = true, timeoutMs = 30000, userGesture = true } = options;
     const res = await this.send(
       'Runtime.evaluate',
       {
         expression,
         awaitPromise,
         returnByValue,
-        userGesture: true,
+        userGesture,
       },
       timeoutMs,
     );
@@ -653,6 +641,8 @@ export async function launchChrome(options = {}) {
 
   installGlobalCleanup();
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'forma-ui-chrome-'));
+  // Chrome refuses to start its sandbox as root (containers, some CI images)
+  const runningAsRoot = process.platform === 'linux' && typeof process.getuid === 'function' && process.getuid() === 0;
 
   const args = [
     '--headless=new',
@@ -666,12 +656,15 @@ export async function launchChrome(options = {}) {
     '--hide-scrollbars',
     '--disable-background-networking',
     '--disable-background-timer-throttling',
+    // Windows can mark a headless window occluded and hide its page, which pauses
+    // requestAnimationFrame and freezes JS-driven layouts mid-animation.
+    '--disable-backgrounding-occluded-windows',
     '--disable-breakpad',
     '--disable-client-side-phishing-detection',
     '--disable-default-apps',
     '--disable-dev-shm-usage',
     '--disable-extensions',
-    '--disable-features=Translate,BackForwardCache,AcceptCHFrame,MediaRouter,OptimizationHints',
+    '--disable-features=Translate,BackForwardCache,AcceptCHFrame,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion',
     '--disable-hang-monitor',
     '--disable-ipc-flooding-protection',
     '--disable-popup-blocking',
@@ -679,9 +672,14 @@ export async function launchChrome(options = {}) {
     '--disable-renderer-backgrounding',
     '--disable-sync',
     '--force-color-profile=srgb',
+    // Desktop viewports get a mouse even on hosts without one (CI VMs, containers),
+    // where Chrome would otherwise report (hover: none) / (pointer: none). Mobile
+    // viewports still switch to coarse / no hover through touch emulation.
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
     '--metrics-recording-only',
     '--mute-audio',
     '--no-pings',
+    ...(runningAsRoot ? ['--no-sandbox'] : []),
     ...extraArgs,
     'about:blank',
   ];
@@ -809,6 +807,10 @@ export async function launchChrome(options = {}) {
 
     cleaned = true;
     activeCleanups.delete(cleanupSync);
+    // Chrome's helper processes (crashpad) inherit stdout/stderr and can hold them open for
+    // ~30s after the browser exits; drop our ends so the caller's event loop can finish.
+    proc.stdout?.destroy();
+    proc.stderr?.destroy();
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         fs.rmSync(userDataDir, { recursive: true, force: true });
@@ -1082,6 +1084,12 @@ export async function startLocalStaticServer(rootDir) {
       }
 
       if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        // Like any static host: /sub -> 301 /sub/ so relative assets resolve inside the folder
+        if (!reqUrl.pathname.endsWith('/')) {
+          res.writeHead(301, { Location: `${reqUrl.pathname}/${reqUrl.search}`, 'Cache-Control': 'no-store' });
+          res.end();
+          return;
+        }
         filePath = path.join(filePath, 'index.html');
       }
 
@@ -1124,7 +1132,15 @@ export async function startLocalStaticServer(rootDir) {
   const origin = `http://127.0.0.1:${port}`;
 
   const urlFor = (targetFilePath) => {
-    const abs = safeRealpath(targetFilePath);
+    let abs = safeRealpath(targetFilePath);
+    // A folder target means its index.html; point at the file so relative URLs stay inside it
+    if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) {
+      const index = path.join(abs, 'index.html');
+      if (!fs.existsSync(index)) {
+        throw new Error(`Folder "${targetFilePath}" has no index.html`);
+      }
+      abs = safeRealpath(index);
+    }
     const rel = path.relative(resolvedRoot, abs);
     if (rel.startsWith('..') || path.isAbsolute(rel)) {
       throw new Error(`Path "${targetFilePath}" is outside static server root "${resolvedRoot}"`);

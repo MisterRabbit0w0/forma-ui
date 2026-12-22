@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>.box{width:40px;height:20px;background:#111;margin:4px}</style>
+<body style="margin:24px;font:16px sans-serif;color:#111">
+<div class="multi box" hidden></div><div class="multi box"></div>
+<div id="hid" class="box" hidden></div>
+<dialog id="dlg"><p>closed dialog</p></dialog>
+<div style="pointer-events:none"><p id="pe">Visible but not clickable</p></div>
+<button id="slow" style="height:40px" onclick="setTimeout(()=>{document.getElementById('late').hidden=false},300)">Reveal later</button>
+<div id="late" class="box" hidden></div>
+</body>

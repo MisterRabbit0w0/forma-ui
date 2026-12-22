@@ -1,0 +1,11 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font:16px system-ui;background:#fff;color:#111}nav{position:relative;padding:8px}
+#menu{position:absolute;top:44px;left:8px;width:260px;padding:6px;background:#fff;border:1px solid #ccc;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:10;display:flex;flex-direction:column}
+#menu[hidden]{display:none}main{padding:12px 8px}main button{margin-right:8px;padding:10px 14px}
+[popover]{margin:0;position:fixed;inset:120px auto auto 8px;width:260px;border:1px solid #ccc;background:#fff}</style>
+<nav><button id="m" aria-haspopup="menu" aria-expanded="false">Menu</button>
+<div id="menu" role="menu" hidden><button role="menuitem">Item A</button><button role="menuitem">Item B</button></div></nav>
+<main><button>Save</button><button>Cancel</button><button popovertarget="pop">Info</button></main>
+<main style="padding-top:60px"><button>Export</button><button>Share</button></main>
+<div id="pop" popover><button>Got it</button></div>
+<script>m.onclick=()=>{menu.hidden=!menu.hidden;m.setAttribute('aria-expanded',String(!menu.hidden))}</script>

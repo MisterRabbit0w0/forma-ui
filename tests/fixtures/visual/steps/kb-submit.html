@@ -1,0 +1,2 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:24px;font:16px sans-serif;color:#111"><form id="f"><input id="q" style="height:40px"><button style="height:40px">Go</button></form><p id="out" hidden data-n="0"></p>
+<script>const o=document.getElementById('out');document.getElementById('f').onsubmit=(e)=>{e.preventDefault();o.dataset.n=String(Number(o.dataset.n)+1);o.textContent='submitted '+o.dataset.n;o.hidden=false};document.getElementById('q').focus()</script></body>

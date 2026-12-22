@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:24px;font:16px sans-serif;color:#111">
+<button id="open" style="height:40px" onclick="const p=document.getElementById('panel');p.hidden=false;document.getElementById('inside').focus()">Open</button>
+<div id="panel" hidden><button id="inside" style="height:40px">Inside</button></div>
+<input id="t" style="height:40px">
+<script>addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('panel').hidden = true; });</script>
+</body>

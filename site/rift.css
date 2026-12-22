@@ -425,6 +425,8 @@ html[data-menu-open] .seam .knob { pointer-events: auto; }
 .u-cobalt .row-file { font-weight: 800; }
 .u-cobalt .row { border-radius: 0; }
 .u-cobalt .copy[data-state="done"] { background: #fff; color: #161b7a; }
+/* the 80% mute on the translucent tag pill reads 3.9:1 on cobalt; lift just this run past 4.5:1 */
+.u-cobalt .u-tag em { color: rgba(255, 255, 255, 0.92); }
 [data-theme="dark"] .u-cobalt {
   --bg: #0c1145; --surface: rgba(255, 255, 255, 0.08); --pop: #1b2275;
   --seg-bg: rgba(255, 255, 255, 0.08);

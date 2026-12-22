@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:24px;font:16px sans-serif;color:#111">
+<input id="ro" readonly value="keep" oninput="console.error('UNEXPECTED ro input')" onchange="console.error('UNEXPECTED ro change')">
+<input id="dis" disabled value="keep" oninput="console.error('UNEXPECTED dis input')">
+<div id="div" oninput="console.error('UNEXPECTED div input')">Not editable</div>
+<input id="name" oninput="const e=document.getElementById('echo');e.textContent=this.value;e.hidden=false" onchange="document.getElementById('changed').hidden=false">
+<p id="echo" hidden></p><p id="changed" hidden>changed</p>
+<select id="sel" onchange="const p=document.getElementById('picked');p.dataset.v=this.value;p.hidden=false"><option value="">Choose</option><option value="a">Alpha</option><option value="b" disabled>Beta</option></select>
+<div id="picked" hidden style="width:40px;height:20px;background:#111"></div>
+</body>

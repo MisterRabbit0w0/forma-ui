@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe Triangle teardown fixture</title>
+<style>
+  body { margin: 0; font: 16px/1.4 sans-serif; }
+  #trigger { position: absolute; left: 20px; top: 10px; height: 40px; }
+  #menu { position: absolute; left: 20px; top: 60px; display: flex; }
+  #menu[hidden] { display: none; }
+  #parents { list-style: none; margin: 0; padding: 0; width: 160px; }
+  #parents li { height: 40px; }
+  #sub { width: 200px; height: 240px; }
+  #outside { position: absolute; left: 600px; top: 400px; width: 100px; height: 40px; }
+</style>
+</head>
+<body>
+<button id="trigger" type="button" aria-expanded="false">Menu</button>
+<div id="menu" hidden>
+  <ul id="parents">
+    <li data-menu-parent="a">A</li>
+    <li data-menu-parent="b">B</li>
+    <li data-menu-parent="c">C</li>
+  </ul>
+  <div id="sub">Sub</div>
+</div>
+<div id="outside">Outside</div>
+<script type="module">
+  import { createSafeTriangleMenu } from '/skills/forma-ui/primitives/safe-triangle.js';
+  const $ = (id) => document.getElementById(id);
+  // Every instance gets its own callback counters, so a leaked listener shows up as calls on an old instance
+  window.mount = (name) => {
+    const calls = { open: [], select: [], triangle: 0 };
+    const menu = createSafeTriangleMenu({
+      triggerEl: $('trigger'),
+      menuEl: $('menu'),
+      parentListEl: $('parents'),
+      submenuEl: $('sub'),
+      onOpenChange: (open) => calls.open.push(open),
+      onSelectParent: (id) => calls.select.push(id),
+      onTriangleUpdate: () => { calls.triangle += 1; },
+    });
+    window.instances[name] = { menu, calls };
+    return name;
+  };
+  window.instances = {};
+  window.pointer = (type, el, x, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: type !== 'pointerenter' && type !== 'pointerleave', clientX: x, clientY: y }));
+  window.domState = () => ({
+    hidden: $('menu').hidden,
+    dataOpen: $('menu').dataset.open ?? null,
+    expanded: $('trigger').getAttribute('aria-expanded'),
+    active: [...document.querySelectorAll('#parents li.is-active')].map((li) => li.dataset.menuParent),
+    selected: [...document.querySelectorAll('#parents li[aria-selected="true"]')].map((li) => li.dataset.menuParent),
+  });
+  window.ready = true;
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Craft, Direction & Anti-Convergence
 
-Open this file for persuasion/brand/editorial pages, multi-direction exploration, when choosing typography, color, and icons from scratch, or when a layout slot seems to want a small SVG or spot illustration. Examples use web terms (CSS, DOM, Chrome); on other platforms apply the same judgment through the platform's equivalents (see SKILL.md §0).
+Open this file for persuasion/brand/editorial pages, multi-direction exploration, when choosing typography, color, and icons from scratch (§3 opens with the inherit-or-set style gate for every new page or project), or when a layout slot seems to want a small SVG or spot illustration. Examples use web terms (CSS, DOM, Chrome); on other platforms apply the same judgment through the platform's equivalents (see SKILL.md §0).
 
 ---
 
@@ -53,6 +53,13 @@ When building a magazine, monograph, lookbook, exhibition, or curated collection
 ---
 
 ## 3. Product-derived palette, typography & icons
+
+### Style gate: inherit or set — never default (new pages and new projects)
+Decide which case applies before touching color or type, and say which in the plan:
+- **New page in an existing product → inherit.** Find the style source in this order: `DESIGN.md` / brand guide → design tokens (CSS custom properties, Tailwind or theme config, asset catalogs) → the component library in use → the nearest sibling screen. Reuse its families and type scale, palette, radii, spacing, elevation, icon set, and motion; name the source in lines 4–5. A departure (line 3) is expressed with the existing tokens. If the "existing style" is only an untouched framework default, treat the work as a new project and propose a style first.
+- **New project → set.** Commit lines 4–5 from the product's material and audience using the rules below (≤ 2 families + mono, a palette with one owning brand color, radii, density tier, icon set), then record them as tokens (CSS variables or a theme file) before building the first page; later colors, tints included, derive from those tokens, so every later page inherits them instead of re-deciding.
+- **Not a style** (never the shipped look unless the user explicitly asks for it): an untouched framework or UI-kit theme (stock Tailwind, shadcn/ui, Bootstrap, Material, or Ant palettes and radii), browser defaults (Times, default blue links, unstyled form controls), system font + grey + one stock blue/indigo/violet accent, or the palette you reach for in every project.
+- **Delivery names the source**: "inherited from the `--brand-*` variables and the settings screen" or "set in lines 4–5, recorded in `theme.ts`".
 
 ### Palette (derive polarity from the material, break the beige-terracotta rut)
 - First source: existing brand assets, physical materials, or product photography. **Sample the hue from the goods**: coffee → roasted-bean browns and crema; bakery → crust and flour; woodwork → the species; resin printing → the resin and the machine; clinics → clean whites with one calm signal. Warmth is correct for warm materials — the rut is *unearned* warmth (or unearned cold grey on a warm product).
