@@ -6,7 +6,7 @@
 
 给 AI Agent 用的界面设计 Skill，包含一套设计规则、4 个零依赖的交互原语，和一个用本机 Chrome 截图验收的脚本。
 
-[English](README.md) · 简体中文 · MIT · v6.2.0
+[English](README.md) · 简体中文 · MIT · v6.3.0
 
 Forma UI 没有默认风格，色板、字体、圆角、信息密度和图标都由 Agent 按具体产品来定。文档包括 1 份通用入口、3 份按需读取的参考，以及 Web 和桌面端各 1 份平台参考。
 
