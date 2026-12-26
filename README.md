@@ -6,7 +6,7 @@
 
 **UI/UX design rules, zero-dependency interaction code, and real-Chrome visual checks for AI coding agents.**
 
-[简体中文](README.zh-CN.md) · English · MIT · v6.3.0
+[简体中文](README.zh-CN.md) · English · MIT · v6.4.0
 
 Forma UI has **no default house aesthetic**. The agent derives palette, fonts, corner radius, density, and icons from the product. The skill contains one entry document for all platforms, 3 on-demand references, platform references for web and desktop, 4 interaction files, and a script that checks pages in real Chrome.
 
