@@ -12,6 +12,8 @@
  *   - Overlapping or occluded interactive controls (modal layer and overlays aware)
  *   - Severe unreadable text contrast
  *
+ * --surface <type> adds the checks in surfaces/<type>.mjs for the page type the caller declares.
+ *
  * --steps chains run in every viewport (or only where "@scope" matches): click, hover, fill,
  * key, scroll, wait, expect. One chain = one audited state. Exit 0 = all applicable checks
  * passed, 2 = a check failed (report.json written), 1 = usage/config error or checker fault.
@@ -51,8 +53,10 @@ const OPTION_DEFS = {
   '--out': { multi: false },
   '--size': { multi: false },
   '--steps': { multi: true },
+  '--surface': { multi: false },
   '--chrome': { multi: false },
 };
+const SURFACE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'surfaces');
 const DEFAULT_OUT = '.forma-ui/visual-check';
 const DEFAULT_SIZES = ['desktop', 'mobile'];
 const DEFAULT_RESOURCE_BUDGET_MS = 15000;
@@ -62,7 +66,7 @@ const EXPECT_INTERVAL_MS = 50;
 const FULL_PAGE_MAX_HEIGHT = 10000;
 const USAGE =
   'Usage: node check_visual.mjs <file-or-url> [--root dir] [--out dir] ' +
-  '[--size desktop,mobile|1280x720,960x480:desktop,...] ' +
+  '[--size desktop,mobile|1280x720,960x480:desktop,...] [--surface landing|article] ' +
   '[--steps "[@scope] [label:] click #id; fill #q text; key Escape; scroll 600; wait 200; expect .panel"]';
 
 export class UsageError extends Error {
@@ -219,6 +223,15 @@ export function prescanOutDirs(argv) {
   return sawOut ? dirs : [DEFAULT_OUT];
 }
 
+/** Page types with their own checks: one surfaces/<name>.mjs each, exporting `audit(lib)`. */
+export function listSurfaces() {
+  return fs
+    .readdirSync(SURFACE_DIR)
+    .filter((f) => f.endsWith('.mjs'))
+    .map((f) => f.slice(0, -'.mjs'.length))
+    .sort();
+}
+
 export function parseArgs(argv) {
   const opts = {
     target: null,
@@ -226,6 +239,7 @@ export function parseArgs(argv) {
     out: DEFAULT_OUT,
     sizes: DEFAULT_SIZES.slice(),
     steps: [],
+    surface: null,
     chromePath: process.env.CHROME_PATH || null,
   };
   const seen = new Set();
@@ -257,6 +271,13 @@ export function parseArgs(argv) {
       if (arg === '--root') opts.root = value;
       else if (arg === '--out') opts.out = value;
       else if (arg === '--chrome') opts.chromePath = value;
+      else if (arg === '--surface') {
+        const known = listSurfaces();
+        if (!known.includes(value)) {
+          throw new UsageError(`Unknown --surface "${value}". Available: ${known.join(', ')}. Omit --surface for any other page type.${didYouMean(value, known)}`);
+        }
+        opts.surface = value;
+      }
       else if (arg === '--size') {
         const items = value.split(',').map((s) => s.trim());
         if (items.some((s) => !s)) throw new UsageError(`--size "${value}" has an empty item`);
@@ -2056,6 +2077,10 @@ function auditExpr(target, opts) {
   return libExpr(target, `(${auditPage.toString()})(lib, ${JSON.stringify(opts)}, ${bottomBarCheck.toString()})`);
 }
 
+function surfaceExpr(target, auditFn) {
+  return libExpr(target, `(${auditFn.toString()})(lib)`);
+}
+
 function isContextLoss(err) {
   const msg = String((err && err.message) || err);
   if (/^Page evaluate error/.test(msg)) return false;
@@ -2355,6 +2380,8 @@ async function captureState(rt, { initial, deadline, quietMs }) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const mark = rt.activity;
     audit = await evalRead(rt, auditExpr(rt.target, { initial, isMobile: rt.target.isMobile }), deadline);
+    // Page-type checks judge the page as it loads, not the state a chain leaves behind
+    if (initial && rt.surfaceAudit) audit.advisories.push(...(await evalRead(rt, surfaceExpr(rt.target, rt.surfaceAudit), deadline)));
     shot = await rt.page.screenshot();
     if (rt.activity === mark && !navPending(rt) && pendingCritical(rt).length === 0) break;
     if (Date.now() >= deadline) break;
@@ -2669,6 +2696,7 @@ async function openPage(ctx, vp) {
   try {
     page = await ctx.cdp.createPage({ browserContextId: contextId });
     const rt = attachRuntime(page, { target: targetOf(vp), budgetMs: ctx.budgetMs });
+    rt.surfaceAudit = ctx.surfaceAudit;
     await rt.ready;
     await page.setViewport(vp.width, vp.height, vp.dpr, vp.isMobile);
     // A page left in the background can have its animation frames paused
@@ -3118,6 +3146,7 @@ export async function main(argv = process.argv.slice(2)) {
     target: opts.target,
     url: null,
     resourceBudgetMs: budgetMs,
+    surface: opts.surface,
     viewports: viewports.map((v) => ({ name: v.name, spec: v.spec, fileId: v.fileId, width: v.width, height: v.height, dpr: v.dpr, mode: v.isMobile ? 'mobile' : 'desktop' })),
     steps: chains.map((c) => ({ chain: c.index, raw: c.raw, scope: c.scope, label: c.label, actions: c.actions.map((a) => a.raw) })),
     captures: [],
@@ -3136,7 +3165,8 @@ export async function main(argv = process.argv.slice(2)) {
       console.error(`[ERROR] Could not start the checker: ${err.message}`);
       return 1;
     }
-    const ctx = { cdp: browser.cdp, url: report.url, outDir: opts.out, chains, chainIds, budgetMs };
+    const surfaceAudit = opts.surface ? (await import(pathToFileURL(path.join(SURFACE_DIR, `${opts.surface}.mjs`)).href)).audit : null;
+    const ctx = { cdp: browser.cdp, url: report.url, outDir: opts.out, chains, chainIds, budgetMs, surfaceAudit };
     for (const vp of viewports) {
       const capture = await runViewport(ctx, vp);
       report.captures.push(capture);

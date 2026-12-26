@@ -86,6 +86,12 @@ node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
   --out .forma-ui/shots
 ```
 
+**`--surface <type>`** adds the checks for one page type. Declare the type you routed to in SKILL.md §1. The checker does not guess it.
+- `landing`: persuasion, brand, launch, product, and pricing pages. Reports a first-screen headline at 2× body size or less on wide viewports.
+- `article`: articles, docs, and other long-form reading. Reports body lines far past `40ic` / `65ch`.
+- Omit it for every other type. These checks are advisories and run on the page as it loads, not after `--steps`.
+- Each type is one file in `scripts/surfaces/`. To add a type, add `<type>.mjs` that exports a self-contained `audit(lib)` returning advisory strings.
+
 **`--steps "[@scope] [label:] action; action; …"`** is repeatable. **One chain audits one state**: the full visual audit runs once, at the end of the chain. To audit a state in the middle of a flow, split the flow into several chains.
 - `click <selector>`: scrolls only if the target is not fully in view. The target must be visible, enabled (a disabled fieldset counts as disabled), not inert, accepting pointer events, and hit at its center. A hit on a descendant or a transparent input layer counts. Touch viewports tap. A covered target fails and the report names the element on top. If a fixed bar covers the target, `scroll <selector>` first.
 - `hover <selector>`: a real pointer move after the same hit test. N/A on touch viewports.

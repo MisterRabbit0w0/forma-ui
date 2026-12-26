@@ -155,6 +155,8 @@ describe('check_visual parsing and planning', () => {
       [[t, '--root', ' '], /non-empty/],
       [[t, 'other.html'], /extra argument/],
       [[t, '-x'], /Unknown option/],
+      [[t, '--surface', 'landng'], /Available: article, landing.*Did you mean "landing"/],
+      [[t, '--surface', '../chrome_cdp'], /Unknown --surface/],
       [['--size', 'mobile'], /Missing target/],
     ];
     for (const [argv, re] of bad) assert.throws(() => parseArgs(argv), re, argv.join(' '));
@@ -741,6 +743,27 @@ describe('check_visual CLI in Chrome', { concurrency: CONCURRENCY }, () => {
     assert.match(bad, /13 different font sizes on one screen/);
     const ok = (capture(await cv([fx('type/ok.html'), '--size', '1280x720'])).advisories || []).join('\n');
     assert.doesNotMatch(ok, /Text cut to|different font sizes/);
+  });
+
+  test('--surface runs only the declared page type, as advisories on the loaded page', async () => {
+    const run = async (page, ...args) => {
+      const r = await cv([fx(page), '--size', '1280x720,mobile', ...args]);
+      expectExit(r, 0);
+      return { r, wide: (capture(r).advisories || []).join('\n'), phone: (capture(r, 'mobile').advisories || []).join('\n') };
+    };
+    const HEADLINE = /Landing headline is barely larger/;
+    const LINES = /Reading lines are too long/;
+    const small = await run('surface/landing-small.html', '--surface', 'landing');
+    assert.match(small.wide, HEADLINE);
+    assert.doesNotMatch(small.phone, HEADLINE);
+    assert.equal(small.r.report.surface, 'landing');
+    assert.doesNotMatch((await run('surface/landing-small.html')).wide, HEADLINE);
+    assert.doesNotMatch((await run('surface/landing-ok.html', '--surface', 'landing')).wide, HEADLINE);
+    const wide = await run('surface/article-wide.html', '--surface', 'article');
+    assert.match(wide.wide, LINES);
+    assert.doesNotMatch(wide.phone, LINES);
+    assert.doesNotMatch((await run('surface/article-wide.html', '--surface', 'landing')).wide, LINES);
+    assert.doesNotMatch((await run('surface/article-ok.html', '--surface', 'article')).wide, LINES);
   });
 
   test('each viewport starts from a fresh browser context', async () => {

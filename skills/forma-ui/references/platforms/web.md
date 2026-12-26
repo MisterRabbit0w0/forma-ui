@@ -60,6 +60,8 @@ node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
   --out .forma-ui/shots
 ```
 
+Add `--surface landing` for persuasion, product, and pricing pages, or `--surface article` for long-form reading. Omit it for other page types.
+
 Each viewport loads in its own browser context and runs every `--steps` chain, or only the viewports that an `@mobile` / `@desktop` / `@1280x720` prefix selects. `hover` is N/A on touch viewports. One chain audits one state, at its end, so split a flow into several chains to audit the states in between. `expect <selector>` and `expect !<selector>` assert what must and must not be visible. Exit `0`: every applicable check passed. `2`: a check failed and `report.json` was written. `1`: bad arguments, bad configuration, or a checker fault.
 
 Clear every defect and `[ADVISORY]` before delivery. The full list, flag reference, and multi-view checklist are in [mechanisms-and-verify.md](../mechanisms-and-verify.md) §3. On multi-view apps, chain `--steps` across every view mode, filter, detail overlay, lightbox (`ArrowRight`, `Escape`), and back-navigation, and assert each with `expect`.
