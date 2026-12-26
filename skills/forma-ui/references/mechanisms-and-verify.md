@@ -112,7 +112,7 @@ node <skill>/scripts/check_visual.mjs path/to/index.html --root path/to/dir \
 
 Clear hard failures first, then the `[ADVISORY]` lines:
 - **Layout**: accidental `10–80px` vertical spills, headings or primary actions cut at the fold, clipped table cells or row actions, orphan option-grid cells, grid holes, empty first-screen bands, bottom bars covering content.
-- **Text**: CJK last lines of 1–2 characters, unbalanced heading wraps, CJK words split across heading lines, small reading or control text, CJK in bare `monospace`.
+- **Text**: CJK last lines of 1–2 characters, unbalanced heading wraps, CJK words split across heading lines, small reading or control text, text ellipsized to a character or two, more than 12 font sizes on one screen, CJK in bare `monospace`.
 - **Template habits**: linkless footers, `·` chains that are long (4+ items) or repeated per row, `01 /` and ALL-CAPS kickers, `FIG. 01` hero labels, `border-left` strips, boxed right-column split heroes, card-in-card nesting, flat text-only tiles, many bordered boxes or pills.
 - **Focus**: `Escape` dropping focus to `<body>`.
 

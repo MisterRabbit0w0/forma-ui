@@ -1584,6 +1584,42 @@ function auditPage(lib, opts, bottomBarCheckFn) {
     advisories.push('Button label truncated ("' + truncatedBtn + '") — give actions room to show their full label at this viewport.');
   }
 
+  // Ellipsized text squeezed until only a character or two is left. Ordinary long-title ellipsis keeps
+  // more than 3em of text and is not reported.
+  let crushedCount = 0;
+  let crushedSample = null;
+  for (const el of Array.from(document.querySelectorAll('body *')).filter(isVisible)) {
+    if (el.matches('button, [role=button], input, select, textarea')) continue;
+    const st = getComputedStyle(el);
+    if (!/ellipsis/.test(st.textOverflow) || !/hidden|clip/.test(st.overflowX)) continue;
+    if (el.scrollWidth <= el.clientWidth + 2) continue;
+    const room = el.clientWidth - (parseFloat(st.paddingLeft) || 0) - (parseFloat(st.paddingRight) || 0);
+    if (room >= (parseFloat(st.fontSize) || 14) * 3) continue;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!txt) continue;
+    crushedCount++;
+    if (!crushedSample) crushedSample = txt.slice(0, 24);
+  }
+  if (crushedCount > 0) {
+    advisories.push(
+      'Text cut to a character or two (' + crushedCount + ' elements, e.g. "' + crushedSample + '") at ' + vw + 'px — widen the column, wrap the text onto its own line, or drop the field.',
+    );
+  }
+
+  // Type scale sprawl. Inline code, sub/sup, and SVG labels scale with their surroundings and are left out.
+  const typeSizes = new Set();
+  const typeWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (typeWalker.nextNode()) {
+    const el = typeWalker.currentNode.parentElement;
+    if (!typeWalker.currentNode.data.trim() || !el || el.closest('script, style, code, kbd, samp, sub, sup, svg') || !isVisible(el)) continue;
+    typeSizes.add(Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10);
+  }
+  if (typeSizes.size > 12) {
+    advisories.push(
+      typeSizes.size + ' different font sizes on one screen (' + Array.from(typeSizes).sort((a, b) => a - b).join(', ') + 'px) — merge near-equal sizes into a short set of type tokens.',
+    );
+  }
+
   // Card-in-card nesting (boxed block inside a boxed parent)
   const isBoxed = (st) =>
     ['Top', 'Right', 'Bottom', 'Left'].every((side) => parseFloat(st['border' + side + 'Width']) >= 1) || (st.boxShadow && st.boxShadow !== 'none');

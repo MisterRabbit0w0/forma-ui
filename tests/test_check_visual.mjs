@@ -735,6 +735,14 @@ describe('check_visual CLI in Chrome', { concurrency: CONCURRENCY }, () => {
 
   // --- isolation between viewports, the full shot, and side effects ---------------------------
 
+  test('type advisories: crushed ellipsis and too many sizes are reported; ordinary ellipsis and inline code are not', async () => {
+    const bad = (capture(await cv([fx('type/bad.html'), '--size', '1280x720'])).advisories || []).join('\n');
+    assert.match(bad, /Text cut to a character or two \(3 elements, e\.g\. "Chrome 浏览器"\)/);
+    assert.match(bad, /13 different font sizes on one screen/);
+    const ok = (capture(await cv([fx('type/ok.html'), '--size', '1280x720'])).advisories || []).join('\n');
+    assert.doesNotMatch(ok, /Text cut to|different font sizes/);
+  });
+
   test('each viewport starts from a fresh browser context', async () => {
     const mixed = await cv([fx('isolation/order.html'), '--size', '960x600,mobile', '--steps', 'open: click #go']);
     const alone = await cv([fx('isolation/order.html'), '--size', 'mobile']);
