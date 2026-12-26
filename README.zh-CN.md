@@ -6,7 +6,7 @@
 
 给 AI Agent 用的界面设计 Skill，包含一套设计规则、4 个零依赖的交互原语，和一个用本机 Chrome 截图验收的脚本。
 
-[English](README.md) · 简体中文 · MIT · v6.4.0
+[English](README.md) · 简体中文 · MIT · v6.5.0
 
 Forma UI 没有默认风格，色板、字体、圆角、信息密度和图标都由 Agent 按具体产品来定。文档包括 1 份通用入口、3 份按需读取的参考，以及 Web 和桌面端各 1 份平台参考。
 
@@ -44,7 +44,7 @@ git clone https://github.com/MisterRabbit0w0/forma-ui.git ~/.gemini/config/plugi
 | [`primitives/motion.css`](skills/forma-ui/primitives/motion.css) | CSS `linear()` 写的弹簧曲线；`.f-intent-zone` 控制次要操作的显隐，键盘和触屏都能用；从点击位置展开的 View Transition；`prefers-reduced-motion` 下的降级 |
 | [`primitives/safe-triangle.js`](skills/forma-ui/primitives/safe-triangle.js) | 桌面端多级悬停菜单：打开延时 `110ms`、关闭延时 `220ms`，加上对角线安全三角区判断，鼠标斜着移向子菜单时不会误关 |
 | [`primitives/intent.js`](skills/forma-ui/primitives/intent.js) | 滚动接近时激活的意图区（`initIntentZones`）；从点击位置圆形扩散的主题切换（`createThemeController`） |
-| [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | 用本机 Chrome 在任意视口下渲染截图（`--size WxH` 或 `desktop`/`tablet`/`mobile`，可加 `:desktop`/`:mobile` 指定设备模式）；`--steps` 在每个视口串联 `click`/`hover`/`fill`/`key`/`scroll`/`wait`/`expect`，可用 `@mobile` 这类前缀限定视口，并逐个状态检查渲染出来的视觉问题；退出码 `0` 通过、`2` 检查失败、`1` 参数或检查器错误 |
+| [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | 用本机 Chrome 在任意视口下渲染截图（`--size WxH` 或 `desktop`/`tablet`/`mobile`，可加 `:desktop`/`:mobile` 指定设备模式）；`--steps` 在每个视口串联 `click`/`hover`/`fill`/`key`/`scroll`/`wait`/`expect`，可用 `@mobile` 这类前缀限定视口，并逐个状态检查渲染出来的视觉问题；`--surface landing` 或 `article` 会追加该页面类型的提醒；退出码 `0` 通过、`2` 检查失败、`1` 参数或检查器错误 |
 
 [`site/`](site/) 是部署在 GitHub Pages 上的演示站：同一个界面被撕成四种按产品推出来的风格（长文阅读、音乐节抢票、交易监控台、少儿编程课），而 `site/primitives/` 里同步过来的 4 个原语在每道裂缝两边手感都一样。`npx skills add` 不会安装演示站。
 

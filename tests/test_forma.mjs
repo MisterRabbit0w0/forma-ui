@@ -25,7 +25,7 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
   assert.match(skillMd, FRONTMATTER_RE);
   assert.match(skillMd, /no default house aesthetic/i);
   assert.equal(plugin.name, 'forma-ui');
-  assert.equal(plugin.version, '6.4.0');
+  assert.equal(plugin.version, '6.5.0');
 
   // Size budget for the always-loaded entry context
   const entryLines = agentsMd.trim().split('\n').length + skillMd.trim().split('\n').length;

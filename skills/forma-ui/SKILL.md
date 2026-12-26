@@ -10,7 +10,7 @@ description: >-
   Safe Triangle menus, intent controls), and checks rendered pixels — web in
   real Chrome. 风格与平台中立的界面设计与交互工程 Skill：先识别目标平台，再按任务与页面类型路由（说服页、工作台、存量改造、只读评审），写代码前确立基于产品的视觉与状态决策，按需组合零依赖交互机制原语，并以真实渲染截图与盲看验收交付（Web 端用真实 Chrome）。
 metadata:
-  version: "6.4.0"
+  version: "6.5.0"
   compatibility: "Host-neutral SKILL.md (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ and local Chrome for check_visual.mjs. Zero npm or pip dependencies."
 ---
 
