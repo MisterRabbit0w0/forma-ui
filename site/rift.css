@@ -277,6 +277,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .seams { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
 .seam { position: absolute; top: 0; left: 0; pointer-events: auto; touch-action: none; }
+.seams[inert] .seam,
 html[data-menu-open] .seam { pointer-events: none; }
 html[data-menu-open] .seam .knob { pointer-events: auto; }
 [data-axis="x"] .seam { width: 28px; height: 100%; cursor: ew-resize; }
