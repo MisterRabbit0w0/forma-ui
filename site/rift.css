@@ -1,8 +1,9 @@
 /* ==========================================================================
-   Forma Rift — site-local showcase styles (rift.css)
-   Four "universes" share one fixed geometry: every universe may change colour,
-   typeface, corners, edges and texture, but never sizes or spacing. That keeps
-   one invisible interactive layer aligned with all four painted layers.
+   Forma Rift: site-local showcase layout (rift.css)
+   Visual tokens come from ./assets/styles/*.css (paper, prussian, brick,
+   night, cobalt). Motion and switchable material finishes come from
+   ./assets/primitives/*.css. This file owns only shared geometry, seams,
+   and showcase-specific headline flourishes.
    ========================================================================== */
 
 *,
@@ -16,8 +17,7 @@ ul { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 
 :root { --f-ui: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
-/* running text keeps Latin in Geist everywhere so lines wrap identically;
-   universes may swap the CJK face (all CJK faces advance a full em) */
+/* Running text keeps Latin in Geist everywhere so lines wrap identically. */
 .layer { --f-text: "Geist", "PingFang SC", "Noto Sans SC", sans-serif; }
 
 /* ── Layers ─────────────────────────────────────────────────────────────── */
@@ -27,9 +27,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-color: var(--bg);
-  color: var(--ink);
   font-family: var(--f-body);
+  --f-grain-z: 4;
 }
 .layer.ghost {
   z-index: 5;
@@ -40,7 +39,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .layer[data-off] { visibility: hidden; }
 
-/* ── Shared geometry (identical in every universe) ──────────────────────── */
+/* ── Shared geometry (identical across every style) ─────────────────────── */
 .ui {
   position: relative;
   height: 100%;
@@ -99,7 +98,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   padding-bottom: 72px;
 }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; min-width: 0; }
 .hero > *, .kit > * { min-width: 0; }
 
 .title { font: var(--w-display) clamp(56px, 6.6vw, 108px) / 1 var(--f-display); }
@@ -136,8 +135,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .copy[data-state="done"] { background: var(--ink); color: var(--bg); }
 
+.controls { display: grid; gap: 12px; }
 .feel { display: flex; align-items: center; gap: 16px; height: 44px; }
-.feel-label { width: 32px; font: 500 13px/1 var(--f-body); color: var(--mute); letter-spacing: var(--ls-label, 0.04em); }
+.feel-label { width: 32px; font: 500 13px/1 var(--f-body); color: var(--mute); letter-spacing: var(--ls-label, 0.04em); white-space: nowrap; }
 .seg {
   position: relative;
   display: flex;
@@ -148,7 +148,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   box-shadow: var(--edge);
 }
 .seg-lens {
-  position: absolute; top: 0; left: 0;
+  position: absolute; top: 0; left: 0; z-index: 1;
   border-radius: var(--r-sm);
   background: var(--lens, var(--surface));
   box-shadow: var(--lens-shadow, var(--lift));
@@ -156,13 +156,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   will-change: transform, width;
 }
 .seg-btn {
-  position: relative; z-index: 1;
+  position: relative; z-index: 2;
   width: 104px; height: 36px;
   border-radius: var(--r-sm);
   color: var(--seg-ink, var(--mute));
   font: 500 14px/1 var(--f-mono);
   cursor: pointer;
+  white-space: nowrap;
   transition: color 160ms ease;
+}
+.seg-mat .seg-btn {
+  width: 78px;
+  font: 500 14px/1 var(--f-body);
 }
 .seg-btn.is-active { color: var(--seg-on, var(--ink)); }
 
@@ -194,7 +199,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   padding: 8px 0 8px 8px;
 }
 
-/* painted layers mirror hover / focus / press from the interactive layer */
+/* Painted layers mirror hover, focus, and press from the interactive layer. */
 .layer:not(.ghost) .row[data-hover] .f-intent-target,
 .layer:not(.ghost) .row[data-focus] .f-intent-target { opacity: 1; transform: none; }
 .layer [data-press] { transform: scale(var(--f-press-scale)); transition-duration: var(--f-dur-press); }
@@ -242,7 +247,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mi-name { font: 500 14px/1 var(--f-mono); white-space: nowrap; }
 .mi-desc { font: 400 13px/1.2 var(--f-text); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── Universe tag (one per painted layer, centred in its region) ────────── */
+/* ── Style tag (one per painted layer, centred in its region) ───────────── */
 .u-tag {
   position: absolute; z-index: 3;
   left: var(--tag-a, 50%); bottom: 22px;
@@ -322,7 +327,6 @@ html[data-menu-open] .seam .knob { pointer-events: auto; }
   height: 32px; padding: 0 12px;
   border-radius: 8px;
   background: #111; color: #fff;
-  /* light ring keeps the pill's edge readable over the near-black Night strip */
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.34), 0 6px 18px rgba(0, 0, 0, 0.28);
   font: 500 13px/32px var(--f-ui);
   white-space: nowrap;
@@ -331,106 +335,32 @@ html[data-menu-open] .seam .knob { pointer-events: auto; }
 }
 .hint[data-off] { opacity: 0; }
 
-/* ── Universe 0: 纸 Paper, for a long-form reading app (quiet, refined) ─── */
-.u-paper {
-  --bg: #f5f2ea; --ink: #1c1a16; --mute: #6b655a; --surface: #fffdf8;
-  --line: rgba(28, 26, 22, 0.1); --hover: rgba(28, 26, 22, 0.05);
-  --accent: #b2325f; --on-accent: #fff; --seg-bg: rgba(28, 26, 22, 0.05);
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
-  --edge: 0 0 0 1px var(--line);
-  --lift: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 24px rgba(40, 30, 10, 0.07);
-  --f-display: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
-  --f-body: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
-  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
-  --w-display: 650; --ls-display: -0.02em;
-}
-[data-theme="dark"] .u-paper {
-  --bg: #171613; --ink: #ede8dc; --mute: #a19b8f; --surface: #211f1b;
-  --line: rgba(237, 232, 220, 0.1); --hover: rgba(237, 232, 220, 0.06);
-  --accent: #e27ba2; --on-accent: #171613; --seg-bg: rgba(237, 232, 220, 0.06);
-  --lift: 0 10px 30px rgba(0, 0, 0, 0.45);
-}
+/* ── Showcase-specific flourishes (tokens live in ./assets/styles/*.css) ── */
+[data-style="prussian"] .title { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+[data-style="prussian"] .title span:nth-child(2) { color: var(--accent); }
+[data-style="prussian"] .kit-title,
+[data-style="prussian"] .feel-label { font-weight: 500; }
 
-/* ── Universe 1: 砖 Brick, for a festival ticket drop (loud, raw) ──────── */
-.u-brick {
-  --bg: #ff5b1f; --ink: #0b0b0b; --mute: #2a1206; --surface: #fff3d6;
-  --line: #0b0b0b; --hover: #ffd29c;
-  --accent: #0b0b0b; --on-accent: #fff3d6; --accent-ink: #0b0b0b;
-  --seg-bg: #fff3d6; --seg-ink: #0b0b0b; --seg-on: #fff3d6;
-  --lens: #0b0b0b; --lens-shadow: none;
-  --pop: #fff3d6; --pop-shadow: 8px 8px 0 #0b0b0b;
-  --r-sm: 0; --r-md: 0; --r-lg: 0;
-  --edge: inset 0 0 0 3px #0b0b0b;
-  --lift: 5px 5px 0 #0b0b0b;
-  --f-display: "ZCOOL QingKe HuangYou", "PingFang SC", sans-serif;
-  /* deliberate all-mono voice: Latin in SF Mono, CJK gets an explicit sans partner */
-  --f-body: "SF Mono", ui-monospace, Menlo, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace;
-  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
-  --w-display: 400; --w-brand: 800; --ls-label: 0.12em;
-  background-image: radial-gradient(rgba(11, 11, 11, 0.2) 1.1px, transparent 1.5px);
-  background-size: 9px 9px;
-}
-.u-brick .title span:nth-child(2) { color: var(--surface); text-shadow: 5px 5px 0 var(--ink); }
-/* QingKe HuangYou is condensed; stretch it to fill the shared 1em cells */
-.u-brick .title i { transform: scaleX(1.34); transform-origin: left center; }
-.u-brick .kit-title, .u-brick .feel-label { text-transform: uppercase; font-weight: 800; }
-.u-brick .row { box-shadow: inset 0 3px 0 var(--line); }
-.u-brick .lede { color: var(--ink); }
-.u-brick .copy[data-state="done"] { background: var(--surface); color: var(--ink); }
-/* Brick ignores the theme: it is loud on purpose */
+[data-style="brick"] .title span:nth-child(2) { color: var(--surface); text-shadow: 5px 5px 0 var(--ink); }
+/* QingKe HuangYou is condensed; stretch it to fill the shared 1em cells. */
+[data-style="brick"] .title i { transform: scaleX(1.34); transform-origin: left center; }
+[data-style="brick"] .kit-title,
+[data-style="brick"] .feel-label { text-transform: uppercase; font-weight: 800; }
+[data-style="brick"] .row { box-shadow: inset 0 3px 0 var(--line); }
+[data-style="brick"] .lede { color: var(--ink); }
+[data-style="brick"] .copy[data-state="done"] { background: var(--surface); color: var(--ink); }
 
-/* ── Universe 2: 夜 Night, for a trading monitor (dense, solemn) ───────── */
-.u-night {
-  --bg: #0e1113; --ink: #ebe5d4; --mute: #8f9491; --surface: #161b1e;
-  --line: #283034; --hover: rgba(235, 229, 212, 0.06);
-  --accent: #d6a443; --on-accent: #0e1113; --seg-bg: #12171a;
-  --pop: #161b1e; --pop-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  --r-sm: 2px; --r-md: 2px; --r-lg: 3px;
-  --edge: inset 0 0 0 1px var(--line);
-  --lift: none;
-  --f-display: "Noto Serif SC", "Songti SC", serif;
-  --f-body: "PingFang SC", "Noto Sans SC", sans-serif;
-  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
-  --f-text: "Geist", "Noto Serif SC", "Songti SC", serif;
-  --w-display: 700; --w-brand: 700; --ls-display: 0.02em; --ls-label: 0.24em;
-  --grid: rgba(235, 229, 212, 0.045);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-.u-night .title span:nth-child(2) { color: var(--accent); }
-.u-night .kit-title, .u-night .feel-label { font-weight: 500; }
-/* Night stays night in both themes; dark mode only deepens it */
-[data-theme="dark"] .u-night { --bg: #08090a; --surface: #111517; --pop: #111517; }
+[data-style="night"] .title span:nth-child(2) { color: var(--accent); }
+[data-style="night"] .kit-title,
+[data-style="night"] .feel-label { font-weight: 500; }
 
-/* ── Universe 3: 钴 Cobalt, for a kids' coding course (playful, bold) ──── */
-.u-cobalt {
-  --bg: #2a3bff; --ink: #ffffff; --mute: rgba(255, 255, 255, 0.8); --surface: rgba(255, 255, 255, 0.14);
-  --line: rgba(255, 255, 255, 0.22); --hover: rgba(255, 255, 255, 0.12);
-  --accent: #d8ff3c; --on-accent: #161b7a; --seg-bg: rgba(0, 0, 50, 0.24);
-  --lens: #ffffff; --seg-on: #161b7a; --lens-shadow: 0 4px 0 rgba(0, 0, 60, 0.3);
-  --pop: #3b4cff; --pop-shadow: 0 12px 0 rgba(0, 0, 60, 0.3);
-  --r-sm: 999px; --r-md: 28px; --r-lg: 30px;
-  --edge: none;
-  --lift: 0 6px 0 rgba(0, 0, 60, 0.3);
-  --f-display: "ZCOOL KuaiLe", "PingFang SC", sans-serif;
-  --f-body: "Nunito", "PingFang SC", sans-serif;
-  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
-  --w-display: 400; --w-brand: 800;
-}
-.u-cobalt .title span:nth-child(1) { transform: rotate(-2.5deg); transform-origin: left bottom; }
-.u-cobalt .title span:nth-child(2) { transform: rotate(1.5deg) translateX(0.35em); transform-origin: left top; color: var(--accent); }
-.u-cobalt .cmd { font-weight: 800; }
-.u-cobalt .row-file { font-weight: 800; }
-.u-cobalt .row { border-radius: 0; }
-.u-cobalt .copy[data-state="done"] { background: #fff; color: #161b7a; }
-/* the 80% mute on the translucent tag pill reads 3.9:1 on cobalt; lift just this run past 4.5:1 */
-.u-cobalt .u-tag em { color: rgba(255, 255, 255, 0.92); }
-[data-theme="dark"] .u-cobalt {
-  --bg: #0c1145; --surface: rgba(255, 255, 255, 0.08); --pop: #1b2275;
-  --seg-bg: rgba(255, 255, 255, 0.08);
-}
+[data-style="cobalt"] .title span:nth-child(1) { transform: rotate(-2.5deg); transform-origin: left bottom; }
+[data-style="cobalt"] .title span:nth-child(2) { transform: rotate(1.5deg) translateX(0.35em); transform-origin: left top; color: var(--accent); }
+[data-style="cobalt"] .cmd,
+[data-style="cobalt"] .row-file { font-weight: 800; }
+[data-style="cobalt"] .row { border-radius: 0; }
+[data-style="cobalt"] .copy[data-state="done"] { background: #fff; color: #161b7a; }
+[data-style="cobalt"] .u-tag em { color: rgba(255, 255, 255, 0.94); }
 
 /* ── Mid widths ─────────────────────────────────────────────────────────── */
 @media (max-width: 1180px) {
@@ -438,48 +368,51 @@ html[data-menu-open] .seam .knob { pointer-events: auto; }
   .main { gap: 48px; }
   .row { grid-template-columns: 148px minmax(0, 1fr) 56px; }
   .seg-btn { width: 92px; }
+  .seg-mat .seg-btn { width: 69px; }
 }
 
 /* ── Phone: seams run horizontally ──────────────────────────────────────── */
 @media (max-width: 719px) {
-  .ui { padding: 0 20px; grid-template-rows: 60px 1fr; }
-  .bar { height: 60px; gap: 8px; }
+  .ui { padding: 0 20px; grid-template-rows: 56px 1fr; }
+  .bar { height: 56px; gap: 8px; }
   .brand { font-size: 17px; }
   .nav { position: static; gap: 0; }
   .nav-btn, .nav-link { width: 56px; }
   .icon-btn { width: 38px; height: 38px; }
-  .main { grid-template-columns: minmax(0, 1fr); gap: 22px; align-content: start; padding: 14px 0 64px; }
-  .hero { gap: 16px; }
-  .title { font-size: 44px; }
-  .lede { max-width: none; height: calc(15px * 1.65 * 4); font-size: 15px; line-height: 1.65; }
-  .install { height: 50px; }
-  .copy { width: 52px; height: 50px; font-size: 14px; }
+  .main { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 8px 0 60px; }
+  .hero { gap: 12px; }
+  .title { font-size: 40px; }
+  .lede { max-width: none; height: calc(14px * 1.6 * 4); font-size: 14px; line-height: 1.6; }
+  .install { height: 46px; }
+  .copy { width: 52px; height: 46px; font-size: 14px; }
   .cmd { padding: 0 10px; font-size: 11px; }
-  .feel { height: 44px; gap: 12px; }
-  .seg { height: 44px; }
-  .seg-btn { width: 88px; height: 36px; font-size: 13px; }
-  .kit-title { height: 26px; line-height: 26px; }
+  .controls { gap: 8px; }
+  .feel { height: 42px; gap: 12px; }
+  .seg { height: 42px; }
+  .seg-btn { width: 88px; height: 34px; font-size: 13px; }
+  .seg-mat .seg-btn { width: 66px; font-size: 12.5px; }
+  .kit-title { height: 24px; line-height: 24px; }
   .row {
-    height: 50px; padding: 0 10px;
+    height: 46px; padding: 0 10px;
     grid-template-columns: minmax(0, 1fr) 44px;
-    grid-template-rows: auto auto; row-gap: 5px; align-content: center;
+    grid-template-rows: auto auto; row-gap: 4px; align-content: center;
   }
   .row-file { font-size: 12.5px; grid-column: 1; grid-row: 1; }
   .row-desc { font-size: 12.5px; grid-column: 1; grid-row: 2; }
   .row-src { grid-column: 2; grid-row: 1 / span 2; }
-  .u-brick .title span:nth-child(2) { text-shadow: 3px 3px 0 var(--ink); }
+  [data-style="brick"] .title span:nth-child(2) { text-shadow: 3px 3px 0 var(--ink); }
   [data-axis="y"] .knob { right: -12px; }
-  .menu { top: 56px; left: 12px; right: 12px; width: auto; height: 236px; grid-template-columns: 112px minmax(0, 1fr); }
+  .menu { top: 52px; left: 12px; right: 12px; width: auto; height: 236px; grid-template-columns: 112px minmax(0, 1fr); }
   .menu-item { height: 60px; padding: 0 10px; }
-  .u-tag { left: 20px; bottom: 18px; transform: none; }
+  .u-tag { left: 20px; bottom: 14px; transform: none; }
   .layer:not([data-last]) .u-tag { opacity: 0; }
 }
 
 @media (max-width: 719px) and (max-height: 760px) {
-  .main { gap: 18px; padding-top: 8px; }
-  .hero { gap: 14px; }
-  .title { font-size: 38px; }
-  .row { height: 44px; row-gap: 3px; }
+  .main { gap: 12px; padding-top: 4px; }
+  .hero { gap: 10px; }
+  .title { font-size: 36px; }
+  .row { height: 42px; row-gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

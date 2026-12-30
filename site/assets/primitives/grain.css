@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Forma UI: Style-Agnostic Paper & Film Grain Primitive (grain.css)
+   Opt-in procedural monochrome surface texture via inline SVG feTurbulence.
+   Works across light, dark, and saturated grounds with zero color assumptions.
+   ========================================================================== */
+
+:root {
+  --f-grain-opacity: 0.20;
+  --f-grain-size: 180px;
+  --f-grain-blend: soft-light;
+  --f-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:where(.f-grain) {
+  position: relative;
+}
+
+.f-grain {
+  isolation: isolate;
+}
+
+.f-grain::after,
+.f-grain-fixed::after {
+  content: "";
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--f-grain-image);
+  background-repeat: repeat;
+  background-size: var(--f-grain-size) var(--f-grain-size);
+  opacity: var(--f-grain-opacity);
+  mix-blend-mode: var(--f-grain-blend);
+}
+
+.f-grain::after {
+  position: absolute;
+  z-index: var(--f-grain-z, -1);
+}
+
+.f-grain-fixed::after {
+  position: fixed;
+  z-index: var(--f-grain-z, 4);
+}
+
+.f-grain-fine {
+  --f-grain-opacity: 0.12;
+}
+
+.f-grain-heavy {
+  --f-grain-opacity: 0.30;
+}
+
+[data-grain-mode="paper"] {
+  --f-grain-blend: multiply;
+  --f-grain-opacity: 0.12;
+}
+
+[data-grain-mode="film"] {
+  --f-grain-blend: screen;
+  --f-grain-opacity: 0.10;
+}

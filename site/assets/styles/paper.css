@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Forma UI Style Preset: Paper (paper.css)
+   Product fit: long-form reading, literary journals, quiet knowledge tools.
+   Scope: tokens and canvas surface only. Zero layout or motion rules.
+   Opt-in reference asset, never a default house style.
+   ========================================================================== */
+
+[data-style="paper"] {
+  --bg: #f5f2ea;
+  --surface: #fffdf8;
+  --pop: #fffdf8;
+  --ink: #1c1a16;
+  --mute: #6b655a;
+  --line: rgba(28, 26, 22, 0.1);
+  --hover: rgba(28, 26, 22, 0.05);
+  --accent: #b2325f;
+  --on-accent: #ffffff;
+  --accent-ink: #b2325f;
+
+  --seg-bg: rgba(28, 26, 22, 0.05);
+  --seg-ink: #6b655a;
+  --seg-on: #1c1a16;
+  --lens: #fffdf8;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --edge: 0 0 0 1px var(--line);
+  --lift: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 24px rgba(40, 30, 10, 0.07);
+  --lens-shadow: var(--lift);
+  --pop-shadow: var(--lift);
+
+  --f-display: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
+  --f-body: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
+  --f-text: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
+  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --w-display: 650;
+  --w-brand: 600;
+  --ls-display: -0.02em;
+  --ls-label: 0.04em;
+
+  /* Optional hints when paired with material primitives */
+  --f-glass-tint: #fffdf8;
+  --f-glass-overlay-tint: #fffdf8;
+  --f-glass-spec-alpha: 0.82;
+  --f-flute-tint: #fffdf8;
+  --f-grain-blend: multiply;
+  --f-grain-opacity: 0.11;
+
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+[data-theme="dark"][data-style="paper"],
+[data-theme="dark"] [data-style="paper"] {
+  --bg: #171613;
+  --surface: #211f1b;
+  --pop: #211f1b;
+  --ink: #ede8dc;
+  --mute: #a19b8f;
+  --line: rgba(237, 232, 220, 0.1);
+  --hover: rgba(237, 232, 220, 0.06);
+  --accent: #e27ba2;
+  --on-accent: #171613;
+  --accent-ink: #e27ba2;
+
+  --seg-bg: rgba(237, 232, 220, 0.06);
+  --seg-ink: #a19b8f;
+  --seg-on: #ede8dc;
+  --lens: #211f1b;
+  --lift: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  --f-glass-tint: #2a2722;
+  --f-glass-overlay-tint: #24211c;
+  --f-glass-spec-alpha: 0.24;
+  --f-flute-tint: #26231e;
+  --f-grain-blend: screen;
+  --f-grain-opacity: 0.09;
+}

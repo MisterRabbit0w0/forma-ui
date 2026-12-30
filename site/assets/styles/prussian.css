@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Forma UI Style Preset: Prussian Watercolor Specimen (prussian.css)
+   Editorial Watercolor Specimen x Swiss Poster (see prussian.md for full guide).
+   Product fit: personal profiles, portfolios, research notes, quiet launches.
+   Scope: tokens and canvas surface only. Zero layout or motion rules.
+   Opt-in reference asset, never a default house style.
+   ========================================================================== */
+
+[data-style="prussian"] {
+  /* Frameless paper ground and 4-tier neutral ink scale (lightest >= 4.5:1 AA) */
+  --bg: #ffffff;
+  --surface: #f7f9fb;
+  --pop: #ffffff;
+  --ink: #151b23;
+  --ink-1: #151b23;
+  --ink-2: #323c47;
+  --ink-3: #535d68;
+  --ink-4: #65707c;
+  --mute: #65707c;
+
+  /* Hand-ruled hairlines */
+  --line: #cbd5df;
+  --line-1: #cbd5df;
+  --line-2: #e4ebf1;
+  --hover: rgba(44, 78, 112, 0.06);
+
+  /* Single-pigment Prussian blue ramp (deep -> diluted wash) */
+  --pigment-1: #2c4e70;
+  --pigment-2: #6489ab;
+  --pigment-3: #a3bdd3;
+  --pigment-4: #dbe5ee;
+  --wash: #4c78a0;
+  --wash-opacity: 0.22;
+
+  --accent: #2c4e70;
+  --on-accent: #ffffff;
+  --accent-ink: #2c4e70;
+
+  --seg-bg: #f2f5f8;
+  --seg-ink: #535d68;
+  --seg-on: #151b23;
+  --lens: #ffffff;
+
+  /* Zero frames, zero card drop shadows, crisp minimal corners */
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 4px;
+  --edge: inset 0 0 0 1px var(--line);
+  --lift: none;
+  --lens-shadow: inset 0 0 0 1px var(--line);
+  --pop-shadow: inset 0 0 0 1px var(--line);
+
+  /* Three-voice typography: Raleway 300 display, DM Sans 400 body, Fragment Mono 400 notes */
+  --f-display: "Raleway", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --f-body: "DM Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --f-text: "DM Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --f-mono: "Fragment Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC", "Noto Sans SC", monospace;
+  --w-display: 300;
+  --w-brand: 400;
+  --ls-display: -0.008em;
+  --ls-label: 0.14em;
+  --measure: 54ch;
+
+  /* Optional hints when paired with material primitives */
+  --f-glass-tint: #ffffff;
+  --f-glass-overlay-tint: #ffffff;
+  --f-glass-lens-tint: #ffffff;
+  --f-glass-opacity: 72%;
+  --f-glass-spec-alpha: 0.85;
+  --f-glass-rim-alpha: 0.14;
+  --f-flute-tint: #f7f9fb;
+  --f-grain-blend: multiply;
+  --f-grain-opacity: 0.09;
+
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+[data-theme="dark"][data-style="prussian"],
+[data-theme="dark"] [data-style="prussian"] {
+  --bg: #0d1117;
+  --bg-dimmed: #22272e;
+  --surface: #151b23;
+  --pop: #161c24;
+  --ink: #edf2f7;
+  --ink-1: #edf2f7;
+  --ink-2: #c2ccd8;
+  --ink-3: #98a3b0;
+  --ink-4: #838f9d;
+  --mute: #838f9d;
+
+  --line: #2c3643;
+  --line-1: #2c3643;
+  --line-2: #1d242f;
+  --hover: rgba(146, 190, 222, 0.08);
+
+  /* Reversed Prussian blue ramp for dark paper (luminous silver-Prussian -> deep wash) */
+  --pigment-1: #92bede;
+  --pigment-2: #527aa0;
+  --pigment-3: #2e4660;
+  --pigment-4: #1d2838;
+  --wash: #5c88b2;
+  --wash-opacity: 0.25;
+
+  --accent: #92bede;
+  --on-accent: #0d1117;
+  --accent-ink: #92bede;
+
+  --seg-bg: #151b23;
+  --seg-ink: #98a3b0;
+  --seg-on: #edf2f7;
+  --lens: #1d2838;
+  --pop-shadow: inset 0 0 0 1px var(--line);
+
+  --f-glass-tint: #17202c;
+  --f-glass-overlay-tint: #151d28;
+  --f-glass-lens-tint: #1f2e40;
+  --f-glass-opacity: 68%;
+  --f-glass-spec-alpha: 0.24;
+  --f-glass-rim-alpha: 0.20;
+  --f-glass-shadow-alpha: 0.42;
+  --f-flute-tint: #161f2b;
+  --f-flute-highlight: 0.14;
+  --f-flute-shadow: 20%;
+  --f-grain-blend: screen;
+  --f-grain-opacity: 0.08;
+}

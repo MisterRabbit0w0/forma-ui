@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Forma UI: Style-Agnostic Fluted Architectural Glass Primitive (fluted-glass.css)
+   Opt-in optical reed finish:
+   - Translucent backdrop blur with repeating architectural reed highlights
+   - Derives surface tint and trough shadow from host style tokens
+   - Optional .f-fluted-media hook pairs with mountFlutedFilter() in fluted-glass.js
+   Zero palette, font, corner radius, or layout assumptions.
+   ========================================================================== */
+
+:root {
+  --f-flute-pitch: 12px;
+  --f-flute-angle: 90deg;
+  --f-flute-opacity: 72%;
+  --f-flute-overlay-opacity: 86%;
+  --f-flute-blur: 10px;
+  --f-flute-overlay-blur: 18px;
+  --f-flute-saturate: 135%;
+  --f-flute-highlight: 0.28;
+  --f-flute-shadow: 10%;
+  --f-flute-rim-alpha: 0.16;
+  --f-flute-filter-id: url(#f-fluted-glass);
+}
+
+[data-theme="dark"] {
+  --f-flute-highlight: 0.14;
+  --f-flute-shadow: 18%;
+  --f-flute-rim-alpha: 0.20;
+}
+
+:where(.f-fluted) {
+  position: relative;
+}
+
+.f-fluted,
+.f-fluted-overlay {
+  --_flute-tint: var(--f-flute-tint, var(--surface, #ffffff));
+  --_flute-ink: var(--f-flute-ink, var(--ink, currentColor));
+  isolation: isolate;
+  background-color: var(--_flute-tint);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--f-flute-highlight) * 1.4)),
+    inset 0 0 0 1px color-mix(in srgb, var(--_flute-ink) calc(var(--f-flute-rim-alpha) * 100%), transparent);
+}
+
+.f-fluted-overlay {
+  --_flute-tint: var(--f-flute-overlay-tint, var(--pop, var(--f-flute-tint, var(--surface, #ffffff))));
+}
+
+@supports (background: color-mix(in srgb, white 50%, transparent)) and ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .f-fluted {
+    background-color: color-mix(in srgb, var(--_flute-tint) var(--f-flute-opacity), transparent);
+    backdrop-filter: blur(var(--f-flute-blur)) saturate(var(--f-flute-saturate));
+    -webkit-backdrop-filter: blur(var(--f-flute-blur)) saturate(var(--f-flute-saturate));
+  }
+
+  .f-fluted-overlay {
+    background-color: color-mix(in srgb, var(--_flute-tint) var(--f-flute-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--f-flute-overlay-blur)) saturate(var(--f-flute-saturate));
+    -webkit-backdrop-filter: blur(var(--f-flute-overlay-blur)) saturate(var(--f-flute-saturate));
+  }
+}
+
+.f-fluted::after,
+.f-fluted-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background-image: repeating-linear-gradient(
+    var(--f-flute-angle),
+    rgb(255 255 255 / var(--f-flute-highlight)) 0 1.5px,
+    color-mix(in srgb, var(--_flute-ink) var(--f-flute-shadow), transparent) 1.5px calc(var(--f-flute-pitch) - 2px),
+    rgb(255 255 255 / calc(var(--f-flute-highlight) * 0.65)) calc(var(--f-flute-pitch) - 2px) var(--f-flute-pitch)
+  );
+}
+
+/* Optional refractive displacement on underlying media (pair with fluted-glass.js) */
+.f-fluted-media {
+  filter: var(--f-flute-filter-id);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .f-fluted,
+  .f-fluted-overlay {
+    background-color: var(--_flute-tint);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

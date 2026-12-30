@@ -1,48 +1,53 @@
 /* ==========================================================================
-   Forma Rift — site-local showcase (rift.js)
-   One invisible interactive copy of the interface sits on top; four painted
-   copies (one per universe) sit underneath, each clipped to the region between
-   torn seams. Every attribute change on the interactive copy is mirrored onto
-   the painted copies, so menus, indicators and hover states behave identically
-   across the tears — only the style changes.
+   Forma Rift: site-local showcase (rift.js)
+   One invisible interactive copy of the interface sits on top; painted copies
+   (one per style preset from ./assets/styles/) sit underneath, each clipped
+   to the region between torn seams. Motion, Safe Triangle, theme ripple, and
+   switchable material finishes (glass, fluted glass, grain) all come from
+   ./assets/primitives/ and stay identical across every tear.
    ========================================================================== */
 
-import { FORMA_PHYSICS, stepSpring, prefersReducedMotion, attachTactileLens } from './primitives/physics.js';
-import { createSafeTriangleMenu } from './primitives/safe-triangle.js';
-import { createThemeController } from './primitives/intent.js';
+import { FORMA_PHYSICS, stepSpring, prefersReducedMotion, attachTactileLens } from './assets/primitives/physics.js';
+import { createSafeTriangleMenu } from './assets/primitives/safe-triangle.js';
+import { createThemeController } from './assets/primitives/intent.js';
+import { attachGlassGlint } from './assets/primitives/glass.js';
 
 const CMD = 'npx skills add MisterRabbit0w0/forma-ui';
 const SRC = 'https://github.com/MisterRabbit0w0/forma-ui/blob/main/skills/forma-ui/';
 
-/* each style is the answer to a product brief, not a free-floating skin */
+/* Opt-in style presets loaded from ./assets/styles/*.css */
 const UNIVERSES = [
   { key: 'paper', name: '纸', en: 'Paper', product: '长文阅读', axes: '安静、精致' },
-  { key: 'brick', name: '砖', en: 'Brick', product: '音乐节抢票', axes: '喧闹、粗粝' },
   { key: 'night', name: '夜', en: 'Night', product: '交易监控台', axes: '密集、庄重' },
+  { key: 'prussian', name: '标本', en: 'Prussian', product: '普鲁士蓝水彩海报', axes: '留白、手绘' },
+  { key: 'brick', name: '砖', en: 'Brick', product: '音乐节抢票', axes: '喧闹、粗粝' },
   { key: 'cobalt', name: '钴', en: 'Cobalt', product: '少儿编程课', axes: '活泼、大胆' },
 ];
 
 const MENU = {
   spring: [
-    ['stepSpring', '帧率无关的二阶弹簧解析解', 'primitives/physics.js'],
-    ['attachTactileLens', '跟着选中项滑动的指示器', 'primitives/physics.js'],
-    ['attachDragSpring', '松手后保留速度的拖拽', 'primitives/physics.js'],
+    ['stepSpring', '帧率无关的二阶欠阻尼弹簧解析解', 'assets/primitives/physics.js'],
+    ['attachTactileLens', '跟着选中项滑动的指示器', 'assets/primitives/physics.js'],
+    ['linear() 弹簧曲线', '纯 CSS 的 crisp / balanced / bouncy', 'assets/primitives/motion.css'],
   ],
-  triangle: [
-    ['createSafeTriangleMenu', '打开等 110ms，关闭等 220ms', 'primitives/safe-triangle.js'],
-    ['computeSafeTriangle', '斜移向子菜单时保持打开', 'primitives/safe-triangle.js'],
+  material: [
+    ['glass.css + glass.js', '吃宿主变量的液态玻璃与指针高光', 'assets/primitives/glass.css'],
+    ['fluted-glass.css / grain.css', '长虹玻璃竖纹与零 JS 纸面噪点', 'assets/primitives/fluted-glass.css'],
+    ['ink-wash.js', '湿边水彩滤镜与沾水笔手绘路径', 'assets/primitives/ink-wash.js'],
   ],
-  intent: [
-    ['.f-intent-zone', '靠近或聚焦时才出现的次要操作', 'primitives/motion.css'],
-    ['initIntentZones', '滚动接近时激活', 'primitives/intent.js'],
+  interact: [
+    ['createSafeTriangleMenu', '打开等 110ms，关闭等 220ms，对角防误关', 'assets/primitives/safe-triangle.js'],
+    ['initIntentZones', '靠近、悬停或聚焦时显露次要操作', 'assets/primitives/intent.js'],
+    ['createThemeController', '从点击处圆形扩散切换明暗', 'assets/primitives/intent.js'],
   ],
-  theme: [
-    ['createThemeController', '从点击处圆形扩散切换明暗', 'primitives/intent.js'],
-    ['linear() 弹簧曲线', '纯 CSS 的 crisp / balanced / bouncy', 'primitives/motion.css'],
+  styles: [
+    ['prussian.css + prussian.md', '纸本水彩标本 × 瑞士海报（普鲁士蓝）', 'assets/styles/prussian.md'],
+    ['paper.css / night.css', '长文阅读纸感与暗色监控台 token', 'assets/styles/paper.css'],
+    ['brick.css / cobalt.css', '粗粝海报与高饱和活泼课程 token', 'assets/styles/brick.css'],
   ],
   verify: [
-    ['check_visual.mjs', '本机 Chrome 任意视口截图', 'scripts/check_visual.mjs'],
-    ['--steps', '串联点击、悬停、输入后再截图', 'scripts/check_visual.mjs'],
+    ['check_visual.mjs', '本机 Chrome 任意视口截图与对比度检查', 'scripts/check_visual.mjs'],
+    ['--steps / --surface', '串联交互断言与按页型提醒', 'scripts/check_visual.mjs'],
   ],
 };
 
@@ -53,8 +58,8 @@ const tpl = document.getElementById('ui-template');
 /* ── Build layers ───────────────────────────────────────────────────────── */
 function makeLayer(u) {
   const el = document.createElement('div');
-  // the invisible interactive copy borrows Paper's metrics (all universes share them)
-  el.className = u ? `layer u-${u.key}` : 'layer ghost u-paper';
+  el.className = u ? 'layer' : 'layer ghost';
+  el.dataset.style = u ? u.key : 'paper';
   el.appendChild(tpl.content.cloneNode(true));
   if (u) {
     el.setAttribute('aria-hidden', 'true');
@@ -73,7 +78,7 @@ function makeLayer(u) {
   return el;
 }
 
-/* headline glyphs sit in fixed 1em cells so every display face lines up */
+/* Headline glyphs sit in fixed 1em cells so every display face lines up. */
 tpl.content.querySelectorAll('.title span').forEach((line) => {
   line.innerHTML = [...line.textContent].map((ch) => `<i>${ch}</i>`).join('');
 });
@@ -126,7 +131,7 @@ new MutationObserver((muts) => {
   ],
 });
 
-/* hover / press / focus become attributes so they can be mirrored */
+/* Hover, press, and focus become attributes so they mirror across layers. */
 const HOVERABLE = 'button, a, .row';
 let hovered = new Set();
 function setHover(target) {
@@ -159,7 +164,10 @@ ghostUI.addEventListener('focusout', (e) => {
   e.target.closest('.row')?.removeAttribute('data-focus');
 });
 
-/* ── Menu with safe triangle (the overlay draws it across every universe) ─ */
+/* Pointer-tracked glass glint on ghostUI mirrors onto all painted layers. */
+attachGlassGlint(ghostUI);
+
+/* ── Menu with safe triangle ────────────────────────────────────────────── */
 const triPoly = document.getElementById('safe-tri');
 function renderSub(id) {
   const html = (MENU[id] || [])
@@ -187,38 +195,75 @@ createSafeTriangleMenu({
 const themeCtl = createThemeController({ storageKey: 'forma_rift_theme' });
 $('#theme-btn').addEventListener('click', (e) => themeCtl.toggle(e.currentTarget));
 
-/* ── Feel (spring profile) with sliding lens ────────────────────────────── */
-const seg = $('#seg');
-const lensCtl = attachTactileLens(seg, '.seg-btn', $('#seg-lens'));
-function setProfile(btn, instant = false) {
-  root.dataset.motion = btn.dataset.profile;
-  seg.querySelectorAll('.seg-btn').forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-checked', on ? 'true' : 'false');
+/* ── Segmented radio helper with spring lens ────────────────────────────── */
+function wireSegmented(groupEl, lensEl, attr, onSelect, storageKey) {
+  const lensCtl = attachTactileLens(groupEl, '.seg-btn', lensEl);
+  function select(btn, instant = false) {
+    groupEl.querySelectorAll('.seg-btn').forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    lensCtl.setActive(btn, instant);
+    onSelect(btn.dataset[attr]);
+    try { localStorage.setItem(storageKey, btn.dataset[attr]); } catch {}
+  }
+  groupEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.seg-btn');
+    if (b) select(b);
   });
-  lensCtl.setActive(btn, instant);
-  try { localStorage.setItem('forma_rift_motion', btn.dataset.profile); } catch {}
+  groupEl.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const btns = [...groupEl.querySelectorAll('.seg-btn')];
+    const i = btns.findIndex((b) => b.classList.contains('is-active'));
+    const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+    const next = btns[(i + d + btns.length) % btns.length];
+    select(next);
+    next.focus();
+    e.preventDefault();
+  });
+  try {
+    const saved = localStorage.getItem(storageKey);
+    const b = saved && groupEl.querySelector(`[data-${attr}="${saved}"]`);
+    if (b) requestAnimationFrame(() => select(b, true));
+  } catch {}
+  return select;
 }
-seg.addEventListener('click', (e) => {
-  const b = e.target.closest('.seg-btn');
-  if (b) setProfile(b);
-});
-seg.addEventListener('keydown', (e) => {
-  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-  const btns = [...seg.querySelectorAll('.seg-btn')];
-  const i = btns.findIndex((b) => b.classList.contains('is-active'));
-  const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-  const next = btns[(i + d + btns.length) % btns.length];
-  setProfile(next);
-  next.focus();
-  e.preventDefault();
-});
-try {
-  const saved = localStorage.getItem('forma_rift_motion');
-  const b = saved && seg.querySelector(`[data-profile="${saved}"]`);
-  if (b) requestAnimationFrame(() => setProfile(b, true));
-} catch {}
+
+wireSegmented($('#seg'), $('#seg-lens'), 'profile', (val) => {
+  root.dataset.motion = val;
+}, 'forma_rift_motion');
+
+/* ── Switchable material primitives (independent of every style) ────────── */
+const MATERIAL_TARGETS = '.cmd, .seg, .icon-btn';
+function applyMaterial(mode) {
+  root.dataset.material = mode;
+  const isGlass = mode === 'glass';
+  const isFluted = mode === 'fluted';
+  const isGrain = mode === 'grain';
+
+  ghostUI.querySelectorAll(MATERIAL_TARGETS).forEach((el) => {
+    el.classList.toggle('f-glass', isGlass);
+    el.classList.toggle('f-fluted', isFluted);
+  });
+  const menu = $('#menu');
+  menu.classList.toggle('f-glass-overlay', isGlass);
+  menu.classList.toggle('f-fluted-overlay', isFluted);
+  ghostUI.querySelectorAll('.seg-lens').forEach((el) => {
+    el.classList.toggle('f-glass-lens', isGlass);
+  });
+
+  layers.forEach((layer) => {
+    layer.classList.toggle('f-grain', isGrain);
+    const tag = layer.querySelector('.u-tag');
+    if (tag) {
+      tag.classList.toggle('f-glass', isGlass);
+      tag.classList.toggle('f-fluted', isFluted);
+    }
+  });
+}
+
+wireSegmented($('#mat-seg'), $('#mat-lens'), 'material', applyMaterial, 'forma_rift_material');
 
 /* ── Copy ───────────────────────────────────────────────────────────────── */
 let copyTimer = 0;
@@ -256,11 +301,12 @@ const tab = document.getElementById('tear-tab');
 const hint = document.getElementById('hint');
 
 const MAX_SEAMS = UNIVERSES.length - 1;
+const INITIAL_SEAMS = Math.min(3, MAX_SEAMS);
 let axis = 'x';
-let size = 0;   // length along the tearing axis
-let cross = 0;  // length along the seam
+let size = 0;
+let cross = 0;
 let seams = [];
-let regions = [0];  // universe index per region, left→right (or top→bottom)
+let regions = [0];
 let seedCounter = 1;
 let touched = false;
 
@@ -286,7 +332,6 @@ function measure() {
   art.setAttribute('viewBox', `0 0 ${w} ${h}`);
 }
 
-/* deterministic torn edge */
 function hash(n) {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -310,7 +355,7 @@ function straight(a) {
 
 function render() {
   const edges = seams.map(edgePoints);
-  // clip each painted layer to its region
+  const tabReserve = axis === 'x' && seams.length < MAX_SEAMS ? 96 : 0;
   layers.forEach((layer, u) => {
     const r = regions.indexOf(u);
     if (r < 0) {
@@ -323,7 +368,8 @@ function render() {
     const pts = [...lo, ...hi.slice().reverse()].map(toXY);
     layer.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
     const a0 = r > 0 ? seams[r - 1].x : 0;
-    const a1 = r < seams.length ? seams[r].x : size;
+    const rawA1 = r < seams.length ? seams[r].x : size;
+    const a1 = r === seams.length ? Math.max(a0, rawA1 - tabReserve) : rawA1;
     layer.style.setProperty('--tag-a', `${((a0 + a1) / 2).toFixed(1)}px`);
     if (a1 - a0 < (axis === 'x' ? 130 : 120)) layer.dataset.narrow = '';
     else delete layer.dataset.narrow;
@@ -333,7 +379,6 @@ function render() {
     else delete layer.dataset.last;
   });
 
-  // paper edges
   edgesG.innerHTML = edges
     .map((pts) => {
       const d = `M${pts.map(toXY).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
@@ -341,7 +386,6 @@ function render() {
     })
     .join('');
 
-  // handles
   seams.forEach((s) => {
     const off = s.x - 14;
     s.el.style.transform = axis === 'x' ? `translate3d(${off}px,0,0)` : `translate3d(0,${off}px,0)`;
@@ -349,8 +393,6 @@ function render() {
 
   tab.hidden = seams.length >= MAX_SEAMS;
 
-  // first-run hint sits beside a knob: above the first one on desktop; on phones
-  // under the second, in the open space right of the short "里面有什么" heading
   const first = axis === 'x' ? seams[0] : seams[1] || seams[0];
   if (first && !touched) {
     const kr = first.el.querySelector('.knob').getBoundingClientRect();
@@ -361,7 +403,6 @@ function render() {
   }
 }
 
-/* spring loop */
 let raf = 0;
 let lastTs = 0;
 function kick() {
@@ -380,7 +421,7 @@ function tick(ts) {
   for (const s of [...seams]) {
     if (s.dragging) {
       active = true;
-      if (now - s.lastT > 40) s.v *= 0.8; // pointer resting → calm the edge
+      if (now - s.lastT > 40) s.v *= 0.8;
       continue;
     }
     if (prefersReducedMotion()) {
@@ -406,8 +447,6 @@ function bounds(s) {
   return { i, lo, hi: Math.max(lo, hi) };
 }
 
-/* Keep resting places a gap apart and inside the viewport. This compares targets,
-   not current positions: seams in flight are still close together. */
 function fitTargets() {
   const staying = seams.filter((s) => !s.removing);
   staying.forEach((s, i) => {
@@ -510,9 +549,6 @@ function nextUniverse() {
   return UNIVERSES.findIndex((_, u) => !regions.includes(u));
 }
 
-/* a plain click on the tab re-deals every seam. On desktop the strips are
-   dealt across the left half, so every universe slices the headline,
-   the install command and the feel switch; on phones they split evenly. */
 function spreadEvenly(full = false) {
   const n = seams.length + 1;
   const span = axis === 'x' && !full ? Math.min(size, Math.max(size * 0.5, 640)) : size;
@@ -531,9 +567,6 @@ function addSeamFromEnd() {
   return s;
 }
 
-/* tear tab: press and pull out a new seam; a plain click drops one mid-way.
-   Pointer presses are handled on pointerdown; keyboard and assistive-tech
-   activation arrive as a bare click and take the same "drop one" path. */
 let tabPointerHandled = false;
 tab.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 && e.pointerType !== 'touch') return;
@@ -552,7 +585,7 @@ tab.addEventListener('pointerdown', (e) => {
     const now = performance.now();
     const dt = Math.max((now - s.lastT) / 1000, 0.004);
     const { lo, hi } = bounds(s);
-    const nx = Math.min(hi, Math.max(lo, size - (p0 - pos(ev)) * 1.0 - 0));
+    const nx = Math.min(hi, Math.max(lo, size - (p0 - pos(ev))));
     s.v = Math.max(-4000, Math.min(4000, s.v * 0.5 + ((nx - s.x) / dt) * 0.5));
     s.x = nx;
     s.lastT = now;
@@ -566,7 +599,7 @@ tab.addEventListener('pointerdown', (e) => {
     s.dragging = false;
     delete s.el.dataset.drag;
     if (moved) release(s, true);
-    else spreadEvenly();
+    else spreadEvenly(true);
     setTimeout(() => { tabPointerHandled = false; }, 0);
   };
   tab.addEventListener('pointermove', move);
@@ -581,7 +614,7 @@ tab.addEventListener('click', () => {
   }
   const s = addSeamFromEnd();
   if (!s) return;
-  spreadEvenly();
+  spreadEvenly(true);
   markTouched();
   s.el.querySelector('.knob').focus();
 });
@@ -601,7 +634,6 @@ function onKnobKey(e, s) {
       s.removing = 'start';
       s.target = 0;
     } else {
-      // middle seam: the region on its right folds away
       s.removing = 'end';
       s.target = s.x;
     }
@@ -619,7 +651,6 @@ function markTouched() {
   if (touched) return;
   touched = true;
   hint.dataset.off = '';
-  // the visitor took over before the intro tear finished: land it now
   if (introTimer) {
     clearTimeout(introTimer);
     introTimer = 0;
@@ -631,7 +662,6 @@ function markTouched() {
 measure();
 window.addEventListener('resize', () => {
   measure();
-  // before the intro lands, every seam still waits at the edge: nothing to fit yet
   if (!introTimer) {
     fitTargets();
     kick();
@@ -639,22 +669,18 @@ window.addEventListener('resize', () => {
   render();
 });
 
-// open with every tear already sweeping in from the edge, so the first
-// screen reads as four product styles side by side rather than one
-for (let i = 0; i < MAX_SEAMS; i++) addSeamFromEnd();
-// the handles start stacked at that edge; they take input once the tears come to rest
+for (let i = 0; i < INITIAL_SEAMS; i++) addSeamFromEnd();
 seamHost.inert = true;
 function landIntro() {
   if (axis === 'x') {
     spreadEvenly(true);
     return;
   }
-  // phones: land the tears in the gaps between blocks so none slices a line of text
   const mid = (a, b) => Math.round((ghost.querySelector(a).getBoundingClientRect().bottom +
     ghost.querySelector(b).getBoundingClientRect().top) / 2);
   const rows = ghost.querySelectorAll('.row');
   const r = rows[Math.min(2, rows.length - 1)].getBoundingClientRect();
-  const stops = [mid('.title', '.lede'), mid('.feel', '.kit-title'), Math.round(r.bottom)];
+  const stops = [mid('.title', '.lede'), mid('.controls', '.kit-title'), Math.round(r.bottom)];
   seams.forEach((s, i) => {
     s.removing = null;
     s.target = stops[i] ?? s.target;

@@ -1,0 +1,76 @@
+/* ==========================================================================
+   Forma UI Style Preset: Night (night.css)
+   Product fit: trading monitors, fleet consoles, solemn technical archives.
+   Scope: tokens and canvas surface only. Zero layout or motion rules.
+   Opt-in reference asset, never a default house style.
+   ========================================================================== */
+
+[data-style="night"] {
+  --bg: #0e1113;
+  --surface: #161b1e;
+  --pop: #161b1e;
+  --ink: #ebe5d4;
+  --mute: #8f9491;
+  --line: #283034;
+  --hover: rgba(235, 229, 212, 0.06);
+  --accent: #d6a443;
+  --on-accent: #0e1113;
+  --accent-ink: #d6a443;
+
+  --seg-bg: #12171a;
+  --seg-ink: #8f9491;
+  --seg-on: #ebe5d4;
+  --lens: #1d2428;
+
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 3px;
+  --edge: inset 0 0 0 1px var(--line);
+  --lift: none;
+  --lens-shadow: none;
+  --pop-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+
+  --f-display: "Noto Serif SC", "Songti SC", serif;
+  --f-body: "PingFang SC", "Noto Sans SC", sans-serif;
+  --f-text: "Geist", "Noto Serif SC", "Songti SC", serif;
+  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --w-display: 700;
+  --w-brand: 700;
+  --ls-display: 0.02em;
+  --ls-label: 0.24em;
+
+  --grid: rgba(235, 229, 212, 0.045);
+
+  /* Optional hints when paired with material primitives */
+  --f-glass-tint: #1d2428;
+  --f-glass-overlay-tint: #161c20;
+  --f-glass-lens-tint: #252d32;
+  --f-glass-opacity: 64%;
+  --f-glass-spec-alpha: 0.24;
+  --f-glass-rim-alpha: 0.20;
+  --f-glass-shadow-alpha: 0.46;
+  --f-flute-tint: #1b2226;
+  --f-flute-highlight: 0.14;
+  --f-flute-shadow: 22%;
+  --f-grain-blend: screen;
+  --f-grain-opacity: 0.08;
+
+  background-color: var(--bg);
+  color: var(--ink);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+[data-theme="dark"][data-style="night"],
+[data-theme="dark"] [data-style="night"] {
+  --bg: #08090a;
+  --surface: #111517;
+  --pop: #111517;
+  --lens: #181e21;
+
+  --f-glass-tint: #151b1e;
+  --f-glass-overlay-tint: #101518;
+  --f-flute-tint: #14191c;
+}
