@@ -4,16 +4,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { FORMA_PHYSICS, stepSpring, computeVelocityDeform } from '../skills/forma-ui/primitives/physics.js';
-import { computeSafeTriangle, pointInTriangle } from '../skills/forma-ui/primitives/safe-triangle.js';
+import { FORMA_PHYSICS, stepSpring, computeVelocityDeform } from '../skills/forma-ui/assets/primitives/physics.js';
+import { computeSafeTriangle, pointInTriangle } from '../skills/forma-ui/assets/primitives/safe-triangle.js';
+import { computeFlutedBaseFrequency, mountFlutedFilter } from '../skills/forma-ui/assets/primitives/fluted-glass.js';
+import { attachGlassGlint } from '../skills/forma-ui/assets/primitives/glass.js';
+import {
+  watercolorFilterDefs,
+  mountWatercolorFilters,
+  handRuledLinePath,
+  brushBarPath,
+  dipPenStemPath,
+  organicDotPath,
+  renderWatercolorBar,
+} from '../skills/forma-ui/assets/primitives/ink-wash.js';
 import { parseViewportSpec } from '../skills/forma-ui/scripts/check_visual.mjs';
 import { findChromeBinary, launchChrome, startLocalStaticServer } from '../skills/forma-ui/scripts/chrome_cdp.mjs';
 import { buildSvgSprite, inspectImageBuffer } from '../skills/forma-ui/scripts/fetch_assets.mjs';
 
 const ROOT = path.resolve('.');
 const SKILL_DIR = path.join(ROOT, 'skills/forma-ui');
-const SKILL_PRIM = path.join(SKILL_DIR, 'primitives');
-const SITE_PRIM = path.join(ROOT, 'site/primitives');
+const SKILL_PRIM = path.join(SKILL_DIR, 'assets/primitives');
+const SITE_PRIM = path.join(ROOT, 'site/assets/primitives');
+const SKILL_STYLES = path.join(SKILL_DIR, 'assets/styles');
+const SITE_STYLES = path.join(ROOT, 'site/assets/styles');
 // CRLF checkouts (Windows without .gitattributes) must still match the frontmatter
 const FRONTMATTER_RE = /^---\r?\n[\s\S]*name:\s*forma-ui[\s\S]*---/;
 
@@ -63,7 +76,7 @@ test('SKILL.md, AGENTS.md, plugin.json, and on-demand references stay style-neut
   }
   assert.match(skillMd, /## 0\. Identify the target platform/);
   const webMd = fs.readFileSync(path.join(SKILL_DIR, 'references/platforms/web.md'), 'utf8');
-  for (const p of ['physics.js', 'motion.css', 'safe-triangle.js', 'intent.js', 'check_visual.mjs']) {
+  for (const p of ['physics.js', 'motion.css', 'safe-triangle.js', 'intent.js', 'glass.css', 'glass.js', 'fluted-glass.css', 'fluted-glass.js', 'grain.css', 'ink-wash.js', 'assets/styles/', 'check_visual.mjs']) {
     assert.ok(webMd.includes(p), `platforms/web.md must document ${p}`);
   }
 
@@ -133,18 +146,136 @@ test('a Chromium-based browser is installed, so the browser cases really run', (
   assert.ok(binary, 'No Chrome/Chromium/Edge/Brave found. Install one or set CHROME_PATH; browser tests never skip.');
 });
 
-test('skills/forma-ui/primitives contains only the 4 style-agnostic mechanics synced with site/primitives', () => {
-  const expected = ['intent.js', 'motion.css', 'physics.js', 'safe-triangle.js'];
-  const srcFiles = fs.readdirSync(SKILL_PRIM).sort();
-  const dstFiles = fs.readdirSync(SITE_PRIM).sort();
-  assert.deepEqual(srcFiles, expected);
-  assert.deepEqual(dstFiles, expected);
+test('assets/primitives and assets/styles are cleanly isolated and synced with site/assets', () => {
+  const expectedPrimitives = [
+    'fluted-glass.css',
+    'fluted-glass.js',
+    'glass.css',
+    'glass.js',
+    'grain.css',
+    'ink-wash.js',
+    'intent.js',
+    'motion.css',
+    'physics.js',
+    'safe-triangle.js',
+  ];
+  const expectedStyleCss = ['brick.css', 'cobalt.css', 'night.css', 'paper.css', 'prussian.css'];
 
-  for (const name of srcFiles) {
+  const srcPrim = fs.readdirSync(SKILL_PRIM).sort();
+  const dstPrim = fs.readdirSync(SITE_PRIM).sort();
+  assert.deepEqual(srcPrim, expectedPrimitives);
+  assert.deepEqual(dstPrim, expectedPrimitives);
+
+  for (const name of srcPrim) {
     const a = fs.readFileSync(path.join(SKILL_PRIM, name), 'utf8');
     const b = fs.readFileSync(path.join(SITE_PRIM, name), 'utf8');
-    assert.equal(b, a, `Out of sync mechanic: ${name}`);
+    assert.equal(b, a, `Out of sync primitive: ${name}`);
+
+    // Isolation: primitives must not hardcode a style preset, font family, or chromatic palette
+    assert.doesNotMatch(a, /\[data-style=/i, `Primitive ${name} must not target a specific data-style`);
+    assert.doesNotMatch(a, /\bfont-family\s*:/i, `Primitive ${name} must not lock in font-family`);
+    const hexes = a.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
+    const chromaticHexes = hexes.filter((h) => !/^#(000|000000|fff|ffffff)$/i.test(h));
+    assert.deepEqual(chromaticHexes, [], `Primitive ${name} must not hardcode chromatic palette colors`);
   }
+
+  const srcStyleAll = fs.readdirSync(SKILL_STYLES).sort();
+  assert.deepEqual(srcStyleAll, ['README.md', ...expectedStyleCss, 'prussian.md'].sort());
+  const dstStyleCss = fs.readdirSync(SITE_STYLES).sort();
+  assert.deepEqual(dstStyleCss, expectedStyleCss);
+
+  for (const name of expectedStyleCss) {
+    const a = fs.readFileSync(path.join(SKILL_STYLES, name), 'utf8');
+    const b = fs.readFileSync(path.join(SITE_STYLES, name), 'utf8');
+    assert.equal(b, a, `Out of sync style preset: ${name}`);
+
+    const stem = name.replace(/\.css$/, '');
+    assert.match(a, new RegExp(`\\[data-style="${stem}"\\]`), `Style ${name} must scope tokens to [data-style="${stem}"]`);
+
+    // Isolation: style presets own tokens and canvas patterns only, never layout or motion mechanics
+    const stripped = a.replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(
+      stripped,
+      /(?<![-\w])(display|position|grid-template|flex-direction|width|height|padding|margin|animation|transition)\s*:/i,
+      `Style ${name} must not contain layout or motion rules`,
+    );
+  }
+
+  // Verify every local stylesheet and script reference in site/index.html resolves on disk
+  const siteHtml = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
+  for (const [, rel] of siteHtml.matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) {
+    const resolved = path.join(ROOT, 'site', rel);
+    assert.ok(fs.existsSync(resolved), `site/index.html references missing local file: ${rel}`);
+  }
+});
+
+test('computeFlutedBaseFrequency and mountFlutedFilter handle pitch, axis, and non-DOM fallback', () => {
+  assert.equal(computeFlutedBaseFrequency(16, 'vertical'), '0.1100 0.002');
+  assert.equal(computeFlutedBaseFrequency(16, 'horizontal'), '0.002 0.1100');
+  assert.equal(computeFlutedBaseFrequency(1, 'vertical'), '0.4400 0.002');
+  const noop = mountFlutedFilter({ root: null });
+  assert.equal(noop.el, null);
+  noop.update({ pitch: 10, scale: 12 });
+  noop.destroy();
+});
+
+test('attachGlassGlint tracks pointer coordinates and tears down cleanly', () => {
+  const root = new EventTarget();
+  const styles = new Map();
+  const card = {
+    closest: (sel) => (sel.includes('.f-glass') ? card : null),
+    getBoundingClientRect: () => ({ left: 100, top: 50, width: 200, height: 80 }),
+    style: {
+      setProperty: (k, v) => styles.set(k, v),
+      removeProperty: (k) => styles.delete(k),
+    },
+  };
+  root.contains = (node) => node === card;
+
+  const destroy = attachGlassGlint(root);
+  const move = new Event('pointermove');
+  Object.defineProperties(move, {
+    target: { value: card },
+    clientX: { value: 142.5 },
+    clientY: { value: 74.2 },
+  });
+  root.dispatchEvent(move);
+  assert.equal(styles.get('--f-glint-x'), '42.5px');
+  assert.equal(styles.get('--f-glint-y'), '24.2px');
+  assert.equal(styles.get('--f-glint-o'), '1');
+
+  root.dispatchEvent(new Event('pointerleave'));
+  assert.equal(styles.has('--f-glint-o'), false);
+
+  destroy();
+  root.dispatchEvent(move);
+  assert.equal(styles.has('--f-glint-o'), false);
+});
+
+test('ink-wash generates closed organic SVG paths and watercolor filters with zero hardcoded palette', () => {
+  const defs = watercolorFilterDefs({ bleedId: 'b1', edgeId: 'e1' });
+  assert.match(defs, /id="b1"/);
+  assert.match(defs, /id="e1"/);
+  assert.match(defs, /feTurbulence/);
+  assert.match(defs, /feDisplacementMap/);
+
+  for (const d of [
+    handRuledLinePath(0, 400, 10),
+    brushBarPath(0, 0, 160, 8),
+    dipPenStemPath(20, 60, 18),
+    organicDotPath(10, 10, 4),
+  ]) {
+    assert.match(d, /^M[\d.,\sL-]+Z$/);
+  }
+
+  const bar = renderWatercolorBar(0, 10, 120, 6, { color: 'var(--pigment-1)' });
+  assert.match(bar, /fill="var\(--pigment-1\)"/);
+  assert.match(bar, /filter="url\(#f-wc-bleed\)"/);
+  assert.match(bar, /filter="url\(#f-wc-edge\)"/);
+
+  const noop = mountWatercolorFilters({ root: null });
+  assert.equal(noop.el, null);
+  noop.destroy();
 });
 
 test('parseViewportSpec supports aliases and arbitrary WxH viewports', () => {
@@ -194,7 +325,7 @@ test('velocity deformation elongates along motion direction', () => {
   assert.equal(fast.angleDeg, 0);
 });
 
-test('site: one multi-viewport run opens and closes the menu with asserted states', (t) => {
+test('site: one multi-viewport run switches materials and opens/closes the menu with asserted states', (t) => {
   const out = path.join(ROOT, '.forma-ui/test-visual-check');
   fs.rmSync(out, { recursive: true, force: true });
   const run = spawnSync(
@@ -207,9 +338,15 @@ test('site: one multi-viewport run opens and closes the menu with asserted state
       '--size',
       '1280x720,mobile',
       '--steps',
-      'menu: click #menu-trigger; wait 220; expect .layer:not(.ghost) .menu',
+      'glass: click [data-material="glass"]; wait 220; expect html[data-material="glass"]',
+      '--steps',
+      'menu: click #menu-trigger; wait 220; expect .layer:not(.ghost) .menu.f-glass-overlay',
       '--steps',
       'closed: key Escape; wait 200; expect !.layer:not(.ghost) .menu',
+      '--steps',
+      'fluted: click [data-material="fluted"]; wait 200; expect html[data-material="fluted"]',
+      '--steps',
+      'grain: click [data-material="grain"]; wait 200; expect html[data-material="grain"]',
       '--out',
       out,
     ],
@@ -246,18 +383,23 @@ test('site: one multi-viewport run opens and closes the menu with asserted state
     assert.deepEqual(
       c.screenshots.states.map((s) => [s.label, s.status]),
       [
+        ['glass', 'passed'],
         ['menu', 'passed'],
         ['closed', 'passed'],
+        ['fluted', 'passed'],
+        ['grain', 'passed'],
       ],
       c.name,
     );
-    const menu = c.screenshots.states[0];
+    const menu = c.screenshots.states[1];
     assert.equal(menu.overflowPx, 0);
     assert.deepEqual(menu.brokenImages, []);
     assert.equal(typeof menu.scrollY, 'number');
     assert.equal(menu.actions.at(-1).action, 'expect');
     assert.equal(menu.actions.at(-1).status, 'done');
-    for (const label of ['menu', 'closed']) assert.ok(fs.existsSync(path.join(out, `${c.fileId}--${label}.png`)), `${c.fileId}--${label}.png`);
+    for (const label of ['glass', 'menu', 'closed', 'fluted', 'grain']) {
+      assert.ok(fs.existsSync(path.join(out, `${c.fileId}--${label}.png`)), `${c.fileId}--${label}.png`);
+    }
   }
 });
 
