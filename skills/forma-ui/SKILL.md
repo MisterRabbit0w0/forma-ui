@@ -6,9 +6,10 @@ description: >-
   platform, routes by task scope and surface type (persuasion pages,
   workspaces/dashboards, existing-codebase renovation, read-only review),
   commits concrete product-derived visual decisions before coding, pairs native
-  motion with optional zero-dependency engineering primitives (spring physics,
-  Safe Triangle menus, intent controls), and checks rendered pixels — web in
-  real Chrome. 风格与平台中立的界面设计与交互工程 Skill：先识别目标平台，再按任务与页面类型路由（说服页、工作台、存量改造、只读评审），写代码前确立基于产品的视觉与状态决策，按需组合零依赖交互机制原语，并以真实渲染截图与盲看验收交付（Web 端用真实 Chrome）。
+  motion with optional zero-dependency primitives (spring physics, Safe
+  Triangle menus, intent controls, style-agnostic materials) separated from
+  opt-in style presets, and checks rendered pixels (web in real Chrome).
+  风格与平台中立的界面设计与交互工程 Skill：先识别目标平台，再按任务与页面类型路由（说服页、工作台、存量改造、只读评审），写代码前确立基于产品的视觉与状态决策，将零依赖交互与材质原语和可选风格素材完全隔离按需组合，并以真实渲染截图与盲看验收交付（Web 端用真实 Chrome）。
 metadata:
   version: "6.5.0"
   compatibility: "Host-neutral SKILL.md (Claude Code, Cursor, Codex, Gemini CLI, Antigravity). Optional: Node 22+ and local Chrome for check_visual.mjs. Zero npm or pip dependencies."
@@ -86,7 +87,7 @@ For any new screen, overhaul, or non-trivial component, write these 6 lines in y
 
 ## 4. Motion and interaction
 
-Use the **platform's native animation system** with easing that fits the product's tone. Exits run 30–40% faster than entrances. Animate position, scale, opacity, and clip, not the layout size of panels with content. Keep springs for drag and flick with velocity handoff, sliding active indicators, and tactile widgets. On native, use the system springs (SwiftUI `.spring`, Compose `spring()`, Flutter `SpringDescription`). Web defaults and the optional [primitives/](primitives/) are in [platforms/web.md](references/platforms/web.md) §4.
+Use the **platform's native animation system** with easing that fits the product's tone. Exits run 30–40% faster than entrances. Animate position, scale, opacity, and clip, not the layout size of panels with content. Keep springs for drag and flick with velocity handoff, sliding active indicators, and tactile widgets. On native, use the system springs (SwiftUI `.spring`, Compose `spring()`, Flutter `SpringDescription`). Web defaults, optional interaction and material files in [assets/primitives/](assets/primitives/), and opt-in token presets in [assets/styles/](assets/styles/) are documented in [platforms/web.md](references/platforms/web.md) §4.
 
 **Shared-element transitions.** When one object persists across two states (card to detail, thumbnail to lightbox, chip to expanded field), move that object between them. Name only the moving element, clip it instead of stretching it, and return to the restored list. Web uses View Transitions. Native uses `matchedGeometryEffect`, Compose `SharedTransitionLayout`, or Flutter `Hero`. Code and when to skip it: [mechanisms-and-verify.md](references/mechanisms-and-verify.md) §1.
 

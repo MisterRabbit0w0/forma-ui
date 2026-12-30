@@ -34,18 +34,24 @@ Read this file for every non-small web task (HTML/CSS, React/Vue/Svelte/Astro, E
 - **Delivery.** Cache locally (`fetch_assets.mjs get --mode local`) for offline delivery or resizing. Use direct HTTPS URLs (`fetch_assets.mjs get --mode remote`, or font and icon CDNs) for online pages and single-file HTML, after checking `HTTP 200` and `brokenImages: 0` in Chrome. Do not guess URLs or use `picsum.photos` / `placehold.co` / `source.unsplash.com`. Details: [craft-and-direction.md](../craft-and-direction.md) §4.
 - **Code-drawn visuals** use inline SVG, CSS, or `<canvas>`, with colors from `currentColor` or `var(--…)` so themes and dark mode follow.
 
-## 4. Motion and primitives
+## 4. Motion, primitives, and opt-in styles
 
 Use **native CSS transitions** with a `cubic-bezier` that fits the tone. Exits run 30–40% faster than entrances. Animate `transform`, `opacity`, and `clip-path`, not layout properties. Shared-element transitions use View Transitions (`document.startViewTransition`, feature-detected) or what the codebase already ships (Motion `layoutId`, Astro `transition:name`, router view-transition options). Code: [mechanisms-and-verify.md](../mechanisms-and-verify.md) §1.
 
-Use a file from [primitives/](../../primitives/) **only when the interaction needs it**:
+Interaction mechanics, material finishes, and visual styles are strictly isolated under [assets/](../../assets/). Use a file from [assets/primitives/](../../assets/primitives/) **only when the interface needs it**. None of these files hardcode a palette, font family, or corner radius:
 
-| Interaction | File | Use for |
+| Category | File | Use for |
 | --- | --- | --- |
-| Spring and drag | [physics.js](../../primitives/physics.js) | Drag and flick with velocity handoff, magnetic snap, or a sliding active indicator (`attachTactileLens`, `attachDragSpring`, `stepSpring`) |
-| Spring curves and reduced motion | [motion.css](../../primitives/motion.css) | CSS `linear()` spring curves (`crisp` / `balanced` / `bouncy`), `.f-intent-zone` reveal, and `prefers-reduced-motion` |
-| Desktop hover submenus | [safe-triangle.js](../../primitives/safe-triangle.js) | Multi-level menus with a `110ms` open delay, a `220ms` close delay, and a Safe Triangle that keeps the submenu open during diagonal moves |
-| Revealed actions and theme switch | [intent.js](../../primitives/intent.js) | Row actions revealed on scroll, hover, or focus (`initIntentZones`), or a theme switch that spreads from the click (`createThemeController`) |
+| Spring and drag | [physics.js](../../assets/primitives/physics.js) | Drag and flick with velocity handoff, magnetic snap, or a sliding active indicator (`attachTactileLens`, `attachDragSpring`, `stepSpring`) |
+| Spring curves and reduced motion | [motion.css](../../assets/primitives/motion.css) | CSS `linear()` underdamped spring curves (`crisp` / `balanced` / `bouncy`), `.f-intent-zone` reveal, and `prefers-reduced-motion` |
+| Desktop hover submenus | [safe-triangle.js](../../assets/primitives/safe-triangle.js) | Multi-level menus with a `110ms` open delay, a `220ms` close delay, and a Safe Triangle that keeps the submenu open during diagonal moves |
+| Revealed actions and theme switch | [intent.js](../../assets/primitives/intent.js) | Row actions revealed on scroll, hover, or focus (`initIntentZones`), or a theme switch that spreads from the click (`createThemeController`) |
+| Liquid glass finish | [glass.css](../../assets/primitives/glass.css) + [glass.js](../../assets/primitives/glass.js) | Style-agnostic translucent glass (`.f-glass`, `.f-glass-overlay`, `.f-glass-lens`) derived from host `--surface`/`--ink`/`--accent` tokens, plus pointer-tracked glint (`attachGlassGlint`) |
+| Fluted architectural glass | [fluted-glass.css](../../assets/primitives/fluted-glass.css) + [fluted-glass.js](../../assets/primitives/fluted-glass.js) | Vertical or horizontal ribbed glass (`.f-fluted`, `.f-fluted-overlay`) and optional SVG displacement filter (`mountFlutedFilter`) |
+| Surface grain | [grain.css](../../assets/primitives/grain.css) | Monochrome procedural paper or film grain overlay (`.f-grain`, `.f-grain-fixed`) with zero JS and zero hue cast |
+| Hand-inked watercolor SVG | [ink-wash.js](../../assets/primitives/ink-wash.js) | Procedural wet-paper watercolor filters (`mountWatercolorFilters`), tapered dip-pen dividers (`handRuledLinePath`), brushed bars (`renderWatercolorBar`), and tally stems (`dipPenStemPath`) for any pigment palette |
+
+Visual style presets live separately in [assets/styles/](../../assets/styles/) (`paper.css`, `prussian.css` + [prussian.md](../../assets/styles/prussian.md), `brick.css`, `night.css`, `cobalt.css`). Each defines only `[data-style="..."]` tokens and canvas texture, with zero layout or motion rules. Treat them as optional starters under the Style gate, never as defaults.
 
 Hover-only row actions also appear on `:focus-within` and stay visible on `@media (hover: none)`.
 

@@ -62,13 +62,21 @@ One object travels from its old position and size to its new one. Also called Ma
 
 ---
 
-## 2. Optional primitives (`primitives/`)
+## 2. Optional asset libraries (`assets/`)
 
-Zero dependencies, no visual styling. Import or copy only the file you need:
-- **`physics.js`**: frame-rate-independent spring (`stepSpring`), presets `FORMA_PHYSICS` (`crisp` / `balanced` / `bouncy`), sliding active pill or tab indicator (`attachTactileLens`), drag with velocity handoff and rubber clamping (`attachDragSpring`).
+Primitives and visual styles are separated into two independent directories under `assets/`. Import or copy only the file you need:
+
+**Primitives (`assets/primitives/`)** have zero dependencies and carry no color palette, font family, or corner radius:
+- **`physics.js`**: frame-rate-independent underdamped spring (`stepSpring`), presets `FORMA_PHYSICS` (`crisp` / `balanced` / `bouncy`), sliding active pill or tab indicator (`attachTactileLens`), drag with velocity handoff and rubber clamping (`attachDragSpring`).
 - **`motion.css`**: CSS `linear()` spring curves (`--f-ease-spring-crisp/balanced/bouncy`), `.f-intent-zone` / `.f-intent-target` reveal for hover, focus, and touch, reduced-motion defaults.
 - **`safe-triangle.js`**: `createSafeTriangleMenu` (`110ms` open delay, `220ms` close delay, Safe Triangle from parent row to submenu).
 - **`intent.js`**: `initIntentZones` (reveal on scroll proximity) and `createThemeController` (View Transition that spreads from the click).
+- **`glass.css` + `glass.js`**: Liquid Glass optical finish (`.f-glass`, `.f-glass-overlay`, `.f-glass-lens`) deriving tint, Fresnel rim, specular lip, and accent caustic from host tokens, paired with pointer-tracked glint (`attachGlassGlint`). Respects `prefers-reduced-transparency` and `prefers-reduced-motion`.
+- **`fluted-glass.css` + `fluted-glass.js`**: ribbed architectural glass (`.f-fluted`, `.f-fluted-overlay`, `.f-fluted-media`) using CSS optics and an optional SVG `feTurbulence` + `feDisplacementMap` injector (`mountFlutedFilter`).
+- **`grain.css`**: monochrome inline-SVG paper and film grain overlay (`.f-grain`, `.f-grain-fixed`) that adapts across light, dark, and saturated backgrounds.
+- **`ink-wash.js`**: procedural wet-paper watercolor SVG filters (`mountWatercolorFilters`, `watercolorFilterDefs`), tapered hand-ruled dividers (`handRuledLinePath`), 3-layer organic watercolor bars (`brushBarPath`, `renderWatercolorBar`), dip-pen tally stems (`dipPenStemPath`), and irregular ink dots (`organicDotPath`) that take any host color token.
+
+**Style presets (`assets/styles/`)** hold opt-in `[data-style="..."]` CSS token sheets (`paper.css`, `prussian.css` + `prussian.md`, `brick.css`, `night.css`, `cobalt.css`). They define colors, type stacks, radii, shadows, and optional material tuning tokens, with zero layout or motion code. Use them only as explicit references under the Style gate.
 
 ---
 

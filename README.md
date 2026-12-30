@@ -8,7 +8,7 @@
 
 [简体中文](README.zh-CN.md) · English · MIT · v6.5.0
 
-Forma UI has **no default house aesthetic**. The agent derives palette, fonts, corner radius, density, and icons from the product. The skill contains one entry document for all platforms, 3 on-demand references, platform references for web and desktop, 4 interaction files, and a script that checks pages in real Chrome.
+Forma UI has **no default house aesthetic**. The agent derives palette, fonts, corner radius, density, and icons from the product. The skill contains one entry document for all platforms, 3 on-demand references, platform references for web and desktop, a split asset library under `assets/` (10 style-agnostic interaction and material primitives plus 5 opt-in style presets), and a script that checks pages in real Chrome.
 
 ---
 
@@ -40,26 +40,47 @@ git clone https://github.com/MisterRabbit0w0/forma-ui.git ~/.gemini/config/plugi
 
 ---
 
-## Interaction files and checker
+## Asset libraries and checker
 
-All are optional, have zero dependencies, and carry no visual styling.
+Primitives and visual styles live in separate directories under `skills/forma-ui/assets/`. All files are optional and have zero dependencies.
+
+### Primitives (`assets/primitives/`)
+
+Carry no color palette, font family, or corner radius. Pair them with any style or existing brand tokens:
 
 | File | Purpose |
 | --- | --- |
-| [`primitives/physics.js`](skills/forma-ui/primitives/physics.js) | Frame-rate-independent spring (`stepSpring`, `crisp` / `balanced` / `bouncy`), sliding active indicator (`attachTactileLens`), drag that keeps its velocity on release (`attachDragSpring`) |
-| [`primitives/motion.css`](skills/forma-ui/primitives/motion.css) | CSS `linear()` spring curves, `.f-intent-zone` reveal for keyboard and touch, View Transition that spreads from the click, `prefers-reduced-motion` |
-| [`primitives/safe-triangle.js`](skills/forma-ui/primitives/safe-triangle.js) | Multi-level hover menu with a `110ms` open delay, a `220ms` close delay, and a Safe Triangle that keeps the submenu open during diagonal moves |
-| [`primitives/intent.js`](skills/forma-ui/primitives/intent.js) | Reveal on scroll proximity (`initIntentZones`), theme switch that spreads from the click (`createThemeController`) |
-| [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs) | Screenshots and visual checks at any viewport (`--size WxH`, `desktop`/`tablet`/`mobile`, optional `:desktop`/`:mobile`). `--steps` chains (`click`, `hover`, `fill`, `key`, `scroll`, `wait`, `expect`, with `@mobile`-style scopes) audit each state. `--surface landing` or `article` adds advisories for that page type. Exit `0` pass, `2` check failed, `1` usage or checker error |
+| [`physics.js`](skills/forma-ui/assets/primitives/physics.js) | Frame-rate-independent underdamped spring (`stepSpring`, `crisp` / `balanced` / `bouncy`), sliding active indicator (`attachTactileLens`), drag that keeps its velocity on release (`attachDragSpring`) |
+| [`motion.css`](skills/forma-ui/assets/primitives/motion.css) | CSS `linear()` spring curves, `.f-intent-zone` reveal for keyboard and touch, View Transition that spreads from the click, `prefers-reduced-motion` |
+| [`safe-triangle.js`](skills/forma-ui/assets/primitives/safe-triangle.js) | Multi-level hover menu with a `110ms` open delay, a `220ms` close delay, and a Safe Triangle that keeps the submenu open during diagonal moves |
+| [`intent.js`](skills/forma-ui/assets/primitives/intent.js) | Reveal on scroll proximity (`initIntentZones`), theme switch that spreads from the click (`createThemeController`) |
+| [`glass.css`](skills/forma-ui/assets/primitives/glass.css) + [`glass.js`](skills/forma-ui/assets/primitives/glass.js) | Style-agnostic Liquid Glass finish (`.f-glass`, `.f-glass-overlay`, `.f-glass-lens`) deriving tint, Fresnel rim, and accent caustic from host tokens, plus pointer-tracked specular glint (`attachGlassGlint`) |
+| [`fluted-glass.css`](skills/forma-ui/assets/primitives/fluted-glass.css) + [`fluted-glass.js`](skills/forma-ui/assets/primitives/fluted-glass.js) | Ribbed architectural glass (`.f-fluted`, `.f-fluted-overlay`, `.f-fluted-media`) and optional SVG displacement filter (`mountFlutedFilter`) |
+| [`grain.css`](skills/forma-ui/assets/primitives/grain.css) | Monochrome inline-SVG paper and film grain overlay (`.f-grain`, `.f-grain-fixed`) with zero JS |
+| [`ink-wash.js`](skills/forma-ui/assets/primitives/ink-wash.js) | Procedural wet-paper watercolor filters, tapered hand-ruled dividers, brushed bars, and dip-pen tally strokes for any pigment color |
 
-[`site/`](site/) is the GitHub Pages demo. It tears one interface into four product-derived styles (reading app, ticket drop, trading monitor, kids' coding course) that share the 4 interaction files in `site/primitives/`. `npx skills add` does not install it.
+### Style presets (`assets/styles/`)
+
+Standalone `[data-style="..."]` CSS token sheets defining only color, typography, radii, edges, and canvas pattern (zero layout or motion rules). Opt-in starting references, never defaults:
+
+- [`paper.css`](skills/forma-ui/assets/styles/paper.css) (warm editorial reading, light and dark)
+- [`prussian.css`](skills/forma-ui/assets/styles/prussian.css) + [`prussian.md`](skills/forma-ui/assets/styles/prussian.md) (editorial watercolor specimen and Swiss poster, Prussian blue ramp, light and dark)
+- [`brick.css`](skills/forma-ui/assets/styles/brick.css) (high-energy poster print)
+- [`night.css`](skills/forma-ui/assets/styles/night.css) (solemn dark console with drafting grid)
+- [`cobalt.css`](skills/forma-ui/assets/styles/cobalt.css) (playful high-chroma learning)
+
+### Visual checker
+
+- [`scripts/check_visual.mjs`](skills/forma-ui/scripts/check_visual.mjs): Screenshots and visual checks at any viewport (`--size WxH`, `desktop`/`tablet`/`mobile`, optional `:desktop`/`:mobile`). `--steps` chains (`click`, `hover`, `fill`, `key`, `scroll`, `wait`, `expect`, with `@mobile`-style scopes) audit each state. `--surface landing` or `article` adds advisories for that page type. Exit `0` pass, `2` check failed, `1` usage or checker error.
+
+[`site/`](site/) is the GitHub Pages demo. It tears one interface across product-derived styles from `site/assets/styles/` while sharing the same motion, interaction, and switchable material primitives from `site/assets/primitives/`. `npx skills add` does not install it.
 
 ---
 
 ## Development
 
 ```bash
-npm run sync   # Sync the 4 interaction files to site/primitives/
+npm run sync   # Sync assets/primitives and assets/styles to site/assets/
 npm run check  # Verify site/index.html in real Chrome (1440 & 390)
-npm test       # Run style-neutrality, sync, math/geometry, and Chrome tests
+npm test       # Run style-neutrality, isolation, sync, math/geometry, and Chrome tests
 ```
