@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Forma UI Style Preset: Brick (brick.css)
+   Product fit: festival ticket drops, poster announcements, street zines.
+   Scope: tokens and canvas surface only. Zero layout or motion rules.
+   Opt-in reference asset, never a default house style.
+   ========================================================================== */
+
+[data-style="brick"] {
+  --bg: #ff5b1f;
+  --surface: #fff3d6;
+  --pop: #fff3d6;
+  --ink: #0b0b0b;
+  --mute: #2a1206;
+  --line: #0b0b0b;
+  --hover: #ffd29c;
+  --accent: #0b0b0b;
+  --on-accent: #fff3d6;
+  --accent-ink: #0b0b0b;
+
+  --seg-bg: #fff3d6;
+  --seg-ink: #0b0b0b;
+  --seg-on: #fff3d6;
+  --lens: #0b0b0b;
+
+  --r-sm: 0;
+  --r-md: 0;
+  --r-lg: 0;
+  --edge: inset 0 0 0 3px #0b0b0b;
+  --lift: 5px 5px 0 #0b0b0b;
+  --lens-shadow: none;
+  --pop-shadow: 8px 8px 0 #0b0b0b;
+
+  --f-display: "ZCOOL QingKe HuangYou", "PingFang SC", sans-serif;
+  --f-body: "SF Mono", ui-monospace, Menlo, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace;
+  --f-text: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
+  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --w-display: 400;
+  --w-brand: 800;
+  --ls-display: 0;
+  --ls-label: 0.12em;
+
+  /* Optional hints when paired with material primitives */
+  --f-glass-tint: #fff3d6;
+  --f-glass-overlay-tint: #fff3d6;
+  --f-glass-lens-tint: #0b0b0b;
+  --f-glass-opacity: 76%;
+  --f-glass-lens-opacity: 84%;
+  --f-glass-spec-alpha: 0.65;
+  --f-glass-rim-alpha: 0.34;
+  --f-flute-tint: #fff3d6;
+  --f-flute-opacity: 80%;
+  --f-grain-blend: multiply;
+  --f-grain-opacity: 0.14;
+
+  background-color: var(--bg);
+  color: var(--ink);
+  background-image: radial-gradient(rgba(11, 11, 11, 0.2) 1.1px, transparent 1.5px);
+  background-size: 9px 9px;
+}

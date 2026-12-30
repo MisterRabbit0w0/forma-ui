@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Forma UI Style Preset: Cobalt (cobalt.css)
+   Product fit: playful learning platforms, youth courses, energetic events.
+   Scope: tokens and canvas surface only. Zero layout or motion rules.
+   Opt-in reference asset, never a default house style.
+   ========================================================================== */
+
+[data-style="cobalt"] {
+  --bg: #2a3bff;
+  --surface: rgba(255, 255, 255, 0.14);
+  --pop: #3b4cff;
+  --ink: #ffffff;
+  --mute: rgba(255, 255, 255, 0.92);
+  --line: rgba(255, 255, 255, 0.22);
+  --hover: rgba(255, 255, 255, 0.12);
+  --accent: #d8ff3c;
+  --on-accent: #161b7a;
+  --accent-ink: #d8ff3c;
+
+  --seg-bg: rgba(0, 0, 50, 0.24);
+  --seg-ink: rgba(255, 255, 255, 0.86);
+  --seg-on: #161b7a;
+  --lens: #ffffff;
+
+  --r-sm: 999px;
+  --r-md: 28px;
+  --r-lg: 30px;
+  --edge: none;
+  --lift: 0 6px 0 rgba(0, 0, 60, 0.3);
+  --lens-shadow: 0 4px 0 rgba(0, 0, 60, 0.3);
+  --pop-shadow: 0 12px 0 rgba(0, 0, 60, 0.3);
+
+  --f-display: "ZCOOL KuaiLe", "PingFang SC", sans-serif;
+  --f-body: "Nunito", "PingFang SC", sans-serif;
+  --f-text: "Geist", "PingFang SC", "Noto Sans SC", sans-serif;
+  --f-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --w-display: 400;
+  --w-brand: 800;
+  --ls-display: 0;
+  --ls-label: 0.04em;
+
+  /* Optional hints when paired with material primitives */
+  --f-glass-tint: #4b5bff;
+  --f-glass-overlay-tint: #3b4cff;
+  --f-glass-lens-tint: #ffffff;
+  --f-glass-opacity: 48%;
+  --f-glass-lens-opacity: 90%;
+  --f-glass-spec-alpha: 0.42;
+  --f-glass-rim-alpha: 0.26;
+  --f-flute-tint: #4757ff;
+  --f-flute-opacity: 52%;
+  --f-flute-highlight: 0.24;
+  --f-grain-blend: soft-light;
+  --f-grain-opacity: 0.24;
+
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+[data-theme="dark"][data-style="cobalt"],
+[data-theme="dark"] [data-style="cobalt"] {
+  --bg: #0c1145;
+  --surface: rgba(255, 255, 255, 0.08);
+  --pop: #1b2275;
+  --seg-bg: rgba(255, 255, 255, 0.08);
+
+  --f-glass-tint: #232d8f;
+  --f-glass-overlay-tint: #1b2275;
+  --f-glass-lens-tint: #ffffff;
+  --f-glass-opacity: 56%;
+  --f-glass-spec-alpha: 0.28;
+  --f-flute-tint: #1f2882;
+}
