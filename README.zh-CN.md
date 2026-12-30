@@ -6,7 +6,7 @@
 
 给 AI Agent 用的界面设计 Skill，包含设计规则、按原语和风格隔离的零依赖素材库（`assets/primitives/` 和 `assets/styles/`），以及用本机 Chrome 截图验收的脚本。
 
-[English](README.md) · 简体中文 · MIT · v6.5.0
+[English](README.md) · 简体中文 · MIT · v7.0.0
 
 Forma UI 没有默认风格，色板、字体、圆角、信息密度和图标都由 Agent 按具体产品来定。文档包括 1 份通用入口、3 份按需读取的参考，以及 Web 和桌面端各 1 份平台参考；素材库拆成互不耦合的原语和风格两层，按需取用。
 
