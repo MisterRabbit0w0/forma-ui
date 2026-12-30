@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Forma UI: Style-Agnostic Liquid Glass Primitive (glass.css)
+   Opt-in optical finish:
+   - Translucent backdrop blur and saturation derived from host style tokens
+   - Top specular lip, bottom accent caustic, Fresnel inner rim, dual shadow
+   - Optional pointer-tracked specular glint (paired with glass.js)
+   - Respects prefers-reduced-transparency and prefers-reduced-motion
+   Zero palette, font, corner radius, or layout assumptions.
+   ========================================================================== */
+
+:root {
+  --f-glass-opacity: 68%;
+  --f-glass-overlay-opacity: 84%;
+  --f-glass-lens-opacity: 76%;
+  --f-glass-blur: 14px;
+  --f-glass-overlay-blur: 24px;
+  --f-glass-saturate: 165%;
+
+  --f-glass-spec-alpha: 0.72;
+  --f-glass-rim-alpha: 0.14;
+  --f-glass-caustic-alpha: 0.18;
+  --f-glass-glint-alpha: 0.38;
+  --f-glass-shadow-alpha: 0.10;
+  --f-glass-overlay-shadow-alpha: 0.14;
+}
+
+[data-theme="dark"] {
+  --f-glass-spec-alpha: 0.28;
+  --f-glass-rim-alpha: 0.18;
+  --f-glass-caustic-alpha: 0.24;
+  --f-glass-glint-alpha: 0.16;
+  --f-glass-shadow-alpha: 0.36;
+  --f-glass-overlay-shadow-alpha: 0.48;
+}
+
+:where(.f-glass, .f-glass-glint) {
+  position: relative;
+}
+
+.f-glass,
+.f-glass-overlay,
+.f-glass-glint {
+  isolation: isolate;
+}
+
+.f-glass {
+  --_glass-tint: var(--f-glass-tint, var(--surface, #ffffff));
+  --_glass-ink: var(--f-glass-ink, var(--ink, currentColor));
+  --_glass-accent: var(--f-glass-accent, var(--accent, currentColor));
+  background-color: var(--_glass-tint);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--f-glass-spec-alpha)),
+    inset 0 -1px 0 color-mix(in srgb, var(--_glass-accent) calc(var(--f-glass-caustic-alpha) * 100%), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--_glass-ink) calc(var(--f-glass-rim-alpha) * 100%), transparent),
+    0 2px 6px rgb(0 0 0 / calc(var(--f-glass-shadow-alpha) * 0.65)),
+    0 10px 24px rgb(0 0 0 / var(--f-glass-shadow-alpha));
+}
+
+.f-glass-overlay {
+  --_glass-tint: var(--f-glass-overlay-tint, var(--pop, var(--f-glass-tint, var(--surface, #ffffff))));
+  --_glass-ink: var(--f-glass-ink, var(--ink, currentColor));
+  --_glass-accent: var(--f-glass-accent, var(--accent, currentColor));
+  background-color: var(--_glass-tint);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--f-glass-spec-alpha)),
+    inset 0 -1px 0 color-mix(in srgb, var(--_glass-accent) calc(var(--f-glass-caustic-alpha) * 100%), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--_glass-ink) calc(var(--f-glass-rim-alpha) * 100%), transparent),
+    0 8px 20px rgb(0 0 0 / calc(var(--f-glass-overlay-shadow-alpha) * 0.7)),
+    0 22px 48px rgb(0 0 0 / var(--f-glass-overlay-shadow-alpha));
+}
+
+.f-glass-lens {
+  --_glass-tint: var(--f-glass-lens-tint, var(--lens, var(--f-glass-tint, var(--surface, #ffffff))));
+  --_glass-ink: var(--f-glass-ink, var(--ink, currentColor));
+  --_glass-accent: var(--f-glass-accent, var(--accent, currentColor));
+  background-color: var(--_glass-tint);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--f-glass-spec-alpha)),
+    inset 0 -1px 0 color-mix(in srgb, var(--_glass-accent) calc(var(--f-glass-caustic-alpha) * 100%), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--_glass-ink) calc(var(--f-glass-rim-alpha) * 100%), transparent),
+    0 2px 8px rgb(0 0 0 / var(--f-glass-shadow-alpha));
+}
+
+@supports (background: color-mix(in srgb, white 50%, transparent)) and ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .f-glass {
+    background-color: color-mix(in srgb, var(--_glass-tint) var(--f-glass-opacity), transparent);
+    backdrop-filter: blur(var(--f-glass-blur)) saturate(var(--f-glass-saturate));
+    -webkit-backdrop-filter: blur(var(--f-glass-blur)) saturate(var(--f-glass-saturate));
+  }
+
+  .f-glass-overlay {
+    background-color: color-mix(in srgb, var(--_glass-tint) var(--f-glass-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--f-glass-overlay-blur)) saturate(var(--f-glass-saturate));
+    -webkit-backdrop-filter: blur(var(--f-glass-overlay-blur)) saturate(var(--f-glass-saturate));
+  }
+
+  .f-glass-lens {
+    background-color: color-mix(in srgb, var(--_glass-tint) var(--f-glass-lens-opacity), transparent);
+    backdrop-filter: blur(var(--f-glass-blur)) saturate(var(--f-glass-saturate));
+    -webkit-backdrop-filter: blur(var(--f-glass-blur)) saturate(var(--f-glass-saturate));
+  }
+}
+
+/* Pointer-tracked specular glint (driven by attachGlassGlint in glass.js).
+   z-index: -1 inside the isolated glass stacking context paints above the glass
+   background/backdrop-filter and below all foreground text and controls. */
+.f-glass::before,
+.f-glass-overlay::before,
+.f-glass-glint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--f-glint-o, 0);
+  background: radial-gradient(
+    var(--f-glint-radius, 120px) circle at var(--f-glint-x, 50%) var(--f-glint-y, 50%),
+    rgb(255 255 255 / var(--f-glass-glint-alpha)),
+    transparent 68%
+  );
+  transition: opacity 160ms ease;
+}
+
+.f-glass:hover::before,
+.f-glass-overlay:hover::before,
+.f-glass-glint:hover::before {
+  opacity: var(--f-glint-o, 1);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .f-glass,
+  .f-glass-overlay,
+  .f-glass-lens {
+    background-color: var(--_glass-tint);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f-glass::before,
+  .f-glass-overlay::before,
+  .f-glass-glint::before {
+    transition: none;
+  }
+}

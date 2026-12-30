@@ -138,7 +138,12 @@ export function attachTactileLens(container, itemSelector, lensEl, options = {})
     if (!el) return null;
     const cr = container.getBoundingClientRect();
     const ir = el.getBoundingClientRect();
-    return { x: ir.left - cr.left, y: ir.top - cr.top, w: ir.width, h: ir.height };
+    return {
+      x: ir.left - cr.left - (container.clientLeft || 0) + (container.scrollLeft || 0),
+      y: ir.top - cr.top - (container.clientTop || 0) + (container.scrollTop || 0),
+      w: ir.width,
+      h: ir.height,
+    };
   }
 
   function applyDom() {
